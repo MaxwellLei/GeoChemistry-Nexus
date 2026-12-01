@@ -137,7 +137,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; 路径相对于本 .iss 文件所在目录（installer\）
-Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "Templates.db,Geothermometer.db,GraphMapList.json,GeoT-List.json,Logs\*,portable.flag"
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "Templates.db,Geothermometer.db,GraphMapList.json,GeoT-List.json,Logs\*,portable.flag,\GeoChemistryNexus.dll.config"
+; 直接打包源码中的默认配置，避免使用发布目录中残留的旧配置
+Source: "..\src\Data\Config\App.config"; DestDir: "{app}"; DestName: "GeoChemistryNexus.dll.config"; Flags: ignoreversion
 #ifndef LITE
 Source: "redist\{#DotNetRedistFile}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsDotNet10DesktopInstalled
 #endif

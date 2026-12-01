@@ -4,6 +4,7 @@ using GeoChemistryNexus.Services;
 using GeoChemistryNexus.Interfaces;
 using GeoChemistryNexus.Models;
 using ScottPlot;
+using ScottPlot.Plottables;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,6 +46,16 @@ namespace GeoChemistryNexus.ViewModels
         private Coordinates[]? _cachedRenderPoints;
         private bool _lastXIsLog;
         private bool _lastYIsLog;
+
+        internal bool TryGetRenderedPoint(int index, out Coordinates point)
+        {
+            point = default;
+            if (_cachedRenderPoints == null || index < 0 || index >= _cachedRenderPoints.Length)
+                return false;
+
+            point = _cachedRenderPoints[index];
+            return double.IsFinite(point.X) && double.IsFinite(point.Y);
+        }
         
         // --- 图例替身引用 ---
         private ScottPlot.Plottables.Scatter? _legendProxy;
@@ -203,18 +214,30 @@ namespace GeoChemistryNexus.ViewModels
 
             // --- 缓存逻辑 ---
             // 检查坐标轴状态
-            bool currentXIsLog = PlotTransformHelper.IsLogAxis(plot.Axes.Bottom);
-            bool currentYIsLog = PlotTransformHelper.IsLogAxis(plot.Axes.Left);
+            bool isTernary = plot.GetPlottables().OfType<TriangularAxis>().Any();
+            bool currentXIsLog = !isTernary && PlotTransformHelper.IsLogAxis(plot.Axes.Bottom);
+            bool currentYIsLog = !isTernary && PlotTransformHelper.IsLogAxis(plot.Axes.Left);
 
             // 如果缓存不存在，或者坐标轴状态发生了变化，则重新计算
             if (_cachedRenderPoints == null || currentXIsLog != _lastXIsLog || currentYIsLog != _lastYIsLog)
             {
+                // 保留点索引，让散点命中仍能对应原始数据行。
                 _cachedRenderPoints = DataPoints
-                    .Select(p => PlotTransformHelper.ToRenderCoordinates(plot, p))
+                    .Select(point => PlotTransformHelper.IsInLogDomain(point, currentXIsLog, currentYIsLog)
+                        ? new Coordinates(currentXIsLog ? Math.Log10(point.X) : point.X,
+                            currentYIsLog ? Math.Log10(point.Y) : point.Y)
+                        : new Coordinates(double.NaN, double.NaN))
                     .ToArray();
 
                 _lastXIsLog = currentXIsLog;
                 _lastYIsLog = currentYIsLog;
+            }
+
+            if (!_cachedRenderPoints.Any(point => double.IsFinite(point.X) && double.IsFinite(point.Y)))
+            {
+                Plottable = null;
+                _legendProxy = null;
+                return;
             }
 
             // 使用缓存的数据点

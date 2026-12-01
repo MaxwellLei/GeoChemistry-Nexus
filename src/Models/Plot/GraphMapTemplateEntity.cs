@@ -106,5 +106,18 @@ namespace GeoChemistryNexus.Models
         /// 开发者本地编辑后待发布标记
         /// </summary>
         public bool PendingPublish { get; set; }
+
+        /// <summary>
+        /// 官方模板被本地编辑后置为 true：在发布或重新下载前强制显示“可更新”，
+        /// 不受 FileHash 与服务器哈希比较结果影响。
+        /// </summary>
+        public bool ForceOutdated { get; set; }
+
+        /// <summary>
+        /// 安装（下载）时服务器给出的内容哈希，用于与服务器当前哈希比较判定更新。
+        /// 与 FileHash（本地内容哈希，用于发布比对）分开保存，避免两种口径互相污染。
+        /// 旧数据为空时回退到 FileHash。
+        /// </summary>
+        public string InstalledServerHash { get; set; } = string.Empty;
     }
 }

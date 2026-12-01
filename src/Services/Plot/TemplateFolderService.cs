@@ -597,7 +597,10 @@ namespace GeoChemistryNexus.Services
 
             entity.LastModified = DateTime.Now;
             if (!entity.IsCustom)
+            {
                 entity.PendingPublish = true;
+                entity.ForceOutdated = true;
+            }
 
             db.UpsertTemplate(entity);
         }

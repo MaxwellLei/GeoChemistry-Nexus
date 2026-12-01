@@ -32,7 +32,6 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         public IReadOnlyList<string> OpenSourceLibraries { get; } = new[]
         {
-            "VirtualizingWrapPanel",
             "ScottPlot",
             "ReoGrid",
             "Jint",

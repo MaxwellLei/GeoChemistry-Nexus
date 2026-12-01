@@ -57,6 +57,39 @@ public sealed class EpmaScriptPackage
     }
     public byte[] CopyBytes() => _bytes.ToArray();
 
+    internal bool HasSameContents(EpmaScriptPackage other)
+    {
+        if (Sha256 == other.Sha256)
+            return true;
+
+        // ZIP entry order, compression and timestamps can change when a package is repacked.
+        using var original = new ZipArchive(new MemoryStream(_bytes), ZipArchiveMode.Read);
+        using var incoming = new ZipArchive(new MemoryStream(other._bytes), ZipArchiveMode.Read);
+        if (original.Entries.Count != incoming.Entries.Count)
+            return false;
+
+        Span<byte> left = stackalloc byte[4096];
+        Span<byte> right = stackalloc byte[4096];
+        foreach (var entry in original.Entries)
+        {
+            var match = incoming.GetEntry(entry.FullName);
+            if (match == null || match.Length != entry.Length)
+                return false;
+
+            using var originalStream = entry.Open();
+            using var incomingStream = match.Open();
+            for (long remaining = entry.Length; remaining > 0; remaining -= left.Length)
+            {
+                int count = (int)Math.Min(remaining, left.Length);
+                originalStream.ReadExactly(left[..count]);
+                incomingStream.ReadExactly(right[..count]);
+                if (!left[..count].SequenceEqual(right[..count]))
+                    return false;
+            }
+        }
+        return true;
+    }
+
     /// <summary>SHA-256 of the package bytes (lower-case hex), the same value as <see cref="Sha256"/> of a package read from them.</summary>
     public static string HashOf(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 

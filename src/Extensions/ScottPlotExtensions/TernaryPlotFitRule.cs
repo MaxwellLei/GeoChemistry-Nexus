@@ -13,6 +13,12 @@ namespace GeoChemistryNexus.Extensions.ScottPlotExtensions
         private readonly IXAxis _xAxis;
         private readonly IYAxis _yAxis;
 
+        /// <summary>
+        /// 拟合时在底边之外再留出的像素。交互视图为 0；缩略图按底边刻度和轴标题设置，
+        /// 避免短画布把底边裁掉。只在重新拟合时生效，不改用户滚轮放大后的视野。
+        /// </summary>
+        public float ExtraBottomPadding { get; set; }
+
         public TernaryPlotFitRule(IXAxis xAxis, IYAxis yAxis)
         {
             _xAxis = xAxis;
@@ -31,8 +37,12 @@ namespace GeoChemistryNexus.Extensions.ScottPlotExtensions
 
             float shortSide = Math.Min(rp.DataRect.Width, rp.DataRect.Height);
             float margin = Math.Clamp(shortSide * 0.045f, 24f, 44f);
-            float innerWidth = Math.Max(1, rp.DataRect.Width - margin * 2);
-            float innerHeight = Math.Max(1, rp.DataRect.Height - margin * 2);
+            float extraBottom = Math.Min(Math.Max(0, ExtraBottomPadding), shortSide * 0.35f);
+            float topPad = margin;
+            float bottomPad = margin + extraBottom;
+            float sidePad = margin;
+            float innerWidth = Math.Max(1, rp.DataRect.Width - sidePad * 2);
+            float innerHeight = Math.Max(1, rp.DataRect.Height - topPad - bottomPad);
 
             // 0.9：在撑满图框的尺寸上再缩小一成，避免三角形贴边。
             const double fitScale = 0.9;
@@ -44,6 +54,12 @@ namespace GeoChemistryNexus.Extensions.ScottPlotExtensions
             double unitsPerPixel = looserThanFit ? fitUnitsPerPixel : currentUnitsPerPixel;
             double centerX = looserThanFit ? homeCenterX : _xAxis.Range.Center;
             double centerY = looserThanFit ? homeCenterY : _yAxis.Range.Center;
+            if (looserThanFit && extraBottom > 0)
+            {
+                // 底边留白更大时，把三角形在数据区里上移，使底边刻度和轴标题落在画布内。
+                double shiftUpPixels = (bottomPad - topPad) / 2d;
+                centerY -= shiftUpPixels * unitsPerPixel;
+            }
 
             double halfWidth = rp.DataRect.Width / 2d * unitsPerPixel;
             double halfHeight = rp.DataRect.Height / 2d * unitsPerPixel;

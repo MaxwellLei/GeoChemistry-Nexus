@@ -276,7 +276,7 @@ namespace GeoChemistryNexus.ViewModels
                 return false;
             }
 
-            sourceRowIndex = bestEntry.Sample.SourceRowIndices.FirstOrDefault(index => index >= 0);
+            sourceRowIndex = bestEntry.Sample.SourceRowIndices.FirstOrDefault(index => index >= 0, -1);
             return sourceRowIndex >= 0;
         }
 

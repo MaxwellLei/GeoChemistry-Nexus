@@ -6,6 +6,15 @@ using System.Text.Json.Serialization;
 
 namespace GeoChemistryNexus.Models
 {
+    internal enum OfficialTemplateKind
+    {
+        Diagram,
+        Geothermometer,
+        Epma
+    }
+
+    internal sealed record TemplateTransferResult(int Completed, int Unchanged, IReadOnlyList<string> Errors);
+
     public enum PublishAction
     {
         New,
@@ -59,6 +68,25 @@ namespace GeoChemistryNexus.Models
         /// 保留 server_info.json 中的最新软件版本
         /// </summary>
         public string? PreserveLatestAppVersion { get; set; }
+
+        /// <summary>
+        /// 是否把主页链接目录一起写入暂存目录并更新 home_links_hash。
+        /// 为 false 时保留暂存目录里已有的目录文件与哈希，不覆盖服务器上的主页链接。
+        /// </summary>
+        public bool IncludeHomeLinks { get; set; }
+
+        /// <summary>
+        /// 服务器上已发布的图解清单（按模板 ID 记录已发布的哈希）。
+        /// 由发布前从服务器拉取，作为增量判定的权威基线；为空时回退到暂存目录里的旧清单。
+        /// </summary>
+        public IReadOnlyDictionary<Guid, string>? RemoteBaselineHashes { get; set; }
+
+        /// <summary>
+        /// 服务器上当前的主页链接目录哈希。本次不发布主页链接时，用它保持 server_info 中的
+        /// home_links_hash 与服务器一致，避免把线上较新的哈希覆盖回旧值。
+        /// 为空表示不改动，沿用暂存目录 / 服务器里的现有值。
+        /// </summary>
+        public string? PreserveHomeLinksHash { get; set; }
     }
 
     /// <summary>
@@ -111,6 +139,11 @@ namespace GeoChemistryNexus.Models
         public string LocalHash { get; set; } = string.Empty;
         public string RemoteHash { get; set; } = string.Empty;
         public PublishAction Action { get; set; }
+
+        public bool IsTemplateInstalled { get; set; }
+
+        /// <summary>已下载模板缺少的语言；无法检查时为空引用。</summary>
+        public IReadOnlyList<string>? MissingTemplateLanguages { get; set; }
 
         /// <summary>本地图解的多级路径（NodeList）；仅图解预览填充。</summary>
         public LocalizedString? LocalNodeList { get; set; }

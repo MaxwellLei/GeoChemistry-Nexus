@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GeoChemistryNexus.Controls;
 using GeoChemistryNexus.Helpers;
 using GeoChemistryNexus.Helpers.PlotMarkers;
 using GeoChemistryNexus.Interfaces;
@@ -221,7 +222,7 @@ namespace GeoChemistryNexus.ViewModels
                 return;
             }
 
-            await BeginTransitionLoadingAsync(enteringPlot: true);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.Workspace);
             try
             {
                 SaveTemplateLibraryState();
@@ -286,7 +287,7 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         private async Task BackToHarkerSettings()
         {
-            await BeginTransitionLoadingAsync(enteringPlot: false);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.HarkerSettings);
             try
             {
                 CancelPendingPlotRefreshes();

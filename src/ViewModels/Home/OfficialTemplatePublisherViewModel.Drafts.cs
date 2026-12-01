@@ -71,14 +71,14 @@ namespace GeoChemistryNexus.ViewModels
             + (PublishGeothermometers && GeoPackHasChanges ? 1 : 0)
             + (PublishEpma && EpmaPackHasChanges ? 1 : 0);
 
-        /// <summary>发布单顶部的一句话摘要：选了几项、几项有改动、发到哪里。</summary>
+        /// <summary>发布单选中内容的摘要。</summary>
         public string ReleaseSummaryText
         {
             get
             {
                 int selected = SelectedPackCount;
                 if (selected == 0)
-                    return "还没有选择要发布的内容。勾选下面的条目，或点“勾选有改动的”。";
+                    return string.Empty;
 
                 int changed = ChangedSelectedPackCount;
                 string change = changed == 0 ? "都没有检测到改动" : $"其中 {changed} 项有改动";

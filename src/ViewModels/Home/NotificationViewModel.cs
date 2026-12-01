@@ -112,6 +112,12 @@ namespace GeoChemistryNexus.ViewModels
         [ObservableProperty]
         private string cancelText = string.Empty;
 
+        public string? DialogOptionText { get; set; }
+        public bool HasDialogOption => !string.IsNullOrEmpty(DialogOptionText);
+
+        [ObservableProperty]
+        private bool isDialogOptionChecked;
+
         [ObservableProperty]
         private string thirdButtonText = string.Empty;
 
@@ -162,8 +168,8 @@ namespace GeoChemistryNexus.ViewModels
         [NotifyPropertyChangedFor(nameof(ShowActions))]
         private IReadOnlyList<NotificationAction> actions = Array.Empty<NotificationAction>();
 
-        /// <summary>双按钮决策结果：true = 确认，false = 取消。</summary>
-        public Action<bool>? DialogResultAction { get; set; }
+        /// <summary>双按钮决策结果与复选框状态。</summary>
+        public Action<bool, bool>? DialogResultAction { get; set; }
 
         /// <summary>三按钮对话框结果：0 = 主动作，1 = 第三动作，2 = 取消。</summary>
         public Action<int>? ThreeButtonDialogResultAction { get; set; }
@@ -275,14 +281,15 @@ namespace GeoChemistryNexus.ViewModels
         [RelayCommand]
         private async Task Confirm()
         {
-            // 选中项在关闭动画开始前取值，避免动画期间被改动
+            // 选项在关闭动画开始前取值，避免动画期间被改动
             string? selectedChoice = SelectedChoice;
+            bool optionChecked = IsDialogOptionChecked;
 
             Action resolve = Kind switch
             {
                 NotificationKind.ThreeButton => () => Resolve(() => ThreeButtonDialogResultAction?.Invoke(0)),
                 NotificationKind.Choice => () => Resolve(() => ChoiceResultAction?.Invoke(selectedChoice)),
-                _ => () => Resolve(() => DialogResultAction?.Invoke(true))
+                _ => () => Resolve(() => DialogResultAction?.Invoke(true, optionChecked))
             };
 
             await CloseThenResolveAsync(resolve);
@@ -291,7 +298,8 @@ namespace GeoChemistryNexus.ViewModels
         [RelayCommand]
         private async Task Cancel()
         {
-            await CloseThenResolveAsync(ResolveAsCancelled);
+            bool optionChecked = IsDialogOptionChecked;
+            await CloseThenResolveAsync(() => ResolveAsCancelled(optionChecked));
         }
 
         [RelayCommand]
@@ -374,10 +382,7 @@ namespace GeoChemistryNexus.ViewModels
 
         #region 结果回调
 
-        /// <summary>
-        /// 通知被强制移除（清空 / 窗口关闭）时，让等待中的对话框按“取消”返回，避免调用方永久挂起。
-        /// </summary>
-        public void ResolveAsCancelled()
+        private void ResolveAsCancelled(bool optionChecked)
         {
             switch (Kind)
             {
@@ -388,7 +393,7 @@ namespace GeoChemistryNexus.ViewModels
                     Resolve(() => ChoiceResultAction?.Invoke(null));
                     break;
                 case NotificationKind.Confirm:
-                    Resolve(() => DialogResultAction?.Invoke(false));
+                    Resolve(() => DialogResultAction?.Invoke(false, optionChecked));
                     break;
             }
         }
@@ -399,7 +404,7 @@ namespace GeoChemistryNexus.ViewModels
         public void Abort()
         {
             StopTimer();
-            ResolveAsCancelled();
+            ResolveAsCancelled(optionChecked: false);
         }
 
         private void Resolve(Action callback)

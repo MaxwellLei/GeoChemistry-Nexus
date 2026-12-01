@@ -209,9 +209,9 @@ namespace GeoChemistryNexus.ViewModels
                     // 自动模式下轴范围两端带有边距（如 0.89125 / 11.22），端点标签应取用户设定的真实边界值；
                     // 严格模式下范围两端即用户边界，二者一致。未设定的一端不强制显示端点。
                     var endpointPositions = new List<double>();
-                    if (!double.IsNaN(cartesianAxisDef.Minimum) && cartesianAxisDef.Minimum > 0)
+                    if (PlotTransformHelper.IsValidAxisBound(cartesianAxisDef.Minimum, cartesianAxisDef.ScaleType))
                         endpointPositions.Add(Math.Log10(cartesianAxisDef.Minimum));
-                    if (!double.IsNaN(cartesianAxisDef.Maximum) && cartesianAxisDef.Maximum > 0)
+                    if (PlotTransformHelper.IsValidAxisBound(cartesianAxisDef.Maximum, cartesianAxisDef.ScaleType))
                         endpointPositions.Add(Math.Log10(cartesianAxisDef.Maximum));
 
                     targetAxis.TickGenerator = new LogDecadeTickGenerator
@@ -285,7 +285,7 @@ namespace GeoChemistryNexus.ViewModels
                     topSub.SubLabelText = cartesianAxisDef.SubLabel.Get(_contentLanguage)?.Replace("\r\n", "\n").Replace("\r", "\n") ?? "";
                 }
 
-                UpdateAxisLimits(plot, cartesianAxisDef, targetAxis);
+                UpdateAxisLimits(cartesianAxisDef, targetAxis);
             }
             else if (AxisDefinition is TernaryAxisDefinition ternaryAxisDef)
             {
@@ -388,7 +388,7 @@ namespace GeoChemistryNexus.ViewModels
             }
         }
 
-        private void UpdateAxisLimits(Plot plot, CartesianAxisDefinition axisDef, IAxis targetAxis)
+        private void UpdateAxisLimits(CartesianAxisDefinition axisDef, IAxis targetAxis)
         {
             if (PlotTransformHelper.TryGetPlotAxisRange(
                     axisDef.Minimum,
@@ -403,12 +403,11 @@ namespace GeoChemistryNexus.ViewModels
                 return;
             }
 
-            bool isMinSet = !double.IsNaN(axisDef.Minimum);
-            bool isMaxSet = !double.IsNaN(axisDef.Maximum);
+            bool isMinSet = PlotTransformHelper.IsValidAxisBound(axisDef.Minimum, axisDef.ScaleType);
+            bool isMaxSet = PlotTransformHelper.IsValidAxisBound(axisDef.Maximum, axisDef.ScaleType);
 
-            // 两端都是自动：不要沿用当前轴限（否则清回 Auto 后会卡在半固定范围，例如 1~10）
-            // 完整自动范围由 CenterPlot / AutoScale 在全部图层渲染后重算
-            if (!isMinSet && !isMaxSet)
+            // 只处理一端有效的范围。完整自动范围由 CenterPlot / AutoScale 重算。
+            if (isMinSet == isMaxSet)
                 return;
 
             var currentLimits = targetAxis.Range;
@@ -417,9 +416,13 @@ namespace GeoChemistryNexus.ViewModels
 
             if (axisDef.ScaleType == AxisScaleType.Logarithmic)
             {
-                if (isMinSet) newMin = axisDef.Minimum > 0 ? Math.Log10(axisDef.Minimum) : currentLimits.Min;
-                if (isMaxSet) newMax = axisDef.Maximum > 0 ? Math.Log10(axisDef.Maximum) : currentLimits.Max;
+                if (isMinSet) newMin = Math.Log10(axisDef.Minimum);
+                if (isMaxSet) newMax = Math.Log10(axisDef.Maximum);
             }
+
+            double span = Math.Abs(newMax - newMin);
+            if (!double.IsFinite(span) || span <= 1e-9)
+                return;
 
             // 仅一端设定时不做端点边距，保持原有半自动范围行为
             targetAxis.Range.Min = newMin;

@@ -745,8 +745,7 @@ public partial class EpmaTemplateEditorViewModel : ObservableObject, IHelpDocEdi
             var old = existing?.OfType<JsonObject>().FirstOrDefault(row => row["id"]?.GetValue<string>() == id);
             var copy = old?.DeepClone().AsObject() ?? new JsonObject { ["id"] = id };
             copy["id"] = id;
-            copy.Remove("type");
-            // The first input is always the text column "Sample"; every other column is numeric by default.
+            // Keep declared types on existing columns. New columns default to numeric, except Sample.
             if (section == "inputs" && index == 0) copy["type"] = "text";
             copy.Remove("when"); // conditional columns no longer exist; an old package loses them here
             if (editable is not null && apply is not null && index < editable.Count) apply(copy, editable[index], old is not null);

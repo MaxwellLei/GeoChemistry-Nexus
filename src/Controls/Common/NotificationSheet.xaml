@@ -201,6 +201,12 @@
                            TextAlignment="Center"
                            Style="{StaticResource NotificationMessageTextStyle}"/>
 
+                <CheckBox Margin="0,14,0,0" HorizontalAlignment="Center"
+                          Visibility="{Binding HasDialogOption, Converter={StaticResource BooleanToVisibilityConverter}}"
+                          IsChecked="{Binding IsDialogOptionChecked, Mode=TwoWay}">
+                    <TextBlock Text="{Binding DialogOptionText}" TextWrapping="Wrap"/>
+                </CheckBox>
+
                 <ContentControl Content="{Binding}" Style="{StaticResource SheetAreaStyle}"/>
             </StackPanel>
         </Border>

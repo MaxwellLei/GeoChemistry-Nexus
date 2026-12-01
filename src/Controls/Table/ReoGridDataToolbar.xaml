@@ -1,0 +1,149 @@
+<UserControl x:Class="GeoChemistryNexus.Controls.ReoGridDataToolbar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:uc="clr-namespace:GeoChemistryNexus.Controls"
+             xmlns:lg="clr-namespace:GeoChemistryNexus.Services"
+             x:Name="Root">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <!-- 插入行 -->
+        <ToggleButton x:Name="InsertRowMenuButton"
+                      Style="{StaticResource DataToolbarMenuToggleButtonStyle}"
+                      IsChecked="{Binding Actions.IsInsertRowMenuOpen, ElementName=Root, Mode=TwoWay}"
+                      ToolTip="{Binding [data_toolbar_insert_row_tooltip], Source={x:Static lg:LanguageService.Instance}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe615;" FontSize="10" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding [data_toolbar_insert_row], Source={x:Static lg:LanguageService.Instance}}" Margin="4,0,4,0" VerticalAlignment="Center"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="8" VerticalAlignment="Center"/>
+            </StackPanel>
+        </ToggleButton>
+        <Popup IsOpen="{Binding Actions.IsInsertRowMenuOpen, ElementName=Root, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=InsertRowMenuButton}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade">
+            <Border Style="{StaticResource DataToolbarPopupPanelStyle}" Width="320">
+                <StackPanel>
+                    <!-- 在上方插入 -->
+                    <Grid Margin="4,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe615;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [data_toolbar_insert_above], Source={x:Static lg:LanguageService.Instance}}" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <uc:NumericUpDown Grid.Column="1" Width="76" Margin="8,0"
+                                          Minimum="1" Maximum="500" Increment="1" DecimalPlaces="0"
+                                          Value="{Binding Actions.InsertRowsAboveCount, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding [data_toolbar_row_unit], Source={x:Static lg:LanguageService.Instance}}" Margin="0,0,8,0" Foreground="#6B7392" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Height="26" Padding="10,0"
+                                Style="{StaticResource DataToolbarPrimaryButtonStyle}"
+                                Command="{Binding Actions.AddRowUpCommand, ElementName=Root}"
+                                Content="{Binding [data_toolbar_insert_confirm], Source={x:Static lg:LanguageService.Instance}}"/>
+                    </Grid>
+
+                    <!-- 在下方插入 -->
+                    <Grid Margin="4,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe613;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [data_toolbar_insert_below], Source={x:Static lg:LanguageService.Instance}}" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <uc:NumericUpDown Grid.Column="1" Width="76" Margin="8,0"
+                                          Minimum="1" Maximum="500" Increment="1" DecimalPlaces="0"
+                                          Value="{Binding Actions.InsertRowsBelowCount, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding [data_toolbar_row_unit], Source={x:Static lg:LanguageService.Instance}}" Margin="0,0,8,0" Foreground="#6B7392" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Height="26" Padding="10,0"
+                                Style="{StaticResource DataToolbarPrimaryButtonStyle}"
+                                Command="{Binding Actions.AddRowDownCommand, ElementName=Root}"
+                                Content="{Binding [data_toolbar_insert_confirm], Source={x:Static lg:LanguageService.Instance}}"/>
+                    </Grid>
+
+                    <!-- 基准行提示：没有文字时不占高度，避免弹窗底部空出一行 -->
+                    <Border Margin="0,4,0,0" Padding="8,5,8,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="#F0F2F8"/>
+                                <Setter Property="BorderThickness" Value="0,1,0,0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Actions.InsertRowHintText, ElementName=Root}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Actions.InsertRowHintText, ElementName=Root}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding Actions.InsertRowHintText, ElementName=Root}" FontSize="11" Foreground="#9AA1BB"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- 删除行 -->
+        <Button Margin="4,0,0,0"
+                Style="{StaticResource DataToolbarDangerButtonStyle}"
+                Command="{Binding Actions.DeleteRowCommand, ElementName=Root}"
+                ToolTip="{Binding [data_toolbar_delete_row_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='删除当前选中行'}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe89f;" FontSize="10" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Actions.DeleteRowButtonText, ElementName=Root}" Margin="4,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+
+        <!-- 更多（三个点）：导出 CSV / 清空数据 -->
+        <ToggleButton x:Name="DataMoreMenuButton"
+                      Margin="4,0,0,0"
+                      Style="{StaticResource DataToolbarMoreToggleButtonStyle}"
+                      ToolTip="{Binding [data_toolbar_more_tooltip], Source={x:Static lg:LanguageService.Instance}}">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE712;" FontSize="14"/>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsChecked, ElementName=DataMoreMenuButton, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=DataMoreMenuButton}"
+               Placement="Bottom"
+               HorizontalOffset="-148"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade">
+            <Border Style="{StaticResource DataToolbarPopupPanelStyle}" MinWidth="170">
+                <StackPanel>
+                    <Button Style="{StaticResource DataToolbarMenuItemButtonStyle}"
+                            Command="{Binding Actions.ExportDataCommand, ElementName=Root}"
+                            ToolTip="{Binding [data_toolbar_export_data_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='导出当前数据表格内容'}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe656;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding [data_toolbar_export_data], Source={x:Static lg:LanguageService.Instance}}" Margin="10,0,16,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="CSV" FontFamily="Consolas" FontSize="10" Foreground="#9AA1BB" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Rectangle Height="1" Fill="#F0F2F8" Margin="0,4"/>
+                    <Button Style="{StaticResource DataToolbarMenuItemButtonStyle}"
+                            Foreground="#C2364B"
+                            Command="{Binding Actions.ClearDataCommand, ElementName=Root}"
+                            ToolTip="{Binding [data_toolbar_clear_all_data_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='清空数据表格中的所有数据'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe734;" FontSize="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [data_toolbar_clear_data], Source={x:Static lg:LanguageService.Instance}}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </StackPanel>
+</UserControl>

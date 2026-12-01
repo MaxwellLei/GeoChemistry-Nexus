@@ -7,6 +7,9 @@
              xmlns:models="clr-namespace:GeoChemistryNexus.Models"
              xmlns:cvs="clr-namespace:GeoChemistryNexus.Converter"
              xmlns:lg="clr-namespace:GeoChemistryNexus.Services"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:h="clr-namespace:GeoChemistryNexus.Helpers"
+             xmlns:scottPlot="clr-namespace:ScottPlot;assembly=ScottPlot"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="300"
              Background="#F5F5F7">
@@ -80,20 +83,36 @@
                             </Grid>
                         </Border>
 
-                        <!-- 排列：横向 / 纵向（只用文字） -->
+                        <!-- 排列：横向 / 纵向（带滑块动画） -->
                         <HeaderedContentControl Style="{StaticResource InspectorRowStyle}"
                                                 Header="{Binding [orientation],Source={x:Static lg:LanguageService.Instance}}">
-                            <Border Style="{StaticResource InspectorSegmentTrackStyle}">
-                                <UniformGrid Rows="1">
-                                    <RadioButton GroupName="LegendOrientation"
-                                                 Style="{StaticResource InspectorSegmentRadioStyle}"
-                                                 Content="{Binding [Orientation_Horizontal],Source={x:Static lg:LanguageService.Instance}}"
-                                                 IsChecked="{Binding Orientation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Horizontal}"/>
-                                    <RadioButton GroupName="LegendOrientation"
-                                                 Style="{StaticResource InspectorSegmentRadioStyle}"
-                                                 Content="{Binding [Orientation_Vertical],Source={x:Static lg:LanguageService.Instance}}"
-                                                 IsChecked="{Binding Orientation, Mode=TwoWay, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter=Vertical}"/>
-                                </UniformGrid>
+                            <Border Height="32" Style="{StaticResource HomeSegmentedWrapStyle}">
+                                <Grid>
+                                    <i:Interaction.Behaviors>
+                                        <h:HomeSegmentedThumbBehavior Indicator="{Binding ElementName=LegendOrientationThumb}"/>
+                                    </i:Interaction.Behaviors>
+                                    <Grid x:Name="LegendOrientationThumb" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                          IsHitTestVisible="False" Visibility="Collapsed"
+                                          SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                        <Border Background="#14000000" CornerRadius="4" Margin="0,1,0,0"/>
+                                        <Border Background="White" CornerRadius="4" Margin="0,0,0,1"/>
+                                    </Grid>
+                                    <ListBox Background="Transparent" BorderThickness="0" Padding="0"
+                                             ItemContainerStyle="{StaticResource TemplateCardSizeSegmentedItemStyle}"
+                                             SelectedValuePath="Tag" SelectedValue="{Binding Orientation, Mode=TwoWay}"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Rows="1"/>
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                        <ListBoxItem Style="{StaticResource TemplateCardSizeSegmentedItemStyle}" Tag="{x:Static scottPlot:Orientation.Horizontal}"
+                                                     Content="{Binding [Orientation_Horizontal],Source={x:Static lg:LanguageService.Instance}}"/>
+                                        <ListBoxItem Style="{StaticResource TemplateCardSizeSegmentedItemStyle}" Tag="{x:Static scottPlot:Orientation.Vertical}"
+                                                     Content="{Binding [Orientation_Vertical],Source={x:Static lg:LanguageService.Instance}}"/>
+                                    </ListBox>
+                                </Grid>
                             </Border>
                         </HeaderedContentControl>
                     </local:InspectorStack>

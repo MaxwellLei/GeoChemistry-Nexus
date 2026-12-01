@@ -1,0 +1,407 @@
+<UserControl x:Class="GeoChemistryNexus.Views.Geochemistry.ClosureWorkbenchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rg="clr-namespace:unvell.ReoGrid;assembly=unvell.ReoGrid"
+             xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             xmlns:cvs="clr-namespace:GeoChemistryNexus.Converter"
+             xmlns:lg="clr-namespace:GeoChemistryNexus.Services"
+             xmlns:ctrl="clr-namespace:GeoChemistryNexus.Controls"
+             xmlns:gc="clr-namespace:GeoChemistryNexus.Views.Geochemistry"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:helpers="clr-namespace:GeoChemistryNexus.Helpers"
+             FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" Foreground="#334155"
+             UseLayoutRounding="True" TextOptions.TextFormattingMode="{DynamicResource AppTextFormattingMode}"
+             Background="White">
+
+    <UserControl.Resources>
+        <cvs:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <!-- 主量 / 微量两张数据表叠放，当前类别以外的“隐藏”而不是“折叠”：保留布局，切换时不必重新测量 / 排布表格，
+             “选择元素”弹窗也不会因为所属表格折叠而丢失定位。 -->
+        <Style x:Key="MajorHostStyle" TargetType="ctrl:ReoGridTableHost" BasedOn="{StaticResource ReoGridTableHostStyle}">
+            <Setter Property="Visibility" Value="Hidden"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMajor}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TraceHostStyle" TargetType="ctrl:ReoGridTableHost" BasedOn="{StaticResource ReoGridTableHostStyle}">
+            <Setter Property="Visibility" Value="Hidden"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTrace}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <SolidColorBrush x:Key="GcLine" Color="#E2E8F0"/>
+
+        <!-- 与其它模块一致的平铺布局：只用 1px 分隔线划分区域，不使用悬浮的圆角卡片 -->
+        <Style x:Key="GcPaneTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="GcSectionHead" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="GcFieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="GcMuted" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="GcSection" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+        <Style x:Key="GcButton" TargetType="Button" BasedOn="{StaticResource DataToolbarTextButtonStyle}">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="12,0"/>
+        </Style>
+        <Style x:Key="GcPrimaryButton" TargetType="Button" BasedOn="{StaticResource DataToolbarPrimaryButtonStyle}">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="16,0"/>
+        </Style>
+        <Style x:Key="GcCellButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GcWarnBox" TargetType="Border">
+            <Setter Property="Background" Value="#FFF6E5"/>
+            <Setter Property="BorderBrush" Value="#F2D49B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsCalculating}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <!-- ====================== 说明文档 ====================== -->
+            <Border Background="White" Panel.ZIndex="5" Visibility="{Binding IsDocOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                <gc:ToolDocumentView Document="{Binding Document}"/>
+            </Border>
+
+            <!-- ====================== 1. 数据 ====================== -->
+            <!-- “选择元素”放在数据工作表栏（ToolbarActions）：弹窗里切换主量 / 微量并勾选元素；两张表各带一个，同一时刻只显示一张。 -->
+            <Grid x:Name="DataPanel" Visibility="{Binding IsDataStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                <ctrl:ReoGridTableHost x:Name="MajorHost" Style="{StaticResource MajorHostStyle}">
+                    <ctrl:ReoGridTableHost.ToolbarActions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ctrl:ReoGridDataToolbar Actions="{Binding MajorDataActions}"/>
+                            <gc:ClosureElementPicker Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </ctrl:ReoGridTableHost.ToolbarActions>
+                    <rg:ReoGridControl x:Name="MajorGrid"/>
+                </ctrl:ReoGridTableHost>
+                <ctrl:ReoGridTableHost x:Name="TraceHost" Style="{StaticResource TraceHostStyle}">
+                    <ctrl:ReoGridTableHost.ToolbarActions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ctrl:ReoGridDataToolbar Actions="{Binding TraceDataActions}"/>
+                            <gc:ClosureElementPicker Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </ctrl:ReoGridTableHost.ToolbarActions>
+                    <rg:ReoGridControl x:Name="TraceGrid"/>
+                </ctrl:ReoGridTableHost>
+            </Grid>
+
+            <!-- ====================== 2. 预处理 ====================== -->
+            <Grid x:Name="PrePanel" Visibility="{Binding IsPreprocessStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" TextElement.FontSize="12">
+                    <StackPanel Margin="16,14">
+                        <TextBlock Style="{StaticResource GcPaneTitle}" Margin="0,0,0,14"
+                                   Text="{Binding [gchem_step_preprocess],Source={x:Static lg:LanguageService.Instance}}"/>
+
+                        <StackPanel Style="{StaticResource GcSection}">
+                            <TextBlock Style="{StaticResource GcSectionHead}"
+                                       Text="{Binding [gchem_pre_zero],Source={x:Static lg:LanguageService.Instance}}"/>
+                            <ComboBox ItemsSource="{Binding ZeroOptions}" SelectedIndex="{Binding ZeroIndex, Mode=TwoWay}"/>
+                            <StackPanel IsEnabled="{Binding UsesMultiplicativeReplacement}">
+                                <TextBlock Style="{StaticResource GcFieldLabel}"
+                                           Text="{Binding [gchem_pre_dl],Source={x:Static lg:LanguageService.Instance}}"/>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource GcMuted}" Margin="8,0,0,0" Text="{Binding UnitText}"/>
+                                    <TextBox Padding="6,0,0,0" Text="{Binding DetectionLimit, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat=G}"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,10,0,5">
+                                    <TextBlock DockPanel.Dock="Right" FontFamily="Consolas" Foreground="#64748B" FontSize="11" Text="{Binding DeltaText}"/>
+                                    <TextBlock FontSize="11" Foreground="#64748B" Text="{Binding [gchem_pre_fraction],Source={x:Static lg:LanguageService.Instance}}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" Style="{StaticResource GcMuted}" Text="{Binding FractionText}"/>
+                                    <Slider Minimum="50" Maximum="90" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ReplaceFraction, Mode=TwoWay}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource GcSection}">
+                            <TextBlock Style="{StaticResource GcSectionHead}" Text="{Binding [gchem_pre_close],Source={x:Static lg:LanguageService.Instance}}"/>
+                            <CheckBox IsChecked="{Binding Reclose, Mode=TwoWay}"
+                                      Content="{Binding [gchem_pre_reclose],Source={x:Static lg:LanguageService.Instance}}"/>
+                            <StackPanel IsEnabled="{Binding UsesKappa}">
+                                <TextBlock Style="{StaticResource GcFieldLabel}"
+                                           Text="{Binding [gchem_pre_kappa],Source={x:Static lg:LanguageService.Instance}}"/>
+                                <ComboBox ItemsSource="{Binding KappaOptionTexts}" SelectedIndex="{Binding KappaIndex, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource GcSection}">
+                            <TextBlock Style="{StaticResource GcSectionHead}" Text="{Binding [gchem_pre_log],Source={x:Static lg:LanguageService.Instance}}"/>
+                            <TextBlock Style="{StaticResource GcFieldLabel}" Margin="0,0,0,5"
+                                       Text="{Binding [gchem_pre_base],Source={x:Static lg:LanguageService.Instance}}"/>
+                            <ComboBox ItemsSource="{Binding LogBaseOptions}" SelectedIndex="{Binding LogBaseIndex, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource GcWarnBox}" Visibility="{Binding HasProblem, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Foreground="#7A4B00" FontSize="12"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <Rectangle Grid.Column="1" Fill="{StaticResource GcLine}"/>
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="1"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <sp:WpfPlot x:Name="ZeroPlot" Margin="6"/>
+                    <Rectangle Grid.Row="1" Fill="{StaticResource GcLine}"/>
+                    <sp:WpfPlot Grid.Row="2" x:Name="SumsPlot" Margin="6"/>
+                </Grid>
+            </Grid>
+
+            <!-- ====================== 3. ALR 分母 ====================== -->
+            <Grid x:Name="DenPanel" Visibility="{Binding IsDenominatorStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="16,14" TextElement.FontSize="12">
+                    <TextBlock Style="{StaticResource GcPaneTitle}" Margin="0,0,0,14"
+                               Text="{Binding [gchem_step_den_title],Source={x:Static lg:LanguageService.Instance}}"/>
+                    <TextBlock Style="{StaticResource GcFieldLabel}" Margin="0,0,0,5"
+                               Text="{Binding [gchem_den_part],Source={x:Static lg:LanguageService.Instance}}"/>
+                    <ComboBox ItemsSource="{Binding DenominatorOptions}" DisplayMemberPath="Text"
+                              SelectedIndex="{Binding DenominatorIndex, Mode=TwoWay}"/>
+                    <Border Margin="0,14,0,0" CornerRadius="4" Padding="10,8" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#EEF2FA"/>
+                                <Setter Property="BorderBrush" Value="#D5DDF0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DenominatorIsBest}" Value="True">
+                                        <Setter Property="Background" Value="#E7F5F2"/>
+                                        <Setter Property="BorderBrush" Value="#BFE3DC"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding DenominatorInfo}" TextWrapping="Wrap" FontSize="12"/>
+                    </Border>
+                    <TextBlock Style="{StaticResource GcMuted}" Margin="0,14,0,0" FontSize="11"
+                               Text="{Binding [gchem_den_hint],Source={x:Static lg:LanguageService.Instance}}"/>
+                </StackPanel>
+                <Rectangle Grid.Column="1" Fill="{StaticResource GcLine}"/>
+                <sp:WpfPlot Grid.Column="2" x:Name="DenPlot" Margin="6"/>
+            </Grid>
+
+            <!-- ====================== 3. ILR 分区 ====================== -->
+            <Grid x:Name="PartPanel" Visibility="{Binding IsPartitionStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="360"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*" MinWidth="360"/>
+                </Grid.ColumnDefinitions>
+                <Grid Margin="16,10,16,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,10" MinHeight="28">
+                        <Border DockPanel.Dock="Right" Height="28" MinWidth="240" Style="{StaticResource HomeSegmentedWrapStyle}">
+                            <Grid>
+                                <i:Interaction.Behaviors>
+                                    <helpers:HomeSegmentedThumbBehavior Indicator="{Binding ElementName=SbpModeThumb}"/>
+                                </i:Interaction.Behaviors>
+                                <Grid x:Name="SbpModeThumb" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                      IsHitTestVisible="False" Visibility="Collapsed" SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                    <Border Background="#14000000" CornerRadius="4" Margin="0,1,0,0"/>
+                                    <Border Background="White" CornerRadius="4" Margin="0,0,0,1"/>
+                                </Grid>
+                                <ListBox Background="Transparent" BorderThickness="0" Padding="0"
+                                         ItemContainerStyle="{StaticResource TemplateCardSizeSegmentedItemStyle}"
+                                         ItemsSource="{Binding SbpModeOptions}" SelectedIndex="{Binding SbpModeIndex, Mode=TwoWay}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                        <TextBlock Style="{StaticResource GcPaneTitle}" Text="{Binding [gchem_sbp_title],Source={x:Static lg:LanguageService.Instance}}"/>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  PreviewMouseWheel="OnSbpScrollPreviewMouseWheel">
+                        <ContentControl x:Name="SbpHost" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                    </ScrollViewer>
+                    <TextBlock Grid.Row="2" Margin="0,10,0,0" Text="{Binding PartitionHint}" FontSize="12" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#1F7F74"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding PartitionHasError}" Value="True">
+                                        <Setter Property="Foreground" Value="#B2182B"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <Rectangle Grid.Column="1" Fill="{StaticResource GcLine}"/>
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="16,10,16,0" MinHeight="28">
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource GcMuted}" FontSize="11" Text="{Binding [gchem_sbp_live],Source={x:Static lg:LanguageService.Instance}}"/>
+                        <TextBlock Style="{StaticResource GcPaneTitle}" Text="{Binding [gchem_sbp_tree_title],Source={x:Static lg:LanguageService.Instance}}"/>
+                    </DockPanel>
+                    <sp:WpfPlot Grid.Row="1" x:Name="PartTreePlot" Margin="6"/>
+                </Grid>
+            </Grid>
+
+            <!-- ====================== 结果 ====================== -->
+            <Grid x:Name="ResPanel" Visibility="{Binding IsResultStep, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.15*" MinHeight="200"/>
+                    <RowDefinition Height="1"/>
+                    <RowDefinition Height="*" MinHeight="180"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 图 1 -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="16,8,16,0" LastChildFill="False" MinHeight="28">
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource GcPaneTitle}" Text="{Binding Chart1Title}"/>
+                        <!-- CLR：主成分与载荷箭头 -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="12"
+                                    Visibility="{Binding IsClr, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <ComboBox ItemsSource="{Binding PcAxesOptions}" SelectedIndex="{Binding PcAxesIndex, Mode=TwoWay}" Width="100"/>
+                            <CheckBox Margin="12,0,0,0" VerticalAlignment="Center" IsChecked="{Binding ShowArrows, Mode=TwoWay}"
+                                      Content="{Binding [gchem_res_arrows],Source={x:Static lg:LanguageService.Instance}}"/>
+                        </StackPanel>
+                        <!-- ALR：X / Y 坐标 -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="12"
+                                    Visibility="{Binding IsAlr, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Style="{StaticResource GcMuted}" Text="X" Margin="0,0,5,0"/>
+                            <ComboBox x:Name="AlrXBox" Width="110" SelectionChanged="OnAlrAxisChanged"/>
+                            <TextBlock Style="{StaticResource GcMuted}" Text="Y" Margin="12,0,5,0"/>
+                            <ComboBox x:Name="AlrYBox" Width="110" SelectionChanged="OnAlrAxisChanged"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Grid.Row="1" Margin="6,0,6,6">
+                        <sp:WpfPlot x:Name="ResPlotA"/>
+                    </Border>
+                    <TextBlock Grid.Row="2" Style="{StaticResource GcMuted}" FontSize="11" Margin="16,0,16,6" Text="{Binding Chart1Hint}">
+                        <TextBlock.Visibility>
+                            <Binding Path="IsIlr" Converter="{StaticResource BoolToVisibilityConverter}"/>
+                        </TextBlock.Visibility>
+                    </TextBlock>
+                </Grid>
+
+                <Rectangle Grid.Column="1" Fill="{StaticResource GcLine}"/>
+
+                <!-- 图 2 -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="16,8,16,0" MinHeight="28">
+                        <TextBlock Style="{StaticResource GcPaneTitle}" Text="{Binding Chart2Title}"/>
+                    </DockPanel>
+                    <Grid Grid.Row="1" Margin="6,0,6,6" Visibility="{Binding IsIlr, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border>
+                            <sp:WpfPlot x:Name="CorrPlotRaw"/>
+                        </Border>
+                        <Border Grid.Column="1">
+                            <sp:WpfPlot x:Name="CorrPlotAfter"/>
+                        </Border>
+                    </Grid>
+                    <Border Grid.Row="1" Margin="6,0,6,6"
+                            Visibility="{Binding IsIlr, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <sp:WpfPlot x:Name="ResPlotBox"/>
+                    </Border>
+                </Grid>
+
+                <Rectangle Grid.Row="1" Grid.ColumnSpan="3" Fill="{StaticResource GcLine}"/>
+
+                <!-- 坐标表 -->
+                <ctrl:ReoGridTableHost Grid.Row="2" Grid.ColumnSpan="3" x:Name="ResultHost" Style="{StaticResource ReoGridTableHostStyle}">
+                    <rg:ReoGridControl x:Name="ResultGrid"/>
+                </ctrl:ReoGridTableHost>
+            </Grid>
+        </Grid>
+
+        <gc:ClosureCalculationMask IsActive="{Binding IsCalculating}"/>
+    </Grid>
+</UserControl>

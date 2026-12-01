@@ -79,6 +79,16 @@
                 <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
             </Style>
+            <Style x:Key="PublisherTemplateTransferBar" TargetType="StackPanel">
+                <Setter Property="Orientation" Value="Horizontal"/>
+                <Setter Property="Margin" Value="12,0,0,0"/>
+                <Setter Property="IsEnabled" Value="{Binding IsNotBusy}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="-1">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <Style x:Key="PublisherFilterButton" TargetType="Button" BasedOn="{StaticResource PublisherToolButton}"/>
             <Style x:Key="PublisherCaptionButton" TargetType="Button" BasedOn="{StaticResource WidgetCaptionAction}">
                 <Setter Property="Height" Value="26"/>
@@ -199,11 +209,15 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="72"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource PublisherStateChip}" Tag="{Binding ActionLabel}" HorizontalAlignment="Left" Margin="0">
                         <TextBlock FontSize="12" Text="{Binding ActionLabel}"/>
                     </Border>
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding Name}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="2" Text="{Binding LanguageStatus}" ToolTip="{Binding LanguageDetails}"
+                               Style="{StaticResource WidgetFieldLabel}" Margin="10,0,0,0"/>
                 </Grid>
             </DataTemplate>
         </ResourceDictionary>
@@ -274,20 +288,28 @@
         <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="24,0,24,16">
 
-                <!-- 发布单顶部：一句话说明这次要发什么，并给出常用的批量勾选 -->
                 <Border Style="{StaticResource WidgetCard}" Padding="16,12" Margin="0,0,0,12"
-                        Visibility="{Binding IsReleaseSection, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource PublisherToolButton}" Content="勾选有改动的"
-                                    ToolTip="只勾选和服务器不一致的内容"
-                                    Command="{Binding SelectChangedPacksCommand}"/>
-                            <Button Style="{StaticResource PublisherToolButton}" Margin="0" Content="全部取消"
-                                    Command="{Binding ClearPackSelectionCommand}"/>
-                        </StackPanel>
-                        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                                   Text="{Binding ReleaseSummaryText}"/>
-                    </DockPanel>
+                        Visibility="{Binding IsReleaseSection, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        IsEnabled="{Binding IsNotBusy}">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="本地暂存目录" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Button Style="{StaticResource PublisherToolButton}" Content="勾选有改动的"
+                                        ToolTip="只勾选和服务器不一致的内容"
+                                        Command="{Binding SelectChangedPacksCommand}"/>
+                                <Button Style="{StaticResource PublisherToolButton}" Margin="0" Content="全部取消"
+                                        Command="{Binding ClearPackSelectionCommand}"/>
+                            </StackPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PublisherToolButton}" Margin="8,0,0,0"
+                                    Content="浏览…" Command="{Binding BrowseStagingDirectoryCommand}"/>
+                            <TextBox Text="{Binding StagingDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="本地暂存目录"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource WidgetHint}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="{Binding ReleaseSummaryText}"
+                                   Visibility="{Binding HasIncludedPack, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    </StackPanel>
                 </Border>
 
                 <!-- 没有可用服务器时直接提示，不要等点了发布才发现 -->
@@ -310,7 +332,7 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource PublisherToolButton}" Margin="12,0,0,0" Content="去配置"
                                 Command="{Binding OpenPublisherSectionCommand}" CommandParameter="targets"/>
                         <TextBlock VerticalAlignment="Center" Foreground="#B45309" TextWrapping="Wrap"
-                                   Text="没有启用的服务器，暂时无法发布。到“发布目标”里添加或启用一台。"/>
+                                   Text="没有启用的服务器。可先暂存到本地，上传时请在“发布目标”里添加或启用服务器。"/>
                     </DockPanel>
                 </Border>
 
@@ -973,6 +995,17 @@
                                 ToolTip="只发布图解，不影响发布单里其他条目的勾选"
                                 Command="{Binding PublishSectionOnlyCommand}" CommandParameter="diagrams"
                                 IsEnabled="{Binding CanPublishSection}"/>
+                        <StackPanel DockPanel.Dock="Right" Style="{StaticResource PublisherTemplateTransferBar}"
+                                    Tag="{Binding SelectedIndex, ElementName=DiagramPreviewList}">
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导出选中的模板"
+                                    ToolTip="使用 Ctrl 或 Shift 多选，导出为 .diag.zip"
+                                    Command="{Binding ExportSelectedDiagramTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=DiagramPreviewList}"/>
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导入选中的模板"
+                                    ToolTip="导入此处导出的模板包，按模板 ID 更新选中的图解"
+                                    Command="{Binding ImportSelectedDiagramTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=DiagramPreviewList}"/>
+                        </StackPanel>
                         <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Content="本次发布" IsChecked="{Binding PublishDiagrams}"/>
                         <Border Style="{StaticResource PublisherStateChip}" Tag="{Binding DiagramReleaseChip}" Margin="12,0,0,0" HorizontalAlignment="Left">
                             <TextBlock FontSize="12" Text="{Binding DiagramReleaseChip}"/>
@@ -984,9 +1017,10 @@
                             <ColumnDefinition Width="12"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <ListBox Style="{StaticResource WidgetListBox}"
+                        <ListBox x:Name="DiagramPreviewList" Style="{StaticResource WidgetListBox}"
                                  ItemsSource="{Binding DiagramPreviewView}"
                                  ItemTemplate="{StaticResource PublishDiffTemplate}"
+                                 SelectionMode="Extended"
                                  IsSynchronizedWithCurrentItem="False"/>
                         <Border Grid.Column="2" Style="{StaticResource WidgetCard}" Margin="0" Padding="0">
                             <DockPanel>
@@ -1065,6 +1099,17 @@
                                 ToolTip="只发布温压计与矿物分类，不影响发布单里其他条目的勾选"
                                 Command="{Binding PublishSectionOnlyCommand}" CommandParameter="geothermometers"
                                 IsEnabled="{Binding CanPublishSection}"/>
+                        <StackPanel DockPanel.Dock="Right" Style="{StaticResource PublisherTemplateTransferBar}"
+                                    Tag="{Binding SelectedIndex, ElementName=GeothermometerPreviewList}">
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导出选中的模板"
+                                    ToolTip="使用 Ctrl 或 Shift 多选，导出为 .gtm.zip"
+                                    Command="{Binding ExportSelectedGeothermometerTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=GeothermometerPreviewList}"/>
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导入选中的模板"
+                                    ToolTip="按 PluginId 更新选中的官方温压计模板"
+                                    Command="{Binding ImportSelectedGeothermometerTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=GeothermometerPreviewList}"/>
+                        </StackPanel>
                         <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Content="本次发布" IsChecked="{Binding PublishGeothermometers}"/>
                         <Border Style="{StaticResource PublisherStateChip}" Tag="{Binding GeoReleaseChip}" Margin="12,0,0,0" HorizontalAlignment="Left">
                             <TextBlock FontSize="12" Text="{Binding GeoReleaseChip}"/>
@@ -1076,9 +1121,10 @@
                             <ColumnDefinition Width="12"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <ListBox Style="{StaticResource WidgetListBox}"
+                        <ListBox x:Name="GeothermometerPreviewList" Style="{StaticResource WidgetListBox}"
                                  ItemsSource="{Binding GeothermometerPreviewView}"
                                  ItemTemplate="{StaticResource PublishDiffTemplate}"
+                                 SelectionMode="Extended"
                                  IsSynchronizedWithCurrentItem="False"/>
                         <Border Grid.Column="2" Style="{StaticResource WidgetCard}" Margin="0" Padding="0">
                             <DockPanel>
@@ -1112,14 +1158,26 @@
                                 ToolTip="只发布 EPMA 计算模板，不影响发布单里其他条目的勾选"
                                 Command="{Binding PublishSectionOnlyCommand}" CommandParameter="epma"
                                 IsEnabled="{Binding CanPublishSection}"/>
+                        <StackPanel DockPanel.Dock="Right" Style="{StaticResource PublisherTemplateTransferBar}"
+                                    Tag="{Binding SelectedIndex, ElementName=EpmaPreviewList}">
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导出选中的模板"
+                                    ToolTip="使用 Ctrl 或 Shift 多选，导出为 .epma.zip"
+                                    Command="{Binding ExportSelectedEpmaTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=EpmaPreviewList}"/>
+                            <Button Style="{StaticResource PublisherToolButton}" Content="导入选中的模板"
+                                    ToolTip="按 PackageId 更新选中的官方 EPMA 模板"
+                                    Command="{Binding ImportSelectedEpmaTemplatesCommand}"
+                                    CommandParameter="{Binding SelectedItems, ElementName=EpmaPreviewList}"/>
+                        </StackPanel>
                         <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Content="本次发布" IsChecked="{Binding PublishEpma}"/>
                         <Border Style="{StaticResource PublisherStateChip}" Tag="{Binding EpmaReleaseChip}" Margin="12,0,0,0" HorizontalAlignment="Left">
                             <TextBlock FontSize="12" Text="{Binding EpmaReleaseChip}"/>
                         </Border>
                     </DockPanel>
-                    <ListBox Style="{StaticResource WidgetListBox}" Height="520"
+                    <ListBox x:Name="EpmaPreviewList" Style="{StaticResource WidgetListBox}" Height="520"
                              ItemsSource="{Binding EpmaPreviewView}"
                              ItemTemplate="{StaticResource PublishDiffTemplate}"
+                             SelectionMode="Extended"
                              IsSynchronizedWithCurrentItem="False"/>
                 </StackPanel>
 

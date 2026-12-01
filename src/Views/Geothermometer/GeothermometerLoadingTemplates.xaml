@@ -1,0 +1,136 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../../Controls/Common/LoadingSkeletonResources.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <ControlTemplate x:Key="GeothermometerDocumentSkeleton" TargetType="Control">
+        <StackPanel Margin="26,24" MaxWidth="760" ClipToBounds="True">
+            <Control Style="{StaticResource SkeletonBlock}" Height="22" Width="220" HorizontalAlignment="Left" Margin="0,0,0,18"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,0,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,42,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,110,0"/>
+
+            <Control Style="{StaticResource SkeletonBlock}" Height="16" Width="138" HorizontalAlignment="Left" Margin="0,28,0,14"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,32,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,0,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,132,0"/>
+
+            <Border Background="{DynamicResource ThemeSheetOutputBrush}" BorderBrush="{DynamicResource HomeLineBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,24,0,0">
+                <StackPanel>
+                    <Control Style="{StaticResource SkeletonBlock}" Height="12" Width="180" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+                    <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,45,0"/>
+                </StackPanel>
+            </Border>
+
+            <Control Style="{StaticResource SkeletonBlock}" Height="16" Width="158" HorizontalAlignment="Left" Margin="0,28,0,14"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,0,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="10" Margin="0,0,80,0"/>
+        </StackPanel>
+    </ControlTemplate>
+
+    <DataTemplate x:Key="GeothermometerHelpLoadingTemplate">
+        <Grid Background="White" ClipToBounds="True">
+            <Control Template="{StaticResource GeothermometerDocumentSkeleton}" Focusable="False"/>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LoadingHint}"
+                            Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8"/>
+        </Grid>
+    </DataTemplate>
+
+    <ControlTemplate x:Key="GeothermometerLibraryGroupSkeleton" TargetType="Control">
+        <StackPanel>
+            <Control Style="{StaticResource SkeletonBlock}" Height="17" Width="118" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="26" Margin="14,0,0,6"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="26" Margin="14,0,14,6"/>
+            <Control Style="{StaticResource SkeletonBlock}" Height="26" Margin="14,0,6,0"/>
+        </StackPanel>
+    </ControlTemplate>
+
+    <DataTemplate x:Key="GeothermometerLibraryLoadingTemplate">
+        <Grid Margin="20,20,20,12" ClipToBounds="True">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Style="{StaticResource SkeletonPanel}" Height="48" Padding="14,0" Margin="0,0,0,12">
+                    <DockPanel>
+                        <Control DockPanel.Dock="Right" Style="{StaticResource SkeletonBlock}" Width="84" Height="24" Margin="8,0,0,0"/>
+                        <Control Style="{StaticResource SkeletonBlock}" Width="200" Height="18" HorizontalAlignment="Left"/>
+                    </DockPanel>
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" MaxWidth="300"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="7*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource SkeletonPanel}" Padding="16" ClipToBounds="True">
+                        <StackPanel>
+                            <Control Style="{StaticResource SkeletonBlock}" Height="32" Margin="0,0,0,20"/>
+                            <Control Template="{StaticResource GeothermometerLibraryGroupSkeleton}" Focusable="False" Margin="0,0,0,20"/>
+                            <Control Template="{StaticResource GeothermometerLibraryGroupSkeleton}" Focusable="False" Margin="0,0,0,20"/>
+                            <Control Template="{StaticResource GeothermometerLibraryGroupSkeleton}" Focusable="False"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource SkeletonPanel}" ClipToBounds="True">
+                        <Control Template="{StaticResource GeothermometerDocumentSkeleton}" Focusable="False"/>
+                    </Border>
+                </Grid>
+            </DockPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LoadingHint}"
+                            Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </DataTemplate>
+
+    <ControlTemplate x:Key="GeothermometerWorksheetRowSkeleton" TargetType="Control">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource HomeLineBrush}" BorderThickness="0,0,0,1" Padding="10,0">
+            <UniformGrid Rows="1" VerticalAlignment="Center">
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,26,0"/>
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,24,0"/>
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,24,0"/>
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,30,0"/>
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,24,0"/>
+                <Control Style="{StaticResource SkeletonBlock}" Height="9" Margin="8,0,20,0"/>
+            </UniformGrid>
+        </Border>
+    </ControlTemplate>
+
+    <DataTemplate x:Key="GeothermometerWorkspaceLoadingTemplate">
+        <Grid Margin="20,20,20,12" ClipToBounds="True">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Style="{StaticResource SkeletonPanel}" Height="48" Padding="14,0" Margin="0,0,0,12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Control Style="{StaticResource SkeletonBlock}" Width="66" Height="24" Margin="0,0,8,0"/>
+                            <Control Style="{StaticResource SkeletonBlock}" Width="66" Height="24"/>
+                        </StackPanel>
+                        <Control Style="{StaticResource SkeletonBlock}" Width="210" Height="18" HorizontalAlignment="Left"/>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource SkeletonPanel}" ClipToBounds="True">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource HomeLineBrush}" BorderThickness="0,0,0,1" Height="44" Padding="14,0">
+                            <DockPanel>
+                                <Control DockPanel.Dock="Right" Style="{StaticResource SkeletonBlock}" Width="160" Height="21"/>
+                                <Control DockPanel.Dock="Left" Style="{StaticResource SkeletonBlock}" Width="62" Height="21" Margin="0,0,8,0"/>
+                                <Control Style="{StaticResource SkeletonBlock}" Width="220" Height="21" HorizontalAlignment="Left"/>
+                            </DockPanel>
+                        </Border>
+                        <UniformGrid Rows="10" Columns="1" ClipToBounds="True">
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False" Background="{DynamicResource ThemeSheetOutputBrush}"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                            <Control Template="{StaticResource GeothermometerWorksheetRowSkeleton}" Focusable="False"/>
+                        </UniformGrid>
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LoadingHint}"
+                            Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

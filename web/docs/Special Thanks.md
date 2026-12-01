@@ -26,7 +26,6 @@ We sincerely thank the open-source projects and tools that make this work possib
 * Jint (4.2.0)
 * net6.ReoGridWPF (3.0.3)
 * ScottPlot.WPF (5.0.56)
-* VirtualizingWrapPannel (2.3.2)
 * LiteDB (5.0.21)
 * [Docusaurus](https://www.docusaurus.io/)
 * [Cloudflare](https://www.cloudflare.com/)

@@ -26,7 +26,9 @@ public sealed class EpmaWorksheetAdapter
     private IReadOnlyList<EpmaScriptOutput> _displayFields = Array.Empty<EpmaScriptOutput>();
     private int InputColumnCount { get; set; }
     public int SelectedInputRow => Sheet.SelectionRange.Row + 1;
-    public event Action<int>? InputChanged;
+    // Worksheet changes use one-based input row numbers, like calculation runs.
+    public event Action<int, int>? InputChanged;
+    public event Action<int>? RowStructureChanged;
     public event Action? PasteRejected;
     private IReadOnlyList<string> _headers = Array.Empty<string>();
     // Units shown under the column names: input units come from the template manifest, output units from the result fields.
@@ -51,6 +53,9 @@ public sealed class EpmaWorksheetAdapter
         grid.SetSettings(WorkbookSettings.View_ShowSheetTabControl, false);
         Sheet.BeforePaste += BeforePaste;
         Sheet.CellDataChanged += CellChanged;
+        Sheet.RangeDataChanged += RangeChanged;
+        Sheet.RowsInserted += RowsInserted;
+        Sheet.RowsDeleted += (_, e) => NotifyRowStructureChanged(e.Row);
         Sheet.SelectionRangeChanged += (_, _) =>
         {
             if (_writing) return;
@@ -126,7 +131,9 @@ public sealed class EpmaWorksheetAdapter
             InputColumnCount = _headers.Count;
             Sheet.Resize(Math.Max(WorksheetDefaultsHelper.GetDefaultRowCount(WorksheetDefaultsHelper.EpmaConfigKey), input.Rows.Count + 1), Math.Max(1, InputColumnCount + 1));
             StyleCells();
-            ConfigureInput();
+            Sheet.SetSettings(WorksheetSettings.Edit_AutoFormatCell, false);
+            Sheet.SetSettings(WorksheetSettings.View_AllowCellTextOverflow, false);
+            ConfigureInputRows(0, Sheet.RowCount);
             for (int c = 0; c < input.Headers.Count; c++)
             {
                 SizeColumnToHeader(c, input.Headers[c]);
@@ -138,18 +145,18 @@ public sealed class EpmaWorksheetAdapter
                 };
             StyleColumns();
             RefreshColumnUnits();
-            ProtectResults();
+            ProtectResults(0, Sheet.RowCount);
             Sheet.SelectionRange = new RangePosition(0, 0, 1, 1);
             Sheet.FreezeToCell(0, Math.Min(1, InputColumnCount));
         }
         finally { _writing = false; SelectedCellChanged?.Invoke(); }
     }
-    private void ConfigureInput()
+    private void ConfigureInputRows(int row, int count)
     {
-        Sheet.SetSettings(WorksheetSettings.Edit_AutoFormatCell, false);
-        Sheet.SetSettings(WorksheetSettings.View_AllowCellTextOverflow, false);
-        Sheet.SetRangeDataFormat(new RangePosition(0, 0, Sheet.RowCount, InputColumnCount), CellDataFormatFlag.Text);
-        Sheet.SetRangeStyles(new RangePosition(0, 0, Sheet.RowCount, InputColumnCount), new WorksheetRangeStyle
+        if (InputColumnCount == 0) return;
+        var range = new RangePosition(row, 0, count, InputColumnCount);
+        Sheet.SetRangeDataFormat(range, CellDataFormatFlag.Text);
+        Sheet.SetRangeStyles(range, new WorksheetRangeStyle
         {
             Flag = PlainStyleFlag.HorizontalAlign | PlainStyleFlag.VerticalAlign,
             HAlign = ReoGridHorAlign.Left, VAlign = ReoGridVerAlign.Middle,
@@ -231,11 +238,18 @@ public sealed class EpmaWorksheetAdapter
         for (int c = 0; c < _displayFields.Count; c++)
             ReoGridTableAppearance.SetColumnHeader(_grid, InputColumnCount + 1 + c, _displayFields[c].DisplayLabel, ReoGridColumnKind.Output);
         ReoGridTableAppearance.ConfigureColumnHeaderHeight(Sheet);
+        StyleResultRows(0, Sheet.RowCount);
+    }
+    private void StyleResultRows(int row, int count)
+    {
         if (_displayFields.Count == 0) return;
-        Sheet.SetRangeStyles(new RangePosition(0, InputColumnCount + 1, Sheet.RowCount, _displayFields.Count),
+        Sheet.SetRangeStyles(new RangePosition(row, InputColumnCount, count, 1), new WorksheetRangeStyle
+            { Flag = PlainStyleFlag.BackColor, BackColor = Color.FromRgb(226, 232, 240) });
+        var range = new RangePosition(row, InputColumnCount + 1, count, _displayFields.Count);
+        Sheet.SetRangeStyles(range,
             new WorksheetRangeStyle { Flag = PlainStyleFlag.BackColor, BackColor = Color.FromRgb(247, 250, 255) });
         // ReoGrid hides default grid lines on filled cells; retain table structure in the tinted result area.
-        Sheet.SetRangeBorders(new RangePosition(0, InputColumnCount + 1, Sheet.RowCount, _displayFields.Count),
+        Sheet.SetRangeBorders(range,
             BorderPositions.All, new RangeBorderStyle { Color = Color.FromRgb(218, 229, 243), Style = BorderLineStyle.Solid });
     }
     public void Display(EpmaScriptRun run, int decimals)
@@ -249,9 +263,6 @@ public sealed class EpmaWorksheetAdapter
             Sheet.ColumnCount = InputColumnCount + 1;
             _displayFields = run.Fields;
             Sheet.ColumnCount += run.Fields.Count;
-            Sheet.SetColumnsWidth(InputColumnCount, 1, 18);
-            Sheet.SetRangeStyles(new RangePosition(0, InputColumnCount, Sheet.RowCount, 1), new WorksheetRangeStyle
-            { Flag = PlainStyleFlag.BackColor, BackColor = Color.FromRgb(226, 232, 240) });
             foreach (var row in run.Rows)
                 for (int c = 0; c < run.Fields.Count; c++)
                 {
@@ -265,7 +276,7 @@ public sealed class EpmaWorksheetAdapter
                         };
                     Sheet[row.InputRow - 1, InputColumnCount + 1 + c] = text;
                 }
-            ProtectResults(); StyleColumns(); RefreshColumnUnits();
+            ProtectResults(0, Sheet.RowCount); StyleColumns(); RefreshColumnUnits();
             SizeResultColumns(run.Rows.Select(row => row.InputRow - 1));
             // Rebuilding result columns temporarily removes the selected output cell.
             // Restore its address so the toolbar keeps showing the same cell after a refresh.
@@ -277,6 +288,14 @@ public sealed class EpmaWorksheetAdapter
             }
         }
         finally { _writing = false; SelectedCellChanged?.Invoke(); }
+    }
+    public void ClearResults()
+    {
+        _grid.Dispatcher.VerifyAccess();
+        int rows = Math.Min(Sheet.MaxContentRow + 1, Sheet.RowCount);
+        int columns = Sheet.ColumnCount - InputColumnCount - 1;
+        if (rows > 0 && columns > 0)
+            Sheet.ClearRangeContent(new RangePosition(0, InputColumnCount + 1, rows, columns), CellElementFlag.Data, false);
     }
     // Only update text fields after background rendering. Keep numeric cells and selection intact.
     public void UpdateDisplayText(EpmaScriptRun run, IReadOnlyDictionary<int, IReadOnlyDictionary<string, string>> displays)
@@ -318,8 +337,43 @@ public sealed class EpmaWorksheetAdapter
         SelectedCellChanged?.Invoke();
         if (e.Cell.Position.Col >= InputColumnCount) return;
         int row = e.Cell.Position.Row;
-        if (row >= Sheet.RowCount - 1) { Sheet.RowCount++; ConfigureInput(); ProtectResults(); }
-        InputChanged?.Invoke(row + 1);
+        EnsureRows(row + 2);
+        InputChanged?.Invoke(row + 1, 1);
+    }
+    private void RangeChanged(object? sender, RangeEventArgs e)
+    {
+        if (_writing || InputColumnCount == 0) return;
+        var range = Sheet.FixRange(e.Range);
+        if (range.Col >= InputColumnCount || range.Rows <= 0) return;
+        InputChanged?.Invoke(range.Row + 1, range.Rows);
+        SelectedCellChanged?.Invoke();
+    }
+    private void RowsInserted(object? sender, RowsInsertedEventArgs e)
+    {
+        if (_writing) return;
+        ConfigureNewRows(e.Row, e.Count);
+        NotifyRowStructureChanged(e.Row);
+    }
+    private void NotifyRowStructureChanged(int row)
+    {
+        if (_writing) return;
+        RowStructureChanged?.Invoke(row + 1);
+        SelectedCellChanged?.Invoke();
+    }
+    private void EnsureRows(int required)
+    {
+        int first = Sheet.RowCount;
+        if (required <= first) return;
+        _writing = true;
+        try { Sheet.RowCount = required; }
+        finally { _writing = false; }
+        ConfigureNewRows(first, required - first);
+    }
+    private void ConfigureNewRows(int row, int count)
+    {
+        ConfigureInputRows(row, count);
+        ProtectResults(row, count);
+        StyleResultRows(row, count);
     }
     private void BeforePaste(object? sender, BeforeRangeOperationEventArgs e)
     {
@@ -336,13 +390,12 @@ public sealed class EpmaWorksheetAdapter
             e.IsCancelled = true; PasteRejected?.Invoke(); return;
         }
         int count = lines.Length - (lines.LastOrDefault() == "" ? 1 : 0);
-        int required = Sheet.SelectionRange.Row + count + 1;
-        if (required > Sheet.RowCount) { Sheet.RowCount = required; ConfigureInput(); ProtectResults(); }
+        EnsureRows(Sheet.SelectionRange.Row + count + 1);
     }
     private bool CanPaste(int row, int column, int width) => row >= 0 && column >= 0 && width > 0 && column + width <= InputColumnCount;
-    private void ProtectResults()
+    private void ProtectResults(int row, int count)
     {
         for (int c = InputColumnCount; c < Sheet.ColumnCount; c++)
-            for (int r = 0; r < Sheet.RowCount; r++) Sheet.Cells[r, c].IsReadOnly = true;
+            for (int r = row; r < row + count; r++) Sheet.Cells[r, c].IsReadOnly = true;
     }
 }

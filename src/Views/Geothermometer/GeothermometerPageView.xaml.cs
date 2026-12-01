@@ -40,9 +40,17 @@ namespace GeoChemistryNexus.Views
             BindWorksheetEvents();
             MyReoGrid.CurrentWorksheetChanged += OnCurrentWorksheetChanged;
             _viewModel.AttachWorksheetRowExpansionEvents(MyReoGrid.CurrentWorksheet);
+            _viewModel.AttachDataGrid(MyReoGrid);
 
             // 监听 ViewModel 属性变化，处理滚动复位
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            base.OnPreviewKeyDown(e);
+            if (_viewModel is { IsWorkspaceTransitionLoading: true })
+                e.Handled = true;
         }
 
         /// <summary>

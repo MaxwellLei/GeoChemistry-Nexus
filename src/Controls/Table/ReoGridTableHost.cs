@@ -16,7 +16,7 @@ using unvell.ReoGrid;
 namespace GeoChemistryNexus.Controls
 {
     /// <summary>
-    /// 完整的数据工作表：标题、刷新、单元格编辑栏、图例、表格与细滚动条。
+    /// 完整的数据工作表：标题、刷新、单元格编辑栏、表格与细滚动条。输入 / 计算结果图例在底部状态栏右侧。
     /// 用法：<c>&lt;ctrl:ReoGridTableHost Style="{StaticResource ReoGridTableHostStyle}"&gt;&lt;rg:ReoGridControl x:Name="..."/&gt;&lt;/ctrl:ReoGridTableHost&gt;</c>。
     /// 只负责外观，不含业务逻辑；表格内容、列头文字、数据区配色由各自的 ViewModel 通过 <see cref="ReoGridTableAppearance"/> 设置。
     /// <para>以下能力都是可选的，模块不用就不会出现：</para>
@@ -25,7 +25,7 @@ namespace GeoChemistryNexus.Controls
     /// <item>行头状态点：实现 <see cref="IWorksheetRowStatusProvider"/> 并通过 <see cref="ReoGridTableAppearance.SetRowStatusProvider"/> 注册。</item>
     /// <item>列头分组行 / 单位：实现 <see cref="IWorksheetColumnHeaderProvider"/> 并通过 <see cref="ReoGridTableAppearance.SetColumnHeaderProvider"/> 注册。</item>
     /// </list>
-    /// 底部状态栏（选区统计）、撤销 / 重做按钮对所有使用本控件的表格生效。
+    /// 底部状态栏（左侧选区统计，右侧输入 / 计算结果图例）、撤销 / 重做按钮对所有使用本控件的表格生效。
     /// </summary>
     public class ReoGridTableHost : ContentControl
     {
@@ -65,7 +65,6 @@ namespace GeoChemistryNexus.Controls
                 new PropertyMetadata(null, (d, e) =>
                 {
                     d.SetValue(HasInspectorProperty, e.NewValue != null);
-                    ((ReoGridTableHost)d).UpdateLegend();
                     ((ReoGridTableHost)d).ApplyInspectorState(animate: false);
                 }));
         /// <summary>是否设置了检查器内容（由控件维护，供模板触发器使用）。</summary>
@@ -129,7 +128,6 @@ namespace GeoChemistryNexus.Controls
         /// <summary>检查器最大宽度占软件窗口宽度的比例。</summary>
         private const double MaxInspectorWidthRatio = 2d / 3d;
         private int _inspectorAnimationVersion;
-        private FrameworkElement? _legend;
         private bool _statusRefreshPending;
 
         /// <summary>选区统计的最大单元格数，超过后不统计，避免整表选中时拖慢界面。</summary>
@@ -165,10 +163,8 @@ namespace GeoChemistryNexus.Controls
             if (_undoButton != null) _undoButton.Click += UndoClick;
             _redoButton = GetTemplateChild("PART_Redo") as Button;
             if (_redoButton != null) _redoButton.Click += RedoClick;
-            _legend = GetTemplateChild("PART_Legend") as FrameworkElement;
             _inspectorPanel = GetTemplateChild("PART_Inspector") as System.Windows.Controls.Border;
             ApplyInspectorState(animate: false);
-            UpdateLegend();
             TryAttach();
         }
 
@@ -262,15 +258,7 @@ namespace GeoChemistryNexus.Controls
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);
-            UpdateLegend();
             ClampInspectorWidth();
-        }
-
-        private void UpdateLegend()
-        {
-            // 工具栏右侧每多一个元素（模块按钮 / 检查器开关 / 撤销重做），就需要更宽才放得下图例。
-            double needed = (ToolbarActions == null ? 850 : 1040) + (HasInspector ? 120 : 0);
-            if (_legend != null) _legend.Visibility = ActualWidth < needed ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void ResetLayout(object sender, RoutedEventArgs e)

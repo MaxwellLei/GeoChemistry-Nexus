@@ -69,14 +69,10 @@ namespace GeoChemistryNexus.Views
             _viewModel.OnRowSelected(worksheet, row);
         }
 
-        private void OnHelpClick(object? sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs e)
         {
-            var helpWindow = new NiggliHelpWindow
-            {
-                Owner = Window.GetWindow(this)
-            };
-            WindowActivationHelper.AttachOwnerFocusPreservation(helpWindow, helpWindow.Owner);
-            helpWindow.ShowDialog();
+            GeoChemistryNexus.Views.MineralNormalization.MineralNormalizationPageView.ClearActiveCalculation();
+        NavigationService?.Navigate(GeoChemistryNexus.Views.MineralNormalization.MineralNormalizationPageView.GetPage());
         }
 
         private void OnFe3FractionLostFocus(object? sender, RoutedEventArgs e)

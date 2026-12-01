@@ -1483,6 +1483,12 @@
   <data name="deselect" xml:space="preserve">
     <value>Отменить выбор</value>
   </data>
+  <data name="template_import_skip" xml:space="preserve">
+    <value>Пропустить</value>
+  </data>
+  <data name="template_import_apply_to_remaining_conflicts" xml:space="preserve">
+    <value>Применить этот выбор к оставшимся конфликтам</value>
+  </data>
   <data name="overwrite" xml:space="preserve">
     <value>Перезаписать</value>
   </data>
@@ -1605,6 +1611,12 @@
   </data>
   <data name="geo_msg_batch_sync_tooltip" xml:space="preserve">
     <value>Обнаружено {0} неустановленных и {1} устаревших шаблонов. Нажмите, чтобы синхронизировать все.</value>
+  </data>
+  <data name="geo_loading_workspace" xml:space="preserve">
+    <value>Подготовка области расчётов…</value>
+  </data>
+  <data name="geo_loading_help" xml:space="preserve">
+    <value>Загрузка справочного документа…</value>
   </data>
   <data name="geo_help_no_doc_text" xml:space="preserve">
     <value>Справочный документ отсутствует.</value>
@@ -5252,5 +5264,641 @@
   </data>
   <data name="template_save_location_required" xml:space="preserve">
     <value>Выберите, куда сохранить шаблон.</value>
+  </data>
+  <data name="gchem_col_sample" xml:space="preserve">
+    <value>Образец</value>
+  </data>
+  <data name="cipw_doc_description" xml:space="preserve">
+    <value>Нормативный расчёт CIPW (также норма CIPW) предложили в 1902 году петрологи Кросс, Иддингс, Пирссон и Вашингтон. Оксиды из анализа главных элементов валовой породы распределяются в фиксированном порядке между идеализированными нормативными минералами и используются для классификации и сопоставления пород.</value>
+  </data>
+  <data name="existing" xml:space="preserve">
+    <value>Существующая версия</value>
+  </data>
+  <data name="gchem_btn_back_tools" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="gchem_btn_clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="gchem_btn_export" xml:space="preserve">
+    <value>Экспорт результатов</value>
+  </data>
+  <data name="gchem_btn_help" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="gchem_btn_next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="gchem_btn_open" xml:space="preserve">
+    <value>Начать расчёт</value>
+  </data>
+  <data name="gchem_btn_prev" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="gchem_btn_sample" xml:space="preserve">
+    <value>Пример</value>
+  </data>
+  <data name="gchem_chart_alr_scatter" xml:space="preserve">
+    <value>Диаграмма координат ALR</value>
+  </data>
+  <data name="gchem_chart_balance_axis" xml:space="preserve">
+    <value>Баланс (шкала {0})</value>
+  </data>
+  <data name="gchem_chart_best" xml:space="preserve">
+    <value>Лучший</value>
+  </data>
+  <data name="gchem_chart_clr_biplot" xml:space="preserve">
+    <value>Биплот CLR</value>
+  </data>
+  <data name="gchem_chart_corr_alr" xml:space="preserve">
+    <value>Матрица корреляций: исходные и ALR</value>
+  </data>
+  <data name="gchem_chart_corr_clr" xml:space="preserve">
+    <value>Матрица корреляций: исходные и CLR</value>
+  </data>
+  <data name="gchem_chart_den_axis" xml:space="preserve">
+    <value>Суммарная дисперсия лог-отношений Σ var ln(xⱼ/xₖ) при использовании как знаменателя; чем меньше, тем устойчивее</value>
+  </data>
+  <data name="gchem_chart_denominator" xml:space="preserve">
+    <value>Знаменатель</value>
+  </data>
+  <data name="gchem_chart_ilr_box" xml:space="preserve">
+    <value>Распределение балансов по группам</value>
+  </data>
+  <data name="gchem_chart_ilr_tree" xml:space="preserve">
+    <value>Дерево балансов (SBP)</value>
+  </data>
+  <data name="gchem_chart_no_zeros" xml:space="preserve">
+    <value>Нет нулей</value>
+  </data>
+  <data name="gchem_chart_sums_axis" xml:space="preserve">
+    <value>Сумма ({0})</value>
+  </data>
+  <data name="gchem_chart_sums_title" xml:space="preserve">
+    <value>Распределение сумм компонентов по образцам (до замены нулей)</value>
+  </data>
+  <data name="gchem_chart_tree_hint" xml:space="preserve">
+    <value>μ — среднее по образцам для этого баланса</value>
+  </data>
+  <data name="gchem_chart_zero_title" xml:space="preserve">
+    <value>Число нулей (ниже предела обнаружения) по каждому компоненту</value>
+  </data>
+  <data name="gchem_closure_kappa" xml:space="preserve">
+    <value>Замыкание κ = {0}</value>
+  </data>
+  <data name="gchem_closure_off" xml:space="preserve">
+    <value>Без повторного замыкания</value>
+  </data>
+  <data name="gchem_col_best" xml:space="preserve">
+    <value>Лучший</value>
+  </data>
+  <data name="gchem_col_lithology" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="gchem_col_part" xml:space="preserve">
+    <value>Компонент</value>
+  </data>
+  <data name="gchem_col_selected" xml:space="preserve">
+    <value>Выбрано</value>
+  </data>
+  <data name="gchem_col_total_variance" xml:space="preserve">
+    <value>Суммарная дисперсия лог-отношений</value>
+  </data>
+  <data name="gchem_corr_after" xml:space="preserve">
+    <value>После {0}</value>
+  </data>
+  <data name="gchem_corr_mean" xml:space="preserve">
+    <value>средний r = {0}</value>
+  </data>
+  <data name="gchem_corr_raw" xml:space="preserve">
+    <value>Исходные (замкнутые)</value>
+  </data>
+  <data name="gchem_data_summary" xml:space="preserve">
+    <value>{0} · {1} образцов × {2} компонентов</value>
+  </data>
+  <data name="gchem_data_summary_nozeros" xml:space="preserve">
+    <value>· без нулей</value>
+  </data>
+  <data name="gchem_data_summary_zeros" xml:space="preserve">
+    <value>· нулей: {0}</value>
+  </data>
+  <data name="gchem_delta" xml:space="preserve">
+    <value>δ = {0} {1}</value>
+  </data>
+  <data name="gchem_den_auto" xml:space="preserve">
+    <value>Авто (наименьшая суммарная дисперсия)</value>
+  </data>
+  <data name="gchem_den_hint" xml:space="preserve">
+    <value>Каждый столбец справа — суммарная дисперсия лог-отношений, если этот компонент взят знаменателем. Щёлкните столбец, чтобы сменить знаменатель.</value>
+  </data>
+  <data name="gchem_den_is_best" xml:space="preserve">
+    <value>Текущий знаменатель {0} имеет наименьшую суммарную дисперсию (лучший).</value>
+  </data>
+  <data name="gchem_den_label" xml:space="preserve">
+    <value>Знаменатель {0}</value>
+  </data>
+  <data name="gchem_den_not_best" xml:space="preserve">
+    <value>Текущий знаменатель: {0}. Наименьшая суммарная дисперсия у {1}.</value>
+  </data>
+  <data name="gchem_den_part" xml:space="preserve">
+    <value>Компонент-знаменатель</value>
+  </data>
+  <data name="gchem_doc_h_inputs" xml:space="preserve">
+    <value>Исходные данные</value>
+  </data>
+  <data name="gchem_doc_h_notes" xml:space="preserve">
+    <value>Примечания</value>
+  </data>
+  <data name="gchem_doc_h_outputs" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="gchem_doc_h_params" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="gchem_doc_h_principle" xml:space="preserve">
+    <value>Принцип</value>
+  </data>
+  <data name="gchem_doc_h_reference" xml:space="preserve">
+    <value>Литература</value>
+  </data>
+  <data name="gchem_doc_h_scenes" xml:space="preserve">
+    <value>Когда применять</value>
+  </data>
+  <data name="gchem_doc_h_summary" xml:space="preserve">
+    <value>Кратко</value>
+  </data>
+  <data name="gchem_doc_placeholder" xml:space="preserve">
+    <value>Этот инструмент пока недоступен. Он появится в одной из следующих версий.</value>
+  </data>
+  <data name="gchem_err_few_samples" xml:space="preserve">
+    <value>Нужно не меньше {0} образцов; в таблице {1}.</value>
+  </data>
+  <data name="gchem_err_groups" xml:space="preserve">
+    <value>Групп: {0}; поддерживается не больше {1}.</value>
+  </data>
+  <data name="gchem_err_negative" xml:space="preserve">
+    <value>Строка {0}, {1} отрицательно: «{2}».</value>
+  </data>
+  <data name="gchem_err_not_number" xml:space="preserve">
+    <value>Строка {0}, {1} не число: «{2}».</value>
+  </data>
+  <data name="gchem_exp_alr_chart" xml:space="preserve">
+    <value>Диаграмма рассеяния</value>
+  </data>
+  <data name="gchem_exp_alr_coords" xml:space="preserve">
+    <value>Таблица координат ALR</value>
+  </data>
+  <data name="gchem_exp_alr_den" xml:space="preserve">
+    <value>Оценка знаменателя</value>
+  </data>
+  <data name="gchem_exp_browse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="gchem_exp_busy_btn" xml:space="preserve">
+    <value>Экспорт…</value>
+  </data>
+  <data name="gchem_exp_cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="gchem_exp_clr_chart" xml:space="preserve">
+    <value>Биплот CLR</value>
+  </data>
+  <data name="gchem_exp_clr_coords" xml:space="preserve">
+    <value>Таблица координат CLR</value>
+  </data>
+  <data name="gchem_exp_corr" xml:space="preserve">
+    <value>Матрицы корреляций (исходные / после преобразования)</value>
+  </data>
+  <data name="gchem_exp_count" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="gchem_exp_done" xml:space="preserve">
+    <value>Экспортировано файлов: {0}.</value>
+  </data>
+  <data name="gchem_exp_err_folder" xml:space="preserve">
+    <value>Выберите папку для сохранения.</value>
+  </data>
+  <data name="gchem_exp_err_none" xml:space="preserve">
+    <value>Выберите хотя бы один объект экспорта.</value>
+  </data>
+  <data name="gchem_exp_err_prefix" xml:space="preserve">
+    <value>Префикс имени файла пуст или содержит недопустимые символы.</value>
+  </data>
+  <data name="gchem_exp_files" xml:space="preserve">
+    <value>Файлы, которые будут созданы</value>
+  </data>
+  <data name="gchem_exp_folder" xml:space="preserve">
+    <value>Куда сохранить</value>
+  </data>
+  <data name="gchem_exp_ilr_chart" xml:space="preserve">
+    <value>Дерево балансов</value>
+  </data>
+  <data name="gchem_exp_ilr_coords" xml:space="preserve">
+    <value>Таблица балансов ILR</value>
+  </data>
+  <data name="gchem_exp_ilr_sbp" xml:space="preserve">
+    <value>Матрица SBP и ортонормированный базис ψ</value>
+  </data>
+  <data name="gchem_exp_items" xml:space="preserve">
+    <value>Что экспортировать</value>
+  </data>
+  <data name="gchem_exp_none_selected" xml:space="preserve">
+    <value>Ничего не выбрано для экспорта</value>
+  </data>
+  <data name="gchem_exp_open_folder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="gchem_exp_params" xml:space="preserve">
+    <value>Запись параметров</value>
+  </data>
+  <data name="gchem_exp_prefix" xml:space="preserve">
+    <value>Префикс имени файла</value>
+  </data>
+  <data name="gchem_exp_save" xml:space="preserve">
+    <value>Параметры сохранения</value>
+  </data>
+  <data name="gchem_exp_select_all" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="gchem_exp_select_none" xml:space="preserve">
+    <value>Снять выбор</value>
+  </data>
+  <data name="gchem_exp_status_busy" xml:space="preserve">
+    <value>Запись файлов…</value>
+  </data>
+  <data name="gchem_exp_status_done" xml:space="preserve">
+    <value>Экспортировано файлов: {0}</value>
+  </data>
+  <data name="gchem_exp_status_idle" xml:space="preserve">
+    <value>Будет экспортировано файлов: {0}</value>
+  </data>
+  <data name="gchem_exp_title" xml:space="preserve">
+    <value>Экспорт результатов {0}</value>
+  </data>
+  <data name="gchem_fig_closed" xml:space="preserve">
+    <value>Замкнутый состав (Σ = 100)</value>
+  </data>
+  <data name="gchem_fig_clr" xml:space="preserve">
+    <value>CLR (Σ = 0)</value>
+  </data>
+  <data name="gchem_fig_denominator" xml:space="preserve">
+    <value>Знаменатель x_D</value>
+  </data>
+  <data name="gchem_fig_ilr_1" xml:space="preserve">
+    <value>D компонентов → D−1 балансов</value>
+  </data>
+  <data name="gchem_fig_ilr_2" xml:space="preserve">
+    <value>Базисные векторы попарно ортогональны</value>
+  </data>
+  <data name="gchem_group_closure" xml:space="preserve">
+    <value>Поправка на эффект замыкания</value>
+  </data>
+  <data name="gchem_group_fractal" xml:space="preserve">
+    <value>Фрактал</value>
+  </data>
+  <data name="gchem_grp_hfse" xml:space="preserve">
+    <value>HFSE</value>
+  </data>
+  <data name="gchem_grp_hree" xml:space="preserve">
+    <value>HREE</value>
+  </data>
+  <data name="gchem_grp_lile" xml:space="preserve">
+    <value>LILE</value>
+  </data>
+  <data name="gchem_grp_lree" xml:space="preserve">
+    <value>LREE</value>
+  </data>
+  <data name="gchem_grp_major" xml:space="preserve">
+    <value>Оксиды главных элементов</value>
+  </data>
+  <data name="gchem_grp_mree" xml:space="preserve">
+    <value>MREE</value>
+  </data>
+  <data name="gchem_grp_other" xml:space="preserve">
+    <value>Прочие</value>
+  </data>
+  <data name="gchem_grp_tm" xml:space="preserve">
+    <value>Переходные металлы</value>
+  </data>
+  <data name="gchem_hint_paste" xml:space="preserve">
+    <value>Вставьте данные в таблицу (Ctrl+V): {0} столбцов — образец, группа и {1} компонентов.</value>
+  </data>
+  <data name="gchem_hint_ready" xml:space="preserve">
+    <value>Данные готовы.</value>
+  </data>
+  <data name="gchem_hint_zeros" xml:space="preserve">
+    <value>В данных {0} нулей ({1}).</value>
+  </data>
+  <data name="gchem_kappa_fraction" xml:space="preserve">
+    <value>1 (доля)</value>
+  </data>
+  <data name="gchem_kind_major" xml:space="preserve">
+    <value>Главные элементы</value>
+  </data>
+  <data name="gchem_kind_trace" xml:space="preserve">
+    <value>Элементы-примеси</value>
+  </data>
+  <data name="gchem_lith_diorite" xml:space="preserve">
+    <value>Диорит</value>
+  </data>
+  <data name="gchem_lith_gabbro" xml:space="preserve">
+    <value>Габбро</value>
+  </data>
+  <data name="gchem_lith_granite" xml:space="preserve">
+    <value>Гранит</value>
+  </data>
+  <data name="gchem_log_e" xml:space="preserve">
+    <value>Натуральный логарифм ln</value>
+  </data>
+  <data name="gchem_module_title" xml:space="preserve">
+    <value>Геохимия</value>
+  </data>
+  <data name="gchem_msg_sample_filled" xml:space="preserve">
+    <value>Подставлены примеры: {0} образцов × {1} компонентов.</value>
+  </data>
+  <data name="gchem_calc_running" xml:space="preserve">
+    <value>Вычисляется преобразование…</value>
+  </data>
+  <data name="gchem_calc_rendering" xml:space="preserve">
+    <value>Формируются графики и таблица результатов…</value>
+  </data>
+  <data name="gchem_next_calculate" xml:space="preserve">
+    <value>Рассчитать {0} →</value>
+  </data>
+  <data name="gchem_next_denominator" xml:space="preserve">
+    <value>Далее: выбрать знаменатель →</value>
+  </data>
+  <data name="gchem_next_partition" xml:space="preserve">
+    <value>Далее: разбиение →</value>
+  </data>
+  <data name="gchem_next_preprocess" xml:space="preserve">
+    <value>Далее: подготовка →</value>
+  </data>
+  <data name="gchem_no_data" xml:space="preserve">
+    <value>Данных пока нет</value>
+  </data>
+  <data name="gchem_pick_all" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="gchem_pick_button" xml:space="preserve">
+    <value>Выбрать элементы</value>
+  </data>
+  <data name="gchem_pick_clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="gchem_pick_invert" xml:space="preserve">
+    <value>Обратить выбор</value>
+  </data>
+  <data name="gchem_pick_noresult" xml:space="preserve">
+    <value>Нет подходящих элементов</value>
+  </data>
+  <data name="gchem_pick_search" xml:space="preserve">
+    <value>Поиск элемента, например {0} …</value>
+  </data>
+  <data name="gchem_pick_too_few" xml:space="preserve">
+    <value>Выберите не меньше {0} {1} (сейчас {2}).</value>
+  </data>
+  <data name="gchem_plot_center" xml:space="preserve">
+    <value>К центру вида</value>
+  </data>
+  <data name="gchem_plot_popout" xml:space="preserve">
+    <value>Открыть в отдельном окне</value>
+  </data>
+  <data name="gchem_plot_popped" xml:space="preserve">
+    <value>Диаграмма открыта в отдельном окне</value>
+  </data>
+  <data name="gchem_plot_window" xml:space="preserve">
+    <value>Окно диаграммы</value>
+  </data>
+  <data name="gchem_pre_base" xml:space="preserve">
+    <value>Основание логарифма</value>
+  </data>
+  <data name="gchem_pre_close" xml:space="preserve">
+    <value>Замкнуть снова</value>
+  </data>
+  <data name="gchem_pre_dl" xml:space="preserve">
+    <value>Предел обнаружения</value>
+  </data>
+  <data name="gchem_pre_fraction" xml:space="preserve">
+    <value>Доля замены</value>
+  </data>
+  <data name="gchem_pre_kappa" xml:space="preserve">
+    <value>Константа замыкания κ</value>
+  </data>
+  <data name="gchem_pre_log" xml:space="preserve">
+    <value>Логарифм</value>
+  </data>
+  <data name="gchem_pre_reclose" xml:space="preserve">
+    <value>Замкнуть на константу</value>
+  </data>
+  <data name="gchem_pre_zero" xml:space="preserve">
+    <value>Обработка нулей</value>
+  </data>
+  <data name="gchem_prob_dl" xml:space="preserve">
+    <value>Предел обнаружения должен быть больше 0.</value>
+  </data>
+  <data name="gchem_prob_drop" xml:space="preserve">
+    <value>После удаления образцов с нулями останется только {0}; этого слишком мало.</value>
+  </data>
+  <data name="gchem_prob_zeros" xml:space="preserve">
+    <value>В данных {0} нулей ({1}). Логарифм нуля не определён; выберите способ обработки.</value>
+  </data>
+  <data name="gchem_psi_basis" xml:space="preserve">
+    <value>Ортонормированный базис ψ</value>
+  </data>
+  <data name="gchem_res_arrows" xml:space="preserve">
+    <value>Стрелки нагрузок</value>
+  </data>
+  <data name="gchem_res_stats" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="gchem_result_table_title" xml:space="preserve">
+    <value>Координаты {0}</value>
+  </data>
+  <data name="gchem_sbp_custom" xml:space="preserve">
+    <value>Свой вариант</value>
+  </data>
+  <data name="gchem_sbp_custom_basis" xml:space="preserve">
+    <value>Свой SBP</value>
+  </data>
+  <data name="gchem_sbp_err_both" xml:space="preserve">
+    <value>B{0} должен содержать и группу +, и группу −.</value>
+  </data>
+  <data name="gchem_sbp_err_count" xml:space="preserve">
+    <value>Число балансов должно быть {0}.</value>
+  </data>
+  <data name="gchem_sbp_err_group" xml:space="preserve">
+    <value>Компоненты B{0} должны совпадать ровно с одной группой, выделенной предыдущим балансом.</value>
+  </data>
+  <data name="gchem_sbp_err_unsplit" xml:space="preserve">
+    <value>Остались неразделённые группы компонентов.</value>
+  </data>
+  <data name="gchem_sbp_help" xml:space="preserve">
+    <value>Щёлкните ячейку, чтобы переключить + / − / ·; готовые схемы сами становятся «Свой вариант». Первая строка должна включать все компоненты; каждая следующая может делить только уже существующую группу.</value>
+  </data>
+  <data name="gchem_sbp_invalid" xml:space="preserve">
+    <value>Недопустимо: {0}</value>
+  </data>
+  <data name="gchem_sbp_live" xml:space="preserve">
+    <value>Обновляется вместе с матрицей</value>
+  </data>
+  <data name="gchem_sbp_matrix" xml:space="preserve">
+    <value>Матрица SBP</value>
+  </data>
+  <data name="gchem_sbp_title" xml:space="preserve">
+    <value>Последовательное двоичное разбиение (SBP)</value>
+  </data>
+  <data name="gchem_sbp_tree" xml:space="preserve">
+    <value>Дерево кластеризации</value>
+  </data>
+  <data name="gchem_sbp_tree_title" xml:space="preserve">
+    <value>Просмотр дерева балансов</value>
+  </data>
+  <data name="gchem_sbp_valid" xml:space="preserve">
+    <value>Корректное последовательное двоичное разбиение.</value>
+  </data>
+  <data name="gchem_sbp_valid_short" xml:space="preserve">
+    <value>Корректное последовательное двоичное разбиение</value>
+  </data>
+  <data name="gchem_stat_balances" xml:space="preserve">
+    <value>Число балансов</value>
+  </data>
+  <data name="gchem_stat_basis" xml:space="preserve">
+    <value>Тип базиса</value>
+  </data>
+  <data name="gchem_stat_den" xml:space="preserve">
+    <value>Знаменатель</value>
+  </data>
+  <data name="gchem_stat_den_best" xml:space="preserve">
+    <value>Лучший знаменатель</value>
+  </data>
+  <data name="gchem_stat_den_var" xml:space="preserve">
+    <value>Суммарная дисперсия знаменателя</value>
+  </data>
+  <data name="gchem_stat_dropped" xml:space="preserve">
+    <value>, удалено образцов: {0}</value>
+  </data>
+  <data name="gchem_stat_fail" xml:space="preserve">
+    <value>Не пройдено</value>
+  </data>
+  <data name="gchem_stat_meanr_after" xml:space="preserve">
+    <value>Средний r ({0})</value>
+  </data>
+  <data name="gchem_stat_meanr_raw" xml:space="preserve">
+    <value>Средний r (исходные)</value>
+  </data>
+  <data name="gchem_stat_neg_after" xml:space="preserve">
+    <value>Доля отрицательных корреляций ({0})</value>
+  </data>
+  <data name="gchem_stat_neg_raw" xml:space="preserve">
+    <value>Доля отрицательных корреляций (исходные)</value>
+  </data>
+  <data name="gchem_stat_orth" xml:space="preserve">
+    <value>Проверка ортогональности базиса</value>
+  </data>
+  <data name="gchem_stat_orth_dev" xml:space="preserve">
+    <value>Наибольшее отклонение</value>
+  </data>
+  <data name="gchem_stat_output" xml:space="preserve">
+    <value>Выходные координаты</value>
+  </data>
+  <data name="gchem_stat_pass" xml:space="preserve">
+    <value>Пройдено</value>
+  </data>
+  <data name="gchem_stat_pc1" xml:space="preserve">
+    <value>Дисперсия PC1</value>
+  </data>
+  <data name="gchem_stat_pc12" xml:space="preserve">
+    <value>Дисперсия PC1 + PC2</value>
+  </data>
+  <data name="gchem_stat_replaced" xml:space="preserve">
+    <value>Нули заменены</value>
+  </data>
+  <data name="gchem_stat_samples_parts" xml:space="preserve">
+    <value>Образцы × компоненты</value>
+  </data>
+  <data name="gchem_stat_sumdev" xml:space="preserve">
+    <value>Наибольшее отклонение Σ clr</value>
+  </data>
+  <data name="gchem_stat_unit_count" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="gchem_step_data" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="gchem_step_data_title" xml:space="preserve">
+    <value>Исходные данные</value>
+  </data>
+  <data name="gchem_step_den_title" xml:space="preserve">
+    <value>Выбрать знаменатель</value>
+  </data>
+  <data name="gchem_step_denominator" xml:space="preserve">
+    <value>Знаменатель</value>
+  </data>
+  <data name="gchem_step_partition" xml:space="preserve">
+    <value>Разбиение</value>
+  </data>
+  <data name="gchem_step_preprocess" xml:space="preserve">
+    <value>Подготовка</value>
+  </data>
+  <data name="gchem_step_result" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="gchem_tool_alr" xml:space="preserve">
+    <value>Аддитивное лог-отношение</value>
+  </data>
+  <data name="gchem_tool_ca" xml:space="preserve">
+    <value>Концентрация–площадь</value>
+  </data>
+  <data name="gchem_tool_clr" xml:space="preserve">
+    <value>Центрированное лог-отношение</value>
+  </data>
+  <data name="gchem_tool_ilr" xml:space="preserve">
+    <value>Изометрическое лог-отношение</value>
+  </data>
+  <data name="gchem_tool_lsa" xml:space="preserve">
+    <value>Локальная сингулярность</value>
+  </data>
+  <data name="gchem_tool_mfs" xml:space="preserve">
+    <value>Мультифрактальный спектр</value>
+  </data>
+  <data name="gchem_tool_sa" xml:space="preserve">
+    <value>Спектр мощности–площадь</value>
+  </data>
+  <data name="gchem_ungrouped" xml:space="preserve">
+    <value>Без группы</value>
+  </data>
+  <data name="gchem_zero_drop" xml:space="preserve">
+    <value>Удалить образцы с нулями</value>
+  </data>
+  <data name="gchem_zero_drop_short" xml:space="preserve">
+    <value>Удалить образцы с нулями</value>
+  </data>
+  <data name="gchem_zero_mr" xml:space="preserve">
+    <value>Мультипликативная замена (рекомендуется)</value>
+  </data>
+  <data name="gchem_zero_mr_short" xml:space="preserve">
+    <value>Мультипликативная замена</value>
+  </data>
+  <data name="gchem_zero_none" xml:space="preserve">
+    <value>Не обрабатывать</value>
+  </data>
+  <data name="gchem_zero_none_short" xml:space="preserve">
+    <value>Нули не обработаны</value>
+  </data>
+  <data name="min_norm_btn_enter" xml:space="preserve">
+    <value>Начать расчёт</value>
+  </data>
+  <data name="min_norm_module_title" xml:space="preserve">
+    <value>Расчёт нормативных минералов</value>
+  </data>
+  <data name="new_version" xml:space="preserve">
+    <value>Новая версия</value>
+  </data>
+  <data name="niggli_doc_description" xml:space="preserve">
+    <value>Молекулярную норму Барта–Ниггли (Catanorm) предложили швейцарский петролог Пауль Ниггли (1948) и Том Ф. В. Барт (1948). В отличие от нормы CIPW в массовых процентах, система Ниггли считает катионные эквивалентные проценты. Это уменьшает смещение, которое тяжёлые элементы вроде Fe вносят в объёмные доли, и результат ближе к объёмным процентам модальных минералов в шлифе.</value>
+  </data>
+  <data name="template_already_latest_version" xml:space="preserve">
+    <value>Уже последняя версия. Обновление не требуется.</value>
   </data>
 </root>

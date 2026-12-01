@@ -629,7 +629,22 @@ namespace GeoChemistryNexus.ViewModels
                 IsDeveloperMode = devMode;
 
             var settings = CosPublishSettingsService.Load();
-            StagingDirectory = settings.StagingDirectory ?? ConfigHelper.GetConfig(ConfigKeys.PublishStagingDir) ?? string.Empty;
+            var savedStagingDirectory = ConfigHelper.GetConfig(ConfigKeys.PublishStagingDir);
+            if (!string.IsNullOrWhiteSpace(savedStagingDirectory))
+                StagingDirectory = savedStagingDirectory;
+            else if (!string.IsNullOrWhiteSpace(settings.StagingDirectory))
+                StagingDirectory = settings.StagingDirectory;
+            else
+            {
+                string documentsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                if (!string.IsNullOrEmpty(documentsDirectory))
+                {
+                    string defaultStagingDirectory = Path.Combine(documentsDirectory, "A_Geo");
+                    if (Directory.Exists(defaultStagingDirectory))
+                        StagingDirectory = defaultStagingDirectory;
+                }
+            }
+
             if (settings.Targets.Count == 0)
                 PublishTargets.Add(CreateDefaultPublishTarget());
             else
@@ -792,7 +807,6 @@ namespace GeoChemistryNexus.ViewModels
             {
                 StagingDirectory = folder;
                 ConfigHelper.SetConfig(ConfigKeys.PublishStagingDir, StagingDirectory);
-                PersistPublishTargets();
             }
         }
 
@@ -1099,7 +1113,8 @@ namespace GeoChemistryNexus.ViewModels
                     {
                         PreserveAnnouncement = announcement,
                         PreserveMinimumSupportedVersion = minimumSupportedVersion,
-                        PreserveLatestAppVersion = latestAppVersion
+                        PreserveLatestAppVersion = latestAppVersion,
+                        IncludeHomeLinks = PublishHomeLinks
                     }));
                     Log(result.Summary);
                     LogHomeLinksCatalogSummary(result);
@@ -1232,11 +1247,16 @@ namespace GeoChemistryNexus.ViewModels
                     string exportMessage = LanguageService.Instance["official_publisher_progress_exporting_diagrams"]
                         ?? "Exporting diagrams...";
                     ReportPublishExportStep(exportMessage);
+                    var diagramBaseline = await GraphMapTemplatePublishService.FetchRemoteBaselineHashesAsync();
+                    var remoteHomeLinksHash = await GraphMapTemplatePublishService.FetchRemoteHomeLinksHashAsync();
                     diagramResult = await Task.Run(() => GraphMapTemplatePublishService.ExportToDirectory(outputDir, new PublishOptions
                     {
                         PreserveAnnouncement = announcement,
                         PreserveMinimumSupportedVersion = minimumSupportedVersion,
-                        PreserveLatestAppVersion = latestAppVersion
+                        PreserveLatestAppVersion = latestAppVersion,
+                        IncludeHomeLinks = PublishHomeLinks,
+                        PreserveHomeLinksHash = remoteHomeLinksHash,
+                        RemoteBaselineHashes = diagramBaseline
                     }));
                     Log(diagramResult.Summary);
                     LogHomeLinksCatalogSummary(diagramResult);
@@ -1247,7 +1267,8 @@ namespace GeoChemistryNexus.ViewModels
                     string exportMessage = LanguageService.Instance["official_publisher_progress_exporting_geothermometers"]
                         ?? "Exporting geothermobarometers...";
                     ReportPublishExportStep(exportMessage);
-                    geoResult = await Task.Run(() => GeothermometerPublishService.ExportToDirectory(outputDir));
+                    var geoBaseline = await GeothermometerPublishService.FetchRemoteBaselineHashesAsync();
+                    geoResult = await Task.Run(() => GeothermometerPublishService.ExportToDirectory(outputDir, geoBaseline));
                     Log(geoResult.Summary);
                 }
 
@@ -1256,7 +1277,8 @@ namespace GeoChemistryNexus.ViewModels
                     string exportMessage = LanguageService.GetString(
                         "official_publisher_progress_exporting_epma", "Exporting EPMA calculation templates...");
                     ReportPublishExportStep(exportMessage);
-                    epmaResult = await Task.Run(() => EpmaPublishService.ExportToDirectory(outputDir));
+                    var epmaBaseline = await EpmaPublishService.FetchRemoteBaselineHashesAsync();
+                    epmaResult = await Task.Run(() => EpmaPublishService.ExportToDirectory(outputDir, epmaBaseline));
                     Log(epmaResult.Summary);
                 }
 
@@ -1347,7 +1369,8 @@ namespace GeoChemistryNexus.ViewModels
 
                 if (exportDiagrams && PublishDiagrams)
                 {
-                    GraphMapTemplatePublishService.ClearPendingPublishFlags();
+                    // 清标记要写数据库，耗时且不涉及界面，放到后台线程避免界面卡住。
+                    await Task.Run(() => GraphMapTemplatePublishService.ClearPendingPublishFlags());
                     WeakReferenceMessenger.Default.Send(new OfficialTemplatesPublishedMessage());
                 }
 
@@ -1544,6 +1567,7 @@ namespace GeoChemistryNexus.ViewModels
         {
             if (!string.IsNullOrWhiteSpace(StagingDirectory))
             {
+                StagingDirectory = StagingDirectory.Trim();
                 ConfigHelper.SetConfig(ConfigKeys.PublishStagingDir, StagingDirectory);
                 return StagingDirectory;
             }
@@ -2337,18 +2361,31 @@ namespace GeoChemistryNexus.ViewModels
             foreach (var item in items)
             {
                 string name = string.IsNullOrWhiteSpace(item.Name) ? item.GraphMapPath : item.Name;
-                rows.Add(new PublishDiffRow(name, action, label));
+                rows.Add(new PublishDiffRow(name, action, label, item.Id, item.IsTemplateInstalled, item.MissingTemplateLanguages));
             }
         }
     }
 
     public sealed class PublishDiffRow
     {
-        public PublishDiffRow(string name, string action, string actionLabel)
+        public PublishDiffRow(string name, string action, string actionLabel, Guid templateId, bool isTemplateInstalled,
+            IReadOnlyList<string>? missingLanguages)
         {
             Name = name;
             Action = action;
             ActionLabel = actionLabel;
+            TemplateId = templateId;
+            IsTemplateInstalled = isTemplateInstalled;
+            if (missingLanguages != null)
+            {
+                LanguageStatus = missingLanguages.Count == 0 ? "语言完整" : $"语言缺失 {missingLanguages.Count} 个";
+                if (missingLanguages.Count > 0)
+                    LanguageDetails = string.Join("、", missingLanguages.Select(code => AppCultureRegistry.GetDisplayName(code, false)));
+            }
+            else
+            {
+                LanguageStatus = isTemplateInstalled ? "无法检查语言" : action == "remove" ? "无本地模板" : "未下载";
+            }
         }
 
         public string Name { get; }
@@ -2356,5 +2393,13 @@ namespace GeoChemistryNexus.ViewModels
         public string Action { get; }
 
         public string ActionLabel { get; }
+
+        public Guid TemplateId { get; }
+
+        public bool IsTemplateInstalled { get; }
+
+        public string LanguageStatus { get; }
+
+        public string? LanguageDetails { get; }
     }
 }

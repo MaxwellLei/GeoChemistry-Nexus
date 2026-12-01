@@ -20,6 +20,10 @@
       TextOptions.TextFormattingMode="{DynamicResource AppTextFormattingMode}">
 
     <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="GeothermometerLoadingTemplates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
         <FontFamily x:Key="IconFont">pack://application:,,,/Data/Icon/#iconfont</FontFamily>
         <cvs:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <cvs:BoolToVisibilityReConverter x:Key="BoolToVisibilityReConverter"/>
@@ -108,7 +112,19 @@
                     </Style>
                 </MenuItem.Style>
             </MenuItem>
-            <Separator/>
+            <!-- 未下载时下面各项都已隐藏，分隔线一并收起，避免菜单底部悬空一条线 -->
+            <Separator>
+                <Separator.Style>
+                    <Style TargetType="Separator" BasedOn="{StaticResource {x:Static MenuItem.SeparatorStyleKey}}">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.DataContext.IsNotInstalled, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Separator.Style>
+            </Separator>
             <MenuItem Command="{Binding PlacementTarget.Tag.EditCustomThermometerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                       CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
                 <MenuItem.Style>
@@ -683,6 +699,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        </ResourceDictionary>
     </Page.Resources>
 
     <Grid>
@@ -946,7 +963,7 @@
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding IsSelectedPluginRequiresAppUpgrade, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                        <!-- ===== 应用后：显示【帮助说明】【导出】【重置】 ===== -->
+                        <!-- ===== 应用后：显示【帮助说明】【示例】。导出和清空在数据表格栏 ===== -->
                         <StackPanel Orientation="Horizontal">
                             <StackPanel.Style>
                                 <Style TargetType="StackPanel">
@@ -981,31 +998,8 @@
                                                FontSize="12" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+                            <Rectangle Width="1" Height="18" Fill="#E0E0E0" Margin="8,0,0,0" VerticalAlignment="Center"/>
 
-                            <!-- 导出当前工作表按钮 -->
-                            <Button Style="{StaticResource GeoTHeaderToolbarButtonStyle}"
-                                    Command="{Binding ExportWorksheetCommand}"
-                                    CommandParameter="{Binding Data, Source={StaticResource GridProxy}}"
-                                    ToolTip="{Binding [geo_tooltip_export_csv],Source={x:Static lg:LanguageService.Instance}, FallbackValue=导出当前工作表为CSV}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xe673;" FontFamily="{StaticResource IconFont}" FontSize="14"
-                                               VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                    <TextBlock Text="{Binding [geo_btn_export],Source={x:Static lg:LanguageService.Instance}, FallbackValue=导出}"
-                                               VerticalAlignment="Center" FontSize="12"/>
-                                </StackPanel>
-                            </Button>
-
-                            <!-- 清除按钮（功能等同于应用，图标与 CIPW 的清除按钮一致） -->
-                            <Button Style="{StaticResource GeoTHeaderToolbarButtonStyle}"
-                                    Command="{Binding ApplyPluginCommand}"
-                                    CommandParameter="{Binding Data, Source={StaticResource GridProxy}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#D13438"
-                                               VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                    <TextBlock Text="{Binding [epma_clear],Source={x:Static lg:LanguageService.Instance}, FallbackValue=清除}" 
-                                               FontSize="12" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -1029,8 +1023,8 @@
                         </Button.Style>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                       VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock Text="{Binding BatchActionText}" VerticalAlignment="Center"/>
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding BatchActionText}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -1565,6 +1559,9 @@
                                          IsInspectorOpen="{Binding IsInspectorOpen, Mode=TwoWay}"
                                          InspectorWidth="360"
                                          InspectorTitle="{Binding [geo_section_calc_details],Source={x:Static lg:LanguageService.Instance}, FallbackValue=计算详情}">
+                        <uc:ReoGridTableHost.ToolbarActions>
+                            <uc:ReoGridDataToolbar Actions="{Binding DataActions}"/>
+                        </uc:ReoGridTableHost.ToolbarActions>
                         <!-- 右侧检查器：当前选中样品的计算详情 -->
                         <uc:ReoGridTableHost.Inspector>
                             <Grid>
@@ -1627,7 +1624,7 @@
                                         </Grid>
                                     </ScrollViewer>
 
-                                    <!-- 计算详情异步加载遮罩（与帮助文档一致） -->
+                                    <!-- 计算详情异步加载遮罩 -->
                                     <Border Background="#CCFFFFFF"
                                             Panel.ZIndex="10"
                                             Visibility="{Binding IsCalculationDetailsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -1683,21 +1680,11 @@
                                 <FlowDocument />
                             </RichTextBox>
 
-                            <!-- 帮助文档异步加载遮罩 -->
-                            <Border Background="#CCFFFFFF"
-                                    Panel.ZIndex="10"
-                                    Visibility="{Binding IsHelpDocLoading, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <ProgressBar Style="{StaticResource FlatProgressBarStyle}"
-                                                 Width="180"
-                                                 IsIndeterminate="True"
-                                                 Margin="0,0,0,12"/>
-                                    <TextBlock Text="{Binding [loading_status], Source={x:Static lg:LanguageService.Instance}, FallbackValue=加载中...}"
-                                               FontSize="13"
-                                               Foreground="#666"
-                                               HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
+                            <uc:LoadingSkeletonOverlay x:Name="HelpLoadingOverlay" Panel.ZIndex="10" Background="White"
+                                                       Style="{StaticResource LoadingSkeletonOverlayStyle}"
+                                                       ContentTemplate="{StaticResource GeothermometerHelpLoadingTemplate}"
+                                                       Content="{Binding [geo_loading_help], Source={x:Static lg:LanguageService.Instance}}"
+                                                       IsActive="{Binding IsHelpDocLoading}"/>
                         </Grid>
                     </Border>
 
@@ -1723,6 +1710,22 @@
                 </Grid>
             </Grid>
         </Grid>
+
+        <uc:LoadingSkeletonOverlay x:Name="WorkspaceLoadingOverlay" Grid.RowSpan="2" Grid.ColumnSpan="3" Panel.ZIndex="100"
+                                   IsActive="{Binding IsWorkspaceTransitionLoading}">
+            <uc:LoadingSkeletonOverlay.Style>
+                <Style TargetType="uc:LoadingSkeletonOverlay" BasedOn="{StaticResource LoadingSkeletonOverlayStyle}">
+                    <Setter Property="ContentTemplate" Value="{StaticResource GeothermometerWorkspaceLoadingTemplate}"/>
+                    <Setter Property="Content" Value="{Binding [geo_loading_workspace], Source={x:Static lg:LanguageService.Instance}}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWorkspaceTransitionToLibrary}" Value="True">
+                            <Setter Property="ContentTemplate" Value="{StaticResource GeothermometerLibraryLoadingTemplate}"/>
+                            <Setter Property="Content" Value="{Binding [returning_template_library_status], Source={x:Static lg:LanguageService.Instance}}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </uc:LoadingSkeletonOverlay.Style>
+        </uc:LoadingSkeletonOverlay>
 
         <!-- 温压计更新遮罩层 -->
         <Border Grid.RowSpan="2" Grid.ColumnSpan="3"

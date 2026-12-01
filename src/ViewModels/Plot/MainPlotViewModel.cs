@@ -83,6 +83,7 @@ namespace GeoChemistryNexus.ViewModels
         private bool _lastSnapSearchHasResult;
         /// <summary>数据表行头状态点（已投图 / 无法投图 / 投图后已修改 / 未投图），三种图解模式共用。</summary>
         private readonly DiagramRowStatusProvider _rowStatus = new();
+        private readonly SemaphoreSlim _templateImportGate = new(1, 1);
 
         /// <summary>标准图解投图时创建的“数据点”根节点及其所属模板，切换图解语言重建图层树时用来原样保留数据点。</summary>
         private CategoryLayerItemViewModel? _plottedDataRoot;
@@ -685,16 +686,12 @@ namespace GeoChemistryNexus.ViewModels
         private bool _isDataPlotLoading;
 
         [ObservableProperty]
-        private bool _isEnteringPlotTransition;
+        private PlotLoadingLayout _transitionLoadingLayout = PlotLoadingLayout.Workspace;
 
-        [ObservableProperty]
-        private bool _isReturningTemplateLibraryTransition;
-
-        private const int TransitionLoadingRenderLeadMs = 80;
+        private const int LoadingRenderLeadMs = 50;
         private const int TransitionLoadingMinimumVisibleMs = 320;
         private readonly Stopwatch _transitionLoadingStopwatch = new();
-        private const int DataPlotLoadingRenderLeadMs = 80;
-        private const int DataPlotLoadingMinimumVisibleMs = 320;
+        private const int DataPlotLoadingMinimumVisibleMs = 180;
         private readonly Stopwatch _dataPlotLoadingStopwatch = new();
 
         public bool IsLoadingOverlayVisible => IsTransitionLoading || IsDataPlotLoading;
@@ -725,7 +722,9 @@ namespace GeoChemistryNexus.ViewModels
         private static readonly JsonSerializerOptions IndentedTemplateJsonOptions = new()
         {
             WriteIndented = true,
-            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+            // 允许序列化 NaN、Infinity 等特殊浮点值
+            NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
         };
 
         // 标记是否已经检查过更新（确保仅在第一次加载时检查）
@@ -808,33 +807,6 @@ namespace GeoChemistryNexus.ViewModels
         private bool _isSelectedCellEditable = false;
 
         private bool _isUpdatingSelectedCellEditor;
-
-        /// <summary>单次最多可插入的行数。</summary>
-        private const int MaxInsertRowCount = 500;
-
-        /// <summary>数据工具栏“插入行”下拉面板是否展开。</summary>
-        [ObservableProperty]
-        private bool _isInsertRowMenuOpen;
-
-        /// <summary>数据工具栏“更多”（三个点）下拉菜单是否展开。</summary>
-        [ObservableProperty]
-        private bool _isDataMoreMenuOpen;
-
-        /// <summary>在选中行上方插入的行数。</summary>
-        [ObservableProperty]
-        private int _insertRowsAboveCount = 1;
-
-        /// <summary>在选中行下方插入的行数。</summary>
-        [ObservableProperty]
-        private int _insertRowsBelowCount = 1;
-
-        /// <summary>“删除行”按钮文字，多行选中时显示“删除 N 行”。</summary>
-        [ObservableProperty]
-        private string _deleteRowButtonText = LanguageService.GetString("data_toolbar_delete_row", "Delete row");
-
-        /// <summary>“插入行”面板底部提示，说明插入以哪几行为基准。</summary>
-        [ObservableProperty]
-        private string _insertRowHintText = string.Empty;
 
         /// <summary>
         /// 详细计算过程日志列表(图解脚本中的 trace 调用)
@@ -2544,6 +2516,7 @@ namespace GeoChemistryNexus.ViewModels
             WpfPlot1 = wpfPlot;      // 获取绘图控件
             _richTextBox = richTextBox;      // 富文本框
             _dataGrid = dataGrid;        // 获取数据表格控件
+            InitializeDataActions();
             ReoGridImeHelper.Attach(_dataGrid); // 修复中文 IME 首次输入需确认两次的问题
             ReoGridDoubleClickFillHelper.Attach(_dataGrid); // 双击填充柄自动向下填充（类似 Excel）
             _isDoubleClickSelectionMode = ConfigHelper.GetConfig(ConfigKeys.ObjectSelectionTrigger) == "DoubleClick";
@@ -2560,13 +2533,7 @@ namespace GeoChemistryNexus.ViewModels
             // 订阅帮助文档富文本框的内容改变事件
             _richTextBox?.TextChanged += RichTextBox_TextChanged;
 
-            TemplateCardsView = CollectionViewSource.GetDefaultView(TemplateCards);
-            TemplateCardsView.Filter = FilterTemplateCard;
-            TemplateCards.CollectionChanged += (_, _) =>
-            {
-                if (!_suppressTemplateCardsEmptyStateUpdates)
-                    UpdateTemplateCardsEmptyState();
-            };
+            AttachTemplateCardsView();
 
             // 异步初始化（页面 Loaded 时会等待此任务完成后再检查更新）
             _initialLoadTask = InitializeAsync();
@@ -3995,6 +3962,57 @@ namespace GeoChemistryNexus.ViewModels
             worksheet.BeforeCellKeyDown += CurrentWorksheet_BeforeCellKeyDown;
             worksheet.AfterCellKeyDown += CurrentWorksheet_AfterCellKeyDown;
             worksheet.RangeDataChanged += CurrentWorksheet_RangeDataChanged;
+            worksheet.RowsInserted += CurrentWorksheet_RowsInserted;
+            worksheet.RowsDeleted += CurrentWorksheet_RowsDeleted;
+            worksheet.RowsSorted += CurrentWorksheet_RowsSorted;
+        }
+
+        private void CurrentWorksheet_RowsInserted(object? sender, unvell.ReoGrid.Events.RowsInsertedEventArgs e)
+        {
+            if (sender is Worksheet worksheet && e.Row >= worksheet.RowCount - e.Count)
+                return;
+
+            RemapPlottedRows(row => row >= e.Row ? row + e.Count : row);
+        }
+
+        private void CurrentWorksheet_RowsDeleted(object? sender, unvell.ReoGrid.Events.RowsDeletedEventArgs e)
+        {
+            int end = e.Row + e.Count;
+            RemapPlottedRows(row => row >= end ? row - e.Count : row >= e.Row ? -1 : row);
+        }
+
+        private void CurrentWorksheet_RowsSorted(object? sender, unvell.ReoGrid.Events.RangeEventArgs e)
+        {
+            // ReoGrid 提供排序范围，但不提供旧行到新行的映射。
+            RemapPlottedRows(row => row >= e.Range.Row && row <= e.Range.EndRow ? -1 : row);
+        }
+
+        private void RemapPlottedRows(Func<int, int> mapRow)
+        {
+            // 保留图上的投点快照。-1 表示该点与表格行的关联已失效。
+            foreach (var layer in FlattenTree(LayerTree).OfType<ScatterLayerItemViewModel>())
+            {
+                for (int i = 0; i < layer.OriginalRowIndices.Count; i++)
+                    layer.OriginalRowIndices[i] = mapRow(layer.OriginalRowIndices[i]);
+            }
+
+            foreach (var sample in SpiderDiagramViewModel.Samples)
+            {
+                sample.SourceRowIndices = sample.SourceRowIndices.Select(mapRow).Where(row => row >= 0).ToList();
+            }
+
+            if (_harkerData is { } harkerData)
+            {
+                for (int i = 0; i < harkerData.SourceRows.Length; i++)
+                    harkerData.SourceRows[i] = mapRow(harkerData.SourceRows[i]);
+            }
+
+            DiscardWorksheetUndoStates(_undoStack);
+            DiscardWorksheetUndoStates(_redoStack);
+            UndoCommand.NotifyCanExecuteChanged();
+            RedoCommand.NotifyCanExecuteChanged();
+            StopDataLinkFlash();
+            NotifySelectionDependentCommandStates();
         }
 
         private void CurrentWorksheet_CellDataChanged(object? sender, unvell.ReoGrid.Events.CellEventArgs e)
@@ -4165,35 +4183,7 @@ namespace GeoChemistryNexus.ViewModels
         /// <summary>
         /// 根据当前选区刷新数据工具栏中“删除行”按钮文字与“插入行”面板的基准行提示。
         /// </summary>
-        private void UpdateSelectedRowToolbarText()
-        {
-            var worksheet = _dataGrid?.CurrentWorksheet;
-            if (worksheet == null)
-            {
-                DeleteRowButtonText = LanguageService.GetString("data_toolbar_delete_row", "Delete row");
-                InsertRowHintText = string.Empty;
-                return;
-            }
-
-            var selection = worksheet.SelectionRange;
-            int rowCount = Math.Max(1, selection.Rows);
-            int firstRow = selection.Row + 1;
-            var culture = System.Globalization.CultureInfo.CurrentCulture;
-
-            if (rowCount > 1)
-            {
-                DeleteRowButtonText = string.Format(culture,
-                    LanguageService.GetString("data_toolbar_delete_n_rows", "Delete {0} rows"), rowCount);
-                InsertRowHintText = string.Format(culture,
-                    LanguageService.GetString("data_toolbar_insert_hint_range", "Based on rows {0}–{1}"), firstRow, firstRow + rowCount - 1);
-            }
-            else
-            {
-                DeleteRowButtonText = LanguageService.GetString("data_toolbar_delete_row", "Delete row");
-                InsertRowHintText = string.Format(culture,
-                    LanguageService.GetString("data_toolbar_insert_hint_single", "Based on row {0}"), firstRow);
-            }
-        }
+        private void UpdateSelectedRowToolbarText() => DataActions?.UpdateSelectedRowToolbarText();
 
         private void UpdateSelectedCellDisplayText(int? row = null, int? col = null)
         {
@@ -4370,25 +4360,27 @@ namespace GeoChemistryNexus.ViewModels
             }
 
             // 2) 表格无有效行时，用当前选中的散点图层：选中其首个数据点并闪烁
-            if (_selectedLayer is ScatterLayerItemViewModel scatterLayer
-                && scatterLayer.IsVisible
-                && scatterLayer.DataPoints.Count > 0
-                && scatterLayer.OriginalRowIndices != null
-                && scatterLayer.OriginalRowIndices.Count > 0)
+            if (_selectedLayer is ScatterLayerItemViewModel scatterLayer && scatterLayer.IsVisible)
             {
-                int rowIndex = scatterLayer.OriginalRowIndices[0];
-                try
+                for (int i = 0; i < scatterLayer.OriginalRowIndices.Count; i++)
                 {
-                    _isSyncingSelection = true;
-                    SelectReoGridRow(rowIndex);
-                }
-                finally
-                {
-                    _isSyncingSelection = false;
-                }
+                    int rowIndex = scatterLayer.OriginalRowIndices[i];
+                    if (rowIndex < 0 || !scatterLayer.TryGetRenderedPoint(i, out var renderedPoint))
+                        continue;
 
-                StartDataLinkFlash(scatterLayer.DataPoints[0], scatterLayer);
-                return;
+                    try
+                    {
+                        _isSyncingSelection = true;
+                        SelectReoGridRow(rowIndex);
+                    }
+                    finally
+                    {
+                        _isSyncingSelection = false;
+                    }
+
+                    StartDataLinkFlash(renderedPoint, scatterLayer);
+                    return;
+                }
             }
 
             // 3) 当前选中蛛网图样品：闪烁并同步表格行
@@ -4428,7 +4420,7 @@ namespace GeoChemistryNexus.ViewModels
                 }
 
                 int indexInLayer = layer.OriginalRowIndices.IndexOf(rowIndex);
-                if (indexInLayer < 0 || indexInLayer >= layer.DataPoints.Count)
+                if (!layer.TryGetRenderedPoint(indexInLayer, out var renderedPoint))
                 {
                     continue;
                 }
@@ -4438,7 +4430,7 @@ namespace GeoChemistryNexus.ViewModels
                     SelectLayerCommand.Execute(layer);
                 }
 
-                StartDataLinkFlash(layer.DataPoints[indexInLayer], layer);
+                StartDataLinkFlash(renderedPoint, layer);
                 return true;
             }
 
@@ -4494,13 +4486,18 @@ namespace GeoChemistryNexus.ViewModels
                 {
                     // 使用小半径进行点击判定 (10像素)
                     DataPoint nearest = hittable.GetNearest(mouseCoordinates, WpfPlot1.Plot.LastRender, 10);
-                    if (nearest.IsReal)
+                    if (nearest.IsReal && layer.TryGetRenderedPoint(nearest.Index, out var renderedPoint))
                     {
                         int index = nearest.Index;
                         if (layer.OriginalRowIndices != null && index >= 0 && index < layer.OriginalRowIndices.Count)
                         {
                             int originalRowIndex = layer.OriginalRowIndices[index];
                             bool isDataMode = RibbonTabIndex == 1;
+                            if (isDataMode && originalRowIndex < 0)
+                            {
+                                CancelSelected();
+                                return true;
+                            }
 
                             try
                             {
@@ -4521,7 +4518,7 @@ namespace GeoChemistryNexus.ViewModels
                                     SelectLayerCommand.Execute(layer);
                                 }
 
-                                StartDataLinkFlash(layer.DataPoints[index], layer);
+                                StartDataLinkFlash(renderedPoint, layer);
                             }
                             else
                             {
@@ -5686,81 +5683,26 @@ namespace GeoChemistryNexus.ViewModels
 
         private bool CanAddFunction() => CanAddDrawingObject() && !IsCurrentTemplateTernary;
 
-        /// <summary>
-        /// 在上方添加行
-        /// </summary>
-        [RelayCommand]
-        private void AddRowUp()
+        /// <summary>数据表格工具栏的共用操作（插入/删除行、导出、清空表格）。</summary>
+        public ReoGridDataActions DataActions { get; private set; } = null!;
+
+        private void InitializeDataActions()
         {
-            var worksheet = _dataGrid.CurrentWorksheet;
-            if (worksheet == null) return;
-
-            int count = Math.Clamp(InsertRowsAboveCount, 1, MaxInsertRowCount);
-            InsertRowsAboveCount = count;
-            IsInsertRowMenuOpen = false;
-
-            var selection = worksheet.SelectionRange;
-            worksheet.InsertRows(selection.Row, count);
-            UpdateSelectedRowToolbarText();
+            // 延迟读取 _dataGrid：它在构造函数中才被赋值
+            DataActions = new ReoGridDataActions(() => _dataGrid, ClearPlottedDataBeforeGridClear, ResetDataGridAfterClear, includeColumnHeaders: false);
         }
 
         /// <summary>
-        /// 在下方添加行
+        /// 图解清空数据时的额外处理：清除图上由数据导入的点。表格本身的清空由共用的 <see cref="ReoGridDataActions"/> 完成。
         /// </summary>
-        [RelayCommand]
-        private void AddRowDown()
+        private void ClearPlottedDataBeforeGridClear()
         {
-            var worksheet = _dataGrid.CurrentWorksheet;
-            if (worksheet == null) return;
-
-            int count = Math.Clamp(InsertRowsBelowCount, 1, MaxInsertRowCount);
-            InsertRowsBelowCount = count;
-            IsInsertRowMenuOpen = false;
-
-            var selection = worksheet.SelectionRange;
-            worksheet.InsertRows(selection.Row + selection.Rows, count);
-            UpdateSelectedRowToolbarText();
+            CancelSelected();
+            ClearExistingPlottedData();
         }
 
-        /// <summary>
-        /// 删除选定行
-        /// </summary>
-        [RelayCommand]
-        private async Task DeleteRow()
-        {
-            var worksheet = _dataGrid.CurrentWorksheet;
-            if (worksheet == null) return;
-
-            // 二次确认
-            if (!await MessageHelper.ShowAsyncDialog(LanguageService.Instance["confirm_delete_row"], LanguageService.Instance["Cancel"], LanguageService.Instance["Confirm"]))
-            {
-                return;
-            }
-
-            var selection = worksheet.SelectionRange;
-
-            try
-            {
-                // 检查是否删除了所有行，ReoGrid 不允许行数为0
-                if (selection.Rows >= worksheet.RowCount)
-                {
-                    // 如果选了所有行，保留一行
-                    if (worksheet.RowCount > 1)
-                    {
-                        worksheet.DeleteRows(selection.Row, worksheet.RowCount - 1);
-                    }
-                    return;
-                }
-
-                worksheet.DeleteRows(selection.Row, selection.Rows);
-                UpdateSelectedRowToolbarText();
-            }
-            catch (Exception ex)
-            {
-                // 无法删除行:
-                MessageHelper.Warning(LanguageService.Instance["failed_to_delete_row"] + ex.Message);
-            }
-        }
+        /// <summary>表格清空后重建表头与格式。</summary>
+        private void ResetDataGridAfterClear() => PrepareDataGridForInput();
 
         private System.Threading.CancellationTokenSource? _initCts;
 
@@ -5809,7 +5751,7 @@ namespace GeoChemistryNexus.ViewModels
                     }
 
                     await RestoreTemplateLibraryState();
-                });
+                }).Task.Unwrap();
 
                 if (token.IsCancellationRequested) return;
 
@@ -6321,7 +6263,7 @@ namespace GeoChemistryNexus.ViewModels
 
             var isTernary = string.Equals(diagramType, "Ternary", StringComparison.OrdinalIgnoreCase);
 
-            await BeginTransitionLoadingAsync(enteringPlot: true);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.Workspace);
             try
             {
                 SaveTemplateLibraryState();
@@ -6602,7 +6544,7 @@ namespace GeoChemistryNexus.ViewModels
         {
             if (IsTransitionLoading) return;
 
-            await BeginTransitionLoadingAsync(enteringPlot: true);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.Workspace);
             try
             {
                 // 切换到绘图模式，复用现有的 PlotMode 机制
@@ -8146,6 +8088,12 @@ namespace GeoChemistryNexus.ViewModels
         private bool _suppressTemplateCardsEmptyStateUpdates;
 
         /// <summary>
+        /// 防止 CheckForNewTemplatesDownload/CheckForOutdatedTemplatesUpdate 在短时间内被重复调用（来自多个卡片的 CheckReadiness）
+        /// </summary>
+        private DateTime _lastTemplateCheckButtonUpdateTime = DateTime.MinValue;
+        private const int TemplateCheckButtonUpdateThrottleMs = 500;
+
+        /// <summary>
         /// 模板卡片列表呈现更新后通知 View 刷新可见区缩略图
         /// </summary>
         public event Action? TemplateCardsPresentationChanged;
@@ -8302,6 +8250,22 @@ namespace GeoChemistryNexus.ViewModels
             return false;
         }
 
+        /// <summary>
+        /// 为当前 TemplateCards 创建视图并挂接筛选与空状态监听
+        /// </summary>
+        private void AttachTemplateCardsView()
+        {
+            TemplateCardsView = CollectionViewSource.GetDefaultView(TemplateCards);
+            TemplateCardsView.Filter = FilterTemplateCard;
+            TemplateCards.CollectionChanged += (_, _) =>
+            {
+                if (!_suppressTemplateCardsEmptyStateUpdates)
+                    UpdateTemplateCardsEmptyState();
+            };
+            // ListBox 绑定的是 TemplateCardsView，替换集合后必须通知界面重新绑定
+            OnPropertyChanged(nameof(TemplateCardsView));
+        }
+
         private async Task ApplyCachedTemplateCardsAsync(
             IReadOnlyList<TemplateCardViewModel> cards,
             CancellationToken token)
@@ -8315,19 +8279,10 @@ namespace GeoChemistryNexus.ViewModels
                 if (token.IsCancellationRequested)
                     return;
 
-                _suppressTemplateCardsEmptyStateUpdates = true;
-                try
-                {
-                    TemplateCards.Clear();
-                    foreach (var card in cards)
-                        TemplateCards.Add(card);
-                    TemplateCardsView?.Refresh();
-                }
-                finally
-                {
-                    _suppressTemplateCardsEmptyStateUpdates = false;
-                    UpdateTemplateCardsEmptyState();
-                }
+                // 一次性替换整个集合，避免 Clear + 逐个 Add 产生大量集合变更通知
+                TemplateCards = new ObservableCollection<TemplateCardViewModel>(cards);
+                AttachTemplateCardsView();
+                UpdateTemplateCardsEmptyState();
             }, System.Windows.Threading.DispatcherPriority.Background, token);
         }
 
@@ -8580,25 +8535,35 @@ namespace GeoChemistryNexus.ViewModels
             if (token.IsCancellationRequested || batch.Count == 0)
                 return;
 
-            var updates = batch.ToList();
+            // 位图在调用线程（后台）解码并 Freeze，可跨线程使用；UI 线程只做属性赋值
+            var decoded = new List<(TemplateCardViewModel Card, ImageSource Image)>(batch.Count);
+            foreach (var (card, bytes) in batch)
+            {
+                if (card.ThumbnailImage != null)
+                    continue;
+
+                try
+                {
+                    decoded.Add((card, CreateTemplateCardThumbnailImage(bytes)));
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Error creating bitmap: {ex.Message}");
+                }
+            }
+
+            if (decoded.Count == 0)
+                return;
+
             Application.Current?.Dispatcher.InvokeAsync(() =>
             {
                 if (token.IsCancellationRequested)
                     return;
 
-                foreach (var (Card, Bytes) in updates)
+                foreach (var (card, image) in decoded)
                 {
-                    if (Card.ThumbnailImage != null)
-                        continue;
-
-                    try
-                    {
-                        Card.ThumbnailImage = CreateTemplateCardThumbnailImage(Bytes);
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.WriteLine($"Error creating bitmap: {ex.Message}");
-                    }
+                    if (card.ThumbnailImage == null)
+                        card.ThumbnailImage = image;
                 }
             }, System.Windows.Threading.DispatcherPriority.Background, token);
         }
@@ -8656,13 +8621,49 @@ namespace GeoChemistryNexus.ViewModels
 
         /// <summary>
         /// 先以 1.2× 分辨率渲染，再缩放到 680×480 并编码为灰度 JPEG，减轻小画布下字号/线宽过挤。
+        /// 三元图在屏幕上放大后，轴范围是按当前图框拟合的。缩略图画布更扁，若直接沿用这组范围，
+        /// 底边和轴标题会画出图像下沿。这里先把视野放开，让拟合规则按缩略图尺寸重新居中，并给底边留白。
         /// </summary>
         private static byte[] CreateTemplateThumbnailJpeg(Plot plot)
         {
-            var colorBytes = plot.GetImageBytes(
-                (int)(TemplateThumbnailWidth * TemplateThumbnailRenderScale),
-                (int)(TemplateThumbnailHeight * TemplateThumbnailRenderScale),
-                ScottPlot.ImageFormat.Png);
+            TernaryPlotFitRule? fitRule = plot.Axes.Rules.OfType<TernaryPlotFitRule>().FirstOrDefault();
+            double xMin = 0, xMax = 0, yMin = 0, yMax = 0;
+            float previousBottomPadding = 0;
+            if (fitRule != null)
+            {
+                xMin = plot.Axes.Bottom.Range.Min;
+                xMax = plot.Axes.Bottom.Range.Max;
+                yMin = plot.Axes.Left.Range.Min;
+                yMax = plot.Axes.Left.Range.Max;
+                previousBottomPadding = fitRule.ExtraBottomPadding;
+                fitRule.ExtraBottomPadding = MeasureTernaryThumbnailBottomPadding(plot);
+                plot.Axes.SetLimits(left: -10, right: 10, bottom: -10, top: 10);
+            }
+
+            byte[] colorBytes;
+            try
+            {
+                colorBytes = plot.GetImageBytes(
+                    (int)(TemplateThumbnailWidth * TemplateThumbnailRenderScale),
+                    (int)(TemplateThumbnailHeight * TemplateThumbnailRenderScale),
+                    ScottPlot.ImageFormat.Png);
+            }
+            finally
+            {
+                if (fitRule != null)
+                {
+                    fitRule.ExtraBottomPadding = previousBottomPadding;
+                    plot.Axes.SetLimits(left: xMin, right: xMax, bottom: yMin, top: yMax);
+                    try
+                    {
+                        plot.PlotControl?.Refresh();
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Failed to restore plot after thumbnail render: {ex.Message}");
+                    }
+                }
+            }
 
             using var input = new MemoryStream(colorBytes);
             var colorBitmap = new BitmapImage();
@@ -8685,6 +8686,44 @@ namespace GeoChemistryNexus.ViewModels
             using var output = new MemoryStream();
             encoder.Save(output);
             return output.ToArray();
+        }
+
+        /// <summary>
+        /// 缩略图拟合时，底边在常规边距之外还要再留多少像素。
+        /// 常规拟合已经留出约 24px 并再缩小一成，这里只补足刻度、轴标题和副标题超出的部分。
+        /// </summary>
+        private static float MeasureTernaryThumbnailBottomPadding(Plot plot)
+        {
+            if (plot.GetPlottables().OfType<ScottPlot.Plottables.TriangularAxis>().FirstOrDefault() is not { } axis)
+                return 0;
+
+            float extent = TernaryEdgeDownwardExtent(axis.Bottom);
+            if (axis is SubtitledTriangularAxis subtitled && !string.IsNullOrWhiteSpace(subtitled.BottomSubText))
+            {
+                float ox = axis.Bottom.LabelStyle.OffsetX;
+                float oy = axis.Bottom.LabelStyle.OffsetY;
+                float len = MathF.Sqrt(ox * ox + oy * oy);
+                float uy = len > 0.01f ? oy / len : 1f;
+                float gap = subtitled.BottomSubStyle.FontSize + 4f;
+                float subOffset = oy + uy * gap + subtitled.BottomSubExtraY;
+                float subExtent = Math.Max(0, subOffset) + Math.Max(0, subtitled.BottomSubStyle.FontSize);
+                extent = Math.Max(extent, subExtent);
+            }
+
+            const float alreadyReserved = 36f;
+            return Math.Max(0, extent + 6f - alreadyReserved);
+        }
+
+        /// <summary>
+        /// 一条边的刻度数字和轴标题从边线向下伸出的像素。上对齐的文字从锚点继续向下排。
+        /// </summary>
+        private static float TernaryEdgeDownwardExtent(ScottPlot.TriangularAxisEdge edge)
+        {
+            float tickExtent = Math.Max(0, edge.TickOffset.Y)
+                + Math.Max(0, edge.TickLabelStyle.OffsetY)
+                + Math.Max(0, edge.TickLabelStyle.FontSize);
+            float labelExtent = Math.Max(0, edge.LabelStyle.OffsetY) + Math.Max(0, edge.LabelStyle.FontSize);
+            return Math.Max(tickExtent, labelExtent);
         }
 
         private TemplateCardViewModel CreateTemplateCardViewModel(
@@ -9401,8 +9440,8 @@ namespace GeoChemistryNexus.ViewModels
                     if (!entity.IsCustom)
                     {
                         entity.PendingPublish = true;
-                        bool isHashSame = string.Equals(entity.FileHash, card.ServerHash, StringComparison.OrdinalIgnoreCase);
-                        entity.Status = isHashSame ? ContentInstallStatus.UpToDate : ContentInstallStatus.Outdated;
+                        entity.ForceOutdated = true;
+                        entity.Status = ContentInstallStatus.Outdated;
                     }
 
                     await Task.Run(() => GraphMapDatabaseService.Instance.UpsertTemplate(entity));
@@ -9737,7 +9776,7 @@ namespace GeoChemistryNexus.ViewModels
             // 在切换模式/显示过渡遮罩之前保存滚动位置，确保读到真实偏移
             SaveTemplateLibraryState();
 
-            await BeginTransitionLoadingAsync(enteringPlot: true);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.Workspace);
             try
             {
                 // 记录模板使用
@@ -9853,41 +9892,28 @@ namespace GeoChemistryNexus.ViewModels
                 }
             }
 
-            await BeginTransitionLoadingAsync(enteringPlot: false);
+            await BeginTransitionLoadingAsync(PlotLoadingLayout.Library);
             try
             {
-            CancelPendingPlotRefreshes();
+                CancelPendingPlotRefreshes();
 
-            // 1. 优先切换 UI 状态，提升响应速度
-            IsTemplateMode = true;
-            IsPlotMode = false;
-            RibbonTabIndex = 0;
-            IsShowTemplateInfo = false;
-            IsSpiderDiagramMode = false;
+                IsTemplateMode = true;
+                IsPlotMode = false;
+                RibbonTabIndex = 0;
+                IsShowTemplateInfo = false;
+                IsSpiderDiagramMode = false;
 
-            // 如果是蛛网图模式，重置蛛网图状态
-            if (SpiderDiagramViewModel.IsSpiderPlotMode)
-            {
-                SpiderDiagramViewModel.IsSpiderPlotMode = false;
-                // 清理蛛网图模式下的属性定义缓存
-                _spiderTitleDef = null;
-                _spiderLegendDef = null;
-                _spiderGridDef = null;
-            }
+                if (SpiderDiagramViewModel.IsSpiderPlotMode)
+                {
+                    SpiderDiagramViewModel.IsSpiderPlotMode = false;
+                    _spiderTitleDef = null;
+                    _spiderLegendDef = null;
+                    _spiderGridDef = null;
+                }
 
-            // 2. 在返回模板库之前，完全重置绘图状态
-            ResetPlotStateToDefault();
-
-            // 3. 仅在必要时重新加载所有模板（包括更新后的自定义列表），
-            //    并在遮罩关闭前完成滚动恢复，避免先闪顶部再跳回。
-            await RefreshTemplateLibraryIfNeededAsync();
-
-            // 再等一帧 Render，确保恢复后的滚动已进入合成，再揭开遮罩
-            var renderDispatcher = Application.Current?.Dispatcher;
-            if (renderDispatcher != null)
-            {
-                await renderDispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Render);
-            }
+                ResetPlotStateToDefault();
+                // 在遮罩下恢复模板列表和滚动位置，避免列表先显示顶部再跳回。
+                await RefreshTemplateLibraryIfNeededAsync();
             }
             finally
             {
@@ -9906,33 +9932,19 @@ namespace GeoChemistryNexus.ViewModels
             }
         }
 
-        private async Task BeginTransitionLoadingAsync(bool enteringPlot)
+        private async Task BeginTransitionLoadingAsync(PlotLoadingLayout layout)
         {
+            TransitionLoadingLayout = layout;
             if (IsTransitionLoading)
             {
-                IsEnteringPlotTransition = enteringPlot;
-                IsReturningTemplateLibraryTransition = !enteringPlot;
-                await Task.Yield();
+                await WaitForLoadingFrameAsync();
                 return;
             }
 
-            IsEnteringPlotTransition = enteringPlot;
-            IsReturningTemplateLibraryTransition = !enteringPlot;
             IsTransitionLoading = true;
             _transitionLoadingStopwatch.Restart();
-
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher != null)
-            {
-                await dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Render);
-            }
-            else
-            {
-                await Task.Yield();
-            }
-
-            // 给遮罩一个很短的时间完成首帧绘制，避免重逻辑先占满 UI 线程。
-            await Task.Delay(TransitionLoadingRenderLeadMs);
+            await WaitForLoadingFrameAsync();
+            await Task.Delay(LoadingRenderLeadMs);
         }
 
         private async Task EndTransitionLoadingAsync()
@@ -9948,10 +9960,10 @@ namespace GeoChemistryNexus.ViewModels
                 await Task.Delay((int)remainingMs);
             }
 
+            // 页面布局、图表或恢复后的列表位置先提交给渲染，再开始淡出。
+            await WaitForLoadingFrameAsync();
             _transitionLoadingStopwatch.Reset();
             IsTransitionLoading = false;
-            IsEnteringPlotTransition = false;
-            IsReturningTemplateLibraryTransition = false;
         }
 
         /// <summary>
@@ -9989,7 +10001,13 @@ namespace GeoChemistryNexus.ViewModels
 
             IsDataPlotLoading = true;
             _dataPlotLoadingStopwatch.Restart();
+            await WaitForLoadingFrameAsync();
+            // 读取工作表和更新绘图控件需要界面线程，先让画布遮罩显示一帧。
+            await Task.Delay(LoadingRenderLeadMs);
+        }
 
+        private static async Task WaitForLoadingFrameAsync()
+        {
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher != null)
             {
@@ -9999,9 +10017,6 @@ namespace GeoChemistryNexus.ViewModels
             {
                 await Task.Yield();
             }
-
-            // 给遮罩一个很短的时间完成首帧绘制，避免投图逻辑先占满 UI 线程。
-            await Task.Delay(DataPlotLoadingRenderLeadMs);
         }
 
         private async Task EndDataPlotLoadingAsync()
@@ -10017,6 +10032,7 @@ namespace GeoChemistryNexus.ViewModels
                 await Task.Delay((int)remainingMs);
             }
 
+            await WaitForLoadingFrameAsync();
             _dataPlotLoadingStopwatch.Reset();
             IsDataPlotLoading = false;
         }
@@ -10604,7 +10620,7 @@ namespace GeoChemistryNexus.ViewModels
             WpfPlot1?.Refresh();
         }
 
-        private void StartDataLinkFlash(Coordinates location, ScatterLayerItemViewModel styleLayer)
+        private void StartDataLinkFlash(Coordinates renderedLocation, ScatterLayerItemViewModel styleLayer)
         {
             if (WpfPlot1 == null || styleLayer == null)
             {
@@ -10618,8 +10634,8 @@ namespace GeoChemistryNexus.ViewModels
             _dataLinkFlashScatterStyle = styleLayer;
             _dataLinkFlashSpiderStyle = null;
             _dataLinkFlashSpiderScatter = null;
-            _dataLinkFlashLocationIsRenderCoords = false;
-            BeginDataLinkFlash(location);
+            _dataLinkFlashLocationIsRenderCoords = true;
+            BeginDataLinkFlash(renderedLocation);
             ApplyDataModeUnselectedMask();
             WpfPlot1?.Refresh();
         }
@@ -10904,7 +10920,11 @@ namespace GeoChemistryNexus.ViewModels
                         break;
 
                     case ScatterLayerItemViewModel scatterLayer when scatterLayer.DataPoints != null:
-                        points.AddRange(scatterLayer.DataPoints);
+                        for (int i = 0; i < scatterLayer.DataPoints.Count; i++)
+                        {
+                            if (scatterLayer.TryGetRenderedPoint(i, out _))
+                                points.Add(scatterLayer.DataPoints[i]);
+                        }
                         break;
 
                     case TextLayerItemViewModel textLayer when textLayer.TextDefinition?.StartAndEnd != null:
@@ -12646,37 +12666,6 @@ namespace GeoChemistryNexus.ViewModels
         }
 
         /// <summary>
-        /// 清空所有数据（包括数据表格和图上的数据点）清除数据
-        /// </summary>
-        [RelayCommand]
-        private async Task ClearAllData()
-        {
-            // 1. 弹出二次确认对话框
-            bool isConfirmed = await MessageHelper.ShowAsyncDialog(
-                LanguageService.Instance["confirm_clear_all_data"],
-                LanguageService.Instance["Cancel"],
-                LanguageService.Instance["Confirm"]);
-
-            if (isConfirmed)
-            {
-                // 先触发取消选择
-                CancelSelected();
-
-                // 2. 清除绘图中的数据点
-                ClearExistingPlottedData();
-
-                // 3. 清空数据表格
-                var worksheet = _dataGrid.Worksheets[0];
-                worksheet.Reset();
-
-                // 4. 重置表格的表头
-                PrepareDataGridForInput();
-
-                // 5. 成功提示
-                MessageHelper.Success(LanguageService.Instance["all_data_cleared"]);
-            }
-        }
-
         /// <summary>
         /// 更新数据
         /// 先清除旧的数据点，然后根据当前表格重新投点
@@ -12773,10 +12762,10 @@ namespace GeoChemistryNexus.ViewModels
                 var xAxisDef = CurrentTemplate.Info.Axes.FirstOrDefault(a => a.Type == "Bottom") as CartesianAxisDefinition;
                 var yAxisDef = CurrentTemplate.Info.Axes.FirstOrDefault(a => a.Type == "Left") as CartesianAxisDefinition;
 
-                bool xMinSet = xAxisDef != null && !double.IsNaN(xAxisDef.Minimum);
-                bool xMaxSet = xAxisDef != null && !double.IsNaN(xAxisDef.Maximum);
-                bool yMinSet = yAxisDef != null && !double.IsNaN(yAxisDef.Minimum);
-                bool yMaxSet = yAxisDef != null && !double.IsNaN(yAxisDef.Maximum);
+                bool xMinSet = xAxisDef != null && PlotTransformHelper.IsValidAxisBound(xAxisDef.Minimum, xAxisDef.ScaleType);
+                bool xMaxSet = xAxisDef != null && PlotTransformHelper.IsValidAxisBound(xAxisDef.Maximum, xAxisDef.ScaleType);
+                bool yMinSet = yAxisDef != null && PlotTransformHelper.IsValidAxisBound(yAxisDef.Minimum, yAxisDef.ScaleType);
+                bool yMaxSet = yAxisDef != null && PlotTransformHelper.IsValidAxisBound(yAxisDef.Maximum, yAxisDef.ScaleType);
 
                 // 用户设定范围（不含边距，用于投点越界判断）与显示范围（含边距）
                 double xUserMin = 0, xUserMax = 0, yUserMin = 0, yUserMax = 0;
@@ -12785,8 +12774,8 @@ namespace GeoChemistryNexus.ViewModels
                     xAxisDef.Minimum, xAxisDef.Maximum, xAxisDef.ScaleType, out xUserMin, out xUserMax, applyPadding: false);
                 bool isYRangeSet = yAxisDef != null && PlotTransformHelper.TryGetPlotAxisRange(
                     yAxisDef.Minimum, yAxisDef.Maximum, yAxisDef.ScaleType, out yUserMin, out yUserMax, applyPadding: false);
-                bool isXPartialSet = (xMinSet || xMaxSet) && !isXRangeSet;
-                bool isYPartialSet = (yMinSet || yMaxSet) && !isYRangeSet;
+                bool isXPartialSet = xMinSet != xMaxSet;
+                bool isYPartialSet = yMinSet != yMaxSet;
 
                 if (isXRangeSet)
                 {
@@ -12971,7 +12960,8 @@ namespace GeoChemistryNexus.ViewModels
                 ? ToPlotAxisValue(axisDef.Maximum, axisDef.ScaleType, autoMax)
                 : autoMax;
 
-            if (Math.Abs(newMax - newMin) <= 1e-9)
+            double span = Math.Abs(newMax - newMin);
+            if (!double.IsFinite(span) || span <= 1e-9)
                 return;
 
             axis.Range.Min = newMin;
@@ -13807,6 +13797,9 @@ namespace GeoChemistryNexus.ViewModels
                 return false;
             }
 
+            var confirmation = new TemplateImportConfirmation(paths.Count(p =>
+                TemplatePackageFileExtensions.IsDiagramPackagePath(p) ||
+                TemplatePackageFileExtensions.FromPath(p) == TemplatePackageFileExtensions.Json));
             bool imported = false;
 
             foreach (var selectedPath in paths)
@@ -13815,12 +13808,12 @@ namespace GeoChemistryNexus.ViewModels
                 {
                     if (TemplatePackageFileExtensions.IsDiagramPackagePath(selectedPath))
                     {
-                        if (await ImportZipTemplate(selectedPath))
+                        if (await ImportZipTemplate(selectedPath, confirmation))
                             imported = true;
                     }
                     else if (TemplatePackageFileExtensions.FromPath(selectedPath) == TemplatePackageFileExtensions.Json)
                     {
-                        if (await ImportJsonTemplate(selectedPath))
+                        if (await ImportJsonTemplate(selectedPath, confirmation))
                             imported = true;
                     }
                     else
@@ -13902,7 +13895,7 @@ namespace GeoChemistryNexus.ViewModels
             await RefreshTemplateLibraryAfterDataChangeAsync();
         }
 
-        private async Task<bool> ImportZipTemplate(string zipPath)
+        private async Task<bool> ImportZipTemplate(string zipPath, TemplateImportConfirmation confirmation)
         {
             // 1. 验证 ZIP 包
             string? validTemplateName = null;
@@ -13963,7 +13956,7 @@ namespace GeoChemistryNexus.ViewModels
                 return false;
             }
 
-            return await FinalizeImport(validTemplateName, template, async (customDir) =>
+            return await FinalizeImport(validTemplateName, template, confirmation, async (customDir) =>
             {
                 await Task.Run(() =>
                 {
@@ -13972,7 +13965,7 @@ namespace GeoChemistryNexus.ViewModels
             });
         }
 
-        private async Task<bool> ImportJsonTemplate(string jsonPath)
+        private async Task<bool> ImportJsonTemplate(string jsonPath, TemplateImportConfirmation confirmation)
         {
             string jsonContent = await File.ReadAllTextAsync(jsonPath);
             if (!GraphMapTemplateService.TryParseDiagramTemplate(jsonContent, out var template))
@@ -13990,7 +13983,7 @@ namespace GeoChemistryNexus.ViewModels
             string validTemplateName = Path.GetFileNameWithoutExtension(jsonPath);
             string? sourceDir = Path.GetDirectoryName(jsonPath);
 
-            return await FinalizeImport(validTemplateName, template, async (customDir) =>
+            return await FinalizeImport(validTemplateName, template, confirmation, async (customDir) =>
             {
                 await Task.Run(() =>
                 {
@@ -14031,20 +14024,21 @@ namespace GeoChemistryNexus.ViewModels
             });
         }
 
-        private async Task<bool> FinalizeImport(string templateName, GraphMapTemplate template, Func<string, Task> copyAction)
+        private async Task<bool> FinalizeImport(string templateName, GraphMapTemplate template,
+            TemplateImportConfirmation confirmation, Func<string, Task> copyAction)
         {
-            // 与 EPMA 一致：以包内标识（模板名）确定身份；同一个包再次导入静默成功，内容不同才询问是否替换
             var existingId = GraphMapDatabaseService.GenerateId(templateName, true);
-            var existingTemplate = await Task.Run(() => GraphMapDatabaseService.Instance.GetTemplate(existingId));
 
             // 创建临时目录用于解压/处理文件 (为了获取 RTF 和缩略图)
             string tempDir = Path.Combine(Path.GetTempPath(), "GeoChemistryNexus", "ImportTemp", Guid.NewGuid().ToString());
-            Directory.CreateDirectory(tempDir);
 
+            await _templateImportGate.WaitAsync();
             try
             {
                 // 执行解压/复制操作到临时目录
+                Directory.CreateDirectory(tempDir);
                 await copyAction(tempDir);
+                var existingTemplate = await Task.Run(() => GraphMapDatabaseService.Instance.GetTemplate(existingId));
 
                 // 4. 更新 LiteDB
                 // 确保 NodeList 完整性
@@ -14059,22 +14053,20 @@ namespace GeoChemistryNexus.ViewModels
 
                 if (existingTemplate != null)
                 {
-                    // 同一个包再次导入：内容完全一致，无需询问也无需改写
-                    if (!string.IsNullOrEmpty(fileHash)
-                        && string.Equals(existingTemplate.FileHash, fileHash, StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageHelper.Success(LanguageService.Instance["template_saved_successfully"]);
-                        return true;
-                    }
+                    string existingTitle = GetTemplateDisplayTitle(existingTemplate.Content);
+                    string newTitle = GetTemplateDisplayTitle(template);
+                    string existingVersion = existingTemplate.Version ?? "1.0.0";
+                    string newVersion = template.Version ?? "1.0.0";
 
-                    // 自定义图解模板已经存在且内容不同，是否替换？
-                    bool confirm = await MessageHelper.ShowAsyncDialog(
-                        LanguageService.Instance["custom_diagram_template"] + templateName +
-                        LanguageService.Instance["already_exists_overwrite_confirm"],
-                        LanguageService.Instance["Cancel"],
-                        LanguageService.Instance["overwrite"]);
+                    string message = $"{LanguageService.Instance["custom_diagram_template"] ?? "自定义图解模板"} {templateName}\n\n" +
+                        $"{LanguageService.Instance["existing"] ?? "现有版本"}：{existingVersion}\n" +
+                        $"{(string.IsNullOrEmpty(existingTitle) ? "" : $"({existingTitle})\n")}" +
+                        $"\n{LanguageService.Instance["new_version"] ?? "新版本"}：{newVersion}\n" +
+                        $"{(string.IsNullOrEmpty(newTitle) ? "" : $"({newTitle})\n")}" +
+                        $"\n{LanguageService.Instance["already_exists_overwrite_confirm"] ?? "是否覆盖？"}";
 
-                    if (!confirm) return false;
+                    if (!await confirmation.ConfirmReplacementAsync(message))
+                        return false;
                 }
 
                 // 同步写入 LiteDB
@@ -14156,6 +14148,7 @@ namespace GeoChemistryNexus.ViewModels
             }
             finally
             {
+                _templateImportGate.Release();
                 // 清理临时目录
                 if (Directory.Exists(tempDir))
                 {
@@ -14166,6 +14159,24 @@ namespace GeoChemistryNexus.ViewModels
                         Debug.WriteLine($"[Cleanup] Failed to delete temp dir '{tempDir}': {ex.Message}");
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// 获取图解的显示标题（用于导入提示）
+        /// </summary>
+        private string GetTemplateDisplayTitle(GraphMapTemplate? template)
+        {
+            if (template?.Info?.Title?.Label == null)
+                return string.Empty;
+            
+            try
+            {
+                return template.Info.Title.Label.Get() ?? string.Empty;
+            }
+            catch
+            {
+                return string.Empty;
             }
         }
 
@@ -14621,17 +14632,18 @@ namespace GeoChemistryNexus.ViewModels
                                     continue;
                                 }
 
-                                // 计算三个分量的和
-                                double sum = bottomVal + leftVal + rightVal;
-
-                                // 如果和接近0，视为无效数据，跳过
-                                if (Math.Abs(sum) < 1e-9)
+                                double largestComponent = Math.Max(bottomVal, Math.Max(leftVal, rightVal));
+                                if (largestComponent == 0)
                                 {
                                     RegisterInvalidCoordinateRow(rowIndex, Lang("plot_ternary_sum_zero", "The ternary coordinate components sum to 0 and cannot be normalized."));
                                     continue;
                                 }
 
-                                // 三元图只关心三个分量的相对比例，统一归一化避免未归一化数据产生偏移。
+                                // 先按最大分量缩放，保持比例并防止求和溢出。
+                                bottomVal /= largestComponent;
+                                leftVal /= largestComponent;
+                                rightVal /= largestComponent;
+                                double sum = bottomVal + leftVal + rightVal;
                                 bottomVal /= sum;
                                 leftVal /= sum;
                                 rightVal /= sum;
@@ -14694,6 +14706,8 @@ namespace GeoChemistryNexus.ViewModels
             }
             else // --- 笛卡尔坐标系投点逻辑 ---
             {
+                bool xIsLog = PlotTransformHelper.IsLogAxis(WpfPlot1.Plot.Axes.Bottom);
+                bool yIsLog = PlotTransformHelper.IsLogAxis(WpfPlot1.Plot.Axes.Left);
                 foreach (var group in groupedData)
                 {
                     string categoryName = group.Key;
@@ -14714,6 +14728,12 @@ namespace GeoChemistryNexus.ViewModels
                             // 脚本必须为笛卡尔坐标图返回两个值
                             if (coordinates != null && coordinates.Length == 2)
                             {
+                                if (!PlotTransformHelper.IsInLogDomain(new Coordinates(coordinates[0], coordinates[1]), xIsLog, yIsLog))
+                                {
+                                    RegisterInvalidCoordinateRow(rowIndex, null);
+                                    continue;
+                                }
+
                                 xs.Add(coordinates[0]);
                                 ys.Add(coordinates[1]);
                                 rowIndices.Add(rowIndex);
@@ -15112,17 +15132,30 @@ namespace GeoChemistryNexus.ViewModels
         }
 
         // 撤销/重做 栈
-        private readonly Stack<(Action Undo, Action Redo)> _undoStack = new();
-        private readonly Stack<(Action Undo, Action Redo)> _redoStack = new();
+        private readonly record struct UndoState(Action Undo, Action Redo, bool TracksWorksheetRows);
+        private readonly Stack<UndoState> _undoStack = new();
+        private readonly Stack<UndoState> _redoStack = new();
         private const int UndoRedoLimit = 10;
 
-        private static void TrimStack(Stack<(Action Undo, Action Redo)> stack)
+        private static void TrimStack(Stack<UndoState> stack)
         {
             if (stack.Count <= UndoRedoLimit) return;
-            var temp = new Stack<(Action Undo, Action Redo)>();
+            var temp = new Stack<UndoState>();
             while (stack.Count > 0) temp.Push(stack.Pop());
             temp.Pop();
             while (temp.Count > 0) stack.Push(temp.Pop());
+        }
+
+        private static void DiscardWorksheetUndoStates(Stack<UndoState> stack)
+        {
+            // 删除数据点的撤销快照按原始行号存储，表格重排行后不能再回写。
+            if (!stack.Any(action => action.TracksWorksheetRows))
+                return;
+
+            var retained = stack.Where(action => !action.TracksWorksheetRows).Reverse().ToArray();
+            stack.Clear();
+            foreach (var action in retained)
+                stack.Push(action);
         }
 
         private static bool ShouldRenderLayer(IPlotLayer layer)
@@ -15134,9 +15167,11 @@ namespace GeoChemistryNexus.ViewModels
         /// <summary>
         /// 添加撤销/重做状态
         /// </summary>
-        public void AddUndoState(Action undo, Action redo)
+        public void AddUndoState(Action undo, Action redo) => AddUndoState(undo, redo, tracksWorksheetRows: false);
+
+        private void AddUndoState(Action undo, Action redo, bool tracksWorksheetRows)
         {
-            _undoStack.Push((undo, redo));
+            _undoStack.Push(new UndoState(undo, redo, tracksWorksheetRows));
             _redoStack.Clear();
             TrimStack(_undoStack);
             UndoCommand.NotifyCanExecuteChanged();
@@ -15517,7 +15552,7 @@ namespace GeoChemistryNexus.ViewModels
                     isUndo: true);
             }
 
-            AddUndoState(undo, redo);
+            AddUndoState(undo, redo, tracksWorksheetRows: true);
             redo();
             MessageHelper.Success(LanguageService.Instance["object_deleted_successfully"]);
             NotifySelectionDependentCommandStates();
@@ -15899,7 +15934,7 @@ namespace GeoChemistryNexus.ViewModels
                 if (gridRow >= 0)
                 {
                     pointIndex = scatterLayer.OriginalRowIndices.IndexOf(gridRow);
-                    if (pointIndex >= 0)
+                    if (scatterLayer.TryGetRenderedPoint(pointIndex, out _))
                     {
                         rowIndex = gridRow;
                         return true;
@@ -15910,7 +15945,8 @@ namespace GeoChemistryNexus.ViewModels
                 if (pointIndex >= 0 && pointIndex < scatterLayer.OriginalRowIndices.Count)
                 {
                     rowIndex = scatterLayer.OriginalRowIndices[pointIndex];
-                    return true;
+                    if (rowIndex >= 0)
+                        return true;
                 }
 
                 scatterLayer = null;
@@ -15930,10 +15966,11 @@ namespace GeoChemistryNexus.ViewModels
                     }
                     else
                     {
-                        rowIndex = spiderSample.SourceRowIndices.FirstOrDefault(r => r >= 0);
+                        rowIndex = spiderSample.SourceRowIndices.FirstOrDefault(r => r >= 0, -1);
                     }
 
-                    return true;
+                    if (rowIndex >= 0)
+                        return true;
                 }
 
                 spiderLayer = null;
@@ -15943,7 +15980,7 @@ namespace GeoChemistryNexus.ViewModels
             if (_selectedLayer is ScatterLayerItemViewModel selectedScatter && gridRow >= 0)
             {
                 pointIndex = selectedScatter.OriginalRowIndices.IndexOf(gridRow);
-                if (pointIndex >= 0)
+                if (selectedScatter.TryGetRenderedPoint(pointIndex, out _))
                 {
                     scatterLayer = selectedScatter;
                     rowIndex = gridRow;
@@ -15966,8 +16003,8 @@ namespace GeoChemistryNexus.ViewModels
                 if (spiderSample != null)
                 {
                     spiderLayer = selectedSpider;
-                    rowIndex = spiderSample.SourceRowIndices.FirstOrDefault(r => r >= 0);
-                    return true;
+                    rowIndex = spiderSample.SourceRowIndices.FirstOrDefault(r => r >= 0, -1);
+                    return rowIndex >= 0;
                 }
             }
 
@@ -16009,7 +16046,9 @@ namespace GeoChemistryNexus.ViewModels
             double bestDistance = double.MaxValue;
             for (int i = 0; i < scatterLayer.DataPoints.Count; i++)
             {
-                var renderPoint = PlotTransformHelper.ToRenderCoordinates(WpfPlot1.Plot, scatterLayer.DataPoints[i]);
+                if (!scatterLayer.TryGetRenderedPoint(i, out var renderPoint))
+                    continue;
+
                 double dx = renderPoint.X - flashLocation.X;
                 double dy = renderPoint.Y - flashLocation.Y;
                 double distance = dx * dx + dy * dy;
@@ -16350,6 +16389,7 @@ namespace GeoChemistryNexus.ViewModels
                 {
                     entity.Status = null;
                     entity.PendingPublish = true;
+                    entity.ForceOutdated = true;
 
                     // Calculate new hash
                     string jsonString = SerializeTemplate(entity.Content);
@@ -16587,8 +16627,15 @@ namespace GeoChemistryNexus.ViewModels
                 return TemplateState.NotDownloaded;
             }
 
-            string resolvedStatus = ContentInstallStatus.Resolve(
-                true, entity.FileHash, serverHash, entity.Version, serverVersion, appFormatVersion);
+            // 本地编辑过的官方模板：在发布或重新下载前强制显示“可更新”
+            // 已安装版本的哈希以安装时的服务器哈希为准；旧记录没有该字段时回退到 FileHash
+            string installedHash = string.IsNullOrEmpty(entity.InstalledServerHash)
+                ? entity.FileHash
+                : entity.InstalledServerHash;
+            string resolvedStatus = entity.ForceOutdated
+                ? ContentInstallStatus.Outdated
+                : ContentInstallStatus.Resolve(
+                    true, installedHash, serverHash, entity.Version, serverVersion, appFormatVersion);
             if (dbService != null && !string.Equals(entity.Status, resolvedStatus, StringComparison.Ordinal))
             {
                 dbService.UpdateTemplateStatus(entity.Id, resolvedStatus);
@@ -16649,8 +16696,14 @@ namespace GeoChemistryNexus.ViewModels
                     card.State = nextState;
 
                     // 卡片懒加载识别出的状态已写回数据库，同步刷新批量按钮计数
-                    CheckForNewTemplatesDownload();
-                    CheckForOutdatedTemplatesUpdate();
+                    // 节流处理：避免在批量加载卡片时，每个卡片都执行一次这两个方法（会导致UI线程卡顿）
+                    var now = DateTime.UtcNow;
+                    if ((now - _lastTemplateCheckButtonUpdateTime).TotalMilliseconds > TemplateCheckButtonUpdateThrottleMs)
+                    {
+                        CheckForNewTemplatesDownload();
+                        CheckForOutdatedTemplatesUpdate();
+                        _lastTemplateCheckButtonUpdateTime = now;
+                    }
                 });
             });
         }
@@ -16820,7 +16873,9 @@ namespace GeoChemistryNexus.ViewModels
                             Id = card.TemplateId.Value,
                             GraphMapPath = card.TemplatePath,
                             Name = card.TemplatePath,
-                            FileHash = card.ServerHash,
+                            FileHash = GraphMapTemplateService.ComputeTemplateContentHash(template),
+                            InstalledServerHash = card.ServerHash ?? string.Empty,
+                            ForceOutdated = false,
                             Status = ContentInstallStatus.UpToDate,
                             IsCustom = false,
                             LastModified = DateTime.Now,
@@ -16970,26 +17025,39 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         private void CheckForNewTemplatesDownload()
         {
+            UpdateTemplateCheckButtonCounts();
+        }
+
+        /// <summary>
+        /// 一次读取模板摘要，同时计算待下载与待更新数量（避免两个方法各自全表扫描一遍）
+        /// </summary>
+        private void UpdateTemplateCheckButtonCounts()
+        {
             try
             {
-                // 获取所有模板摘要
                 var allTemplates = GraphMapDatabaseService.Instance.GetSummaries();
-                
-                // 筛选出 Status 为 NOT_INSTALLED 且为官方模板的模板
-                var notInstalledTemplates = allTemplates.Where(t => 
-                    !t.IsCustom && 
-                    t.Status == ContentInstallStatus.NotInstalled
-                ).ToList();
 
-                // 更新按钮显示状态
-                BatchDownloadPendingCount = notInstalledTemplates.Count;
-                IsBatchDownloadButtonVisible = notInstalledTemplates.Count > 0;
+                int pendingDownload = 0;
+                int pendingUpdate = 0;
+                foreach (var t in allTemplates)
+                {
+                    if (t.IsCustom) continue;
+                    if (t.Status == ContentInstallStatus.NotInstalled) pendingDownload++;
+                    else if (t.Status == ContentInstallStatus.Outdated) pendingUpdate++;
+                }
+
+                BatchDownloadPendingCount = pendingDownload;
+                IsBatchDownloadButtonVisible = pendingDownload > 0;
+                BatchUpdatePendingCount = pendingUpdate;
+                IsBatchUpdateButtonVisible = pendingUpdate > 0;
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Check for new templates failed: {ex.Message}");
+                Debug.WriteLine($"Update template check button counts failed: {ex.Message}");
                 BatchDownloadPendingCount = 0;
                 IsBatchDownloadButtonVisible = false;
+                BatchUpdatePendingCount = 0;
+                IsBatchUpdateButtonVisible = false;
             }
         }
 
@@ -16998,59 +17066,79 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         private void CheckForOutdatedTemplatesUpdate()
         {
-            try
-            {
-                var outdatedTemplates = GraphMapDatabaseService.Instance.GetSummaries()
-                    .Where(t => !t.IsCustom && t.Status == ContentInstallStatus.Outdated)
-                    .ToList();
-
-                BatchUpdatePendingCount = outdatedTemplates.Count;
-                IsBatchUpdateButtonVisible = outdatedTemplates.Count > 0;
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Check for outdated templates failed: {ex.Message}");
-                BatchUpdatePendingCount = 0;
-                IsBatchUpdateButtonVisible = false;
-            }
+            UpdateTemplateCheckButtonCounts();
         }
 
         /// <summary>
         /// 从本地 GraphMapList.json 加载服务器端模板哈希与版本
         /// </summary>
+        private static readonly object _serverMetadataCacheLock = new();
+        private static Dictionary<Guid, (string Hash, string? Version)>? _serverMetadataCache;
+        private static string? _serverMetadataCachePath;
+        private static DateTime _serverMetadataCacheWriteTimeUtc;
+        private static long _serverMetadataCacheLength;
+
+        /// <summary>
+        /// 读取服务器模板清单（GraphMapList.json）。
+        /// 以文件路径、修改时间和大小作为缓存校验依据：文件未变化时复用内存结果，避免批量懒加载时每张卡片都重新读取并反序列化整个清单；
+        /// 文件一旦更新（如刷新清单），下一次调用会自动重新读取，不会返回过期数据。
+        /// </summary>
         private static Dictionary<Guid, (string Hash, string? Version)> LoadServerTemplateMetadata()
         {
-            var result = new Dictionary<Guid, (string, string?)>();
-
             try
             {
                 string localListPath = FileHelper.GetDataPath("PlotData", "GraphMapList.json");
                 if (!File.Exists(localListPath))
-                    return result;
+                    return new Dictionary<Guid, (string, string?)>();
 
+                var fileInfo = new FileInfo(localListPath);
+                var writeTimeUtc = fileInfo.LastWriteTimeUtc;
+                var length = fileInfo.Length;
+
+                lock (_serverMetadataCacheLock)
+                {
+                    if (_serverMetadataCache != null
+                        && string.Equals(_serverMetadataCachePath, localListPath, StringComparison.OrdinalIgnoreCase)
+                        && _serverMetadataCacheWriteTimeUtc == writeTimeUtc
+                        && _serverMetadataCacheLength == length)
+                    {
+                        return _serverMetadataCache;
+                    }
+                }
+
+                var result = new Dictionary<Guid, (string, string?)>();
                 var serverTemplates = JsonSerializer.Deserialize<List<GraphMapTemplateService.JsonTemplateItem>>(
                     File.ReadAllText(localListPath));
 
-                if (serverTemplates == null)
-                    return result;
-
-                foreach (var item in serverTemplates)
+                if (serverTemplates != null)
                 {
-                    if (!Guid.TryParse(item.ID, out Guid itemId))
-                        continue;
+                    foreach (var item in serverTemplates)
+                    {
+                        if (!Guid.TryParse(item.ID, out Guid itemId))
+                            continue;
 
-                    string? version = string.IsNullOrWhiteSpace(item.Version)
-                        ? null
-                        : ContentVersionHelper.Normalize(item.Version);
-                    result[itemId] = (item.FileHash, version);
+                        string? version = string.IsNullOrWhiteSpace(item.Version)
+                            ? null
+                            : ContentVersionHelper.Normalize(item.Version);
+                        result[itemId] = (item.FileHash, version);
+                    }
                 }
+
+                lock (_serverMetadataCacheLock)
+                {
+                    _serverMetadataCache = result;
+                    _serverMetadataCachePath = localListPath;
+                    _serverMetadataCacheWriteTimeUtc = writeTimeUtc;
+                    _serverMetadataCacheLength = length;
+                }
+
+                return result;
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Load server template metadata failed: {ex.Message}");
+                return new Dictionary<Guid, (string, string?)>();
             }
-
-            return result;
         }
 
         /// <summary>

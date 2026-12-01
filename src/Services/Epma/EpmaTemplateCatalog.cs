@@ -130,15 +130,15 @@ public sealed class EpmaTemplateCatalog
         return EpmaScriptPackage.Read(EpmaScriptPackage.WithPackageId(package.CopyBytes(), personalId));
     }
 
-    public async Task<EpmaInstalledTemplate> ImportAsync(string path,
-        Func<EpmaInstalledTemplate, EpmaScriptPackage, Task<bool>> confirmReplacement, CancellationToken token = default)
+    public async Task<EpmaInstalledTemplate?> ImportAsync(string path,
+        Func<EpmaTemplateEntity, EpmaScriptPackage, Task<bool>> confirmReplacement, CancellationToken token = default)
         => await InstallAsync(ToPersonalPackage(EpmaScriptPackage.Read(path)), confirmReplacement, token);
 
-    public Task<EpmaInstalledTemplate> CreateAsync(EpmaScriptPackage package, CancellationToken token = default)
-        => InstallAsync(package, (_, _) => throw new InvalidOperationException(EpmaLocalizer.Format("epma_editor_id_exists")), token, true);
+    public async Task<EpmaInstalledTemplate> CreateAsync(EpmaScriptPackage package, CancellationToken token = default)
+        => (await InstallAsync(package, confirmReplacement: null, token))!;
 
-    private async Task<EpmaInstalledTemplate> InstallAsync(EpmaScriptPackage package,
-        Func<EpmaInstalledTemplate, EpmaScriptPackage, Task<bool>> confirmReplacement, CancellationToken token, bool creating = false)
+    private async Task<EpmaInstalledTemplate?> InstallAsync(EpmaScriptPackage package,
+        Func<EpmaTemplateEntity, EpmaScriptPackage, Task<bool>>? confirmReplacement, CancellationToken token)
     {
         string id = package.Manifest.PackageId;
         await Task.Run(() => EpmaScriptRuntime.ValidateAsync(package, token), token);
@@ -148,15 +148,12 @@ public sealed class EpmaTemplateCatalog
         {
             // 个人包标识固定带 custom_ 前缀，在线模板带 official_ 前缀，两者不会重名。
             var custom = _database.GetEntity(id, false);
-            if (creating && custom is not null)
-                throw new InvalidOperationException(EpmaLocalizer.Format("epma_editor_id_exists"));
-            var existing = custom;
-            if (existing is not null)
+            if (custom is not null)
             {
-                if (string.Equals(existing.FileHash, package.Sha256, StringComparison.OrdinalIgnoreCase))
-                    return new(package, existing.IsCustom);
-                if (!await confirmReplacement(ToInstalled(existing), package))
-                    throw new OperationCanceledException("Package replacement declined.");
+                if (confirmReplacement is null)
+                    throw new InvalidOperationException(EpmaLocalizer.Format("epma_editor_id_exists"));
+                if (!await confirmReplacement(custom, package))
+                    return null;
                 token.ThrowIfCancellationRequested();
             }
             _database.UpsertEntity(CreateEntity(package, false, custom));

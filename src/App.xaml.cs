@@ -240,14 +240,20 @@ namespace GeoChemistryNexus
                     // keep empty server config fields
                 }
 
+                var diagramBaseline = GraphMapTemplatePublishService.FetchRemoteBaselineHashesAsync().GetAwaiter().GetResult();
+                var remoteHomeLinksHash = GraphMapTemplatePublishService.FetchRemoteHomeLinksHashAsync().GetAwaiter().GetResult();
                 var publishResult = GraphMapTemplatePublishService.ExportToDirectory(stagingDir, new PublishOptions
                 {
                     PreserveAnnouncement = announcement,
-                    PreserveMinimumSupportedVersion = minimumSupportedVersion
+                    PreserveMinimumSupportedVersion = minimumSupportedVersion,
+                    IncludeHomeLinks = false,
+                    PreserveHomeLinksHash = remoteHomeLinksHash,
+                    RemoteBaselineHashes = diagramBaseline
                 });
                 Log(publishResult.Summary);
 
-                var geoResult = GeothermometerPublishService.ExportToDirectory(stagingDir);
+                var geoBaseline = GeothermometerPublishService.FetchRemoteBaselineHashesAsync().GetAwaiter().GetResult();
+                var geoResult = GeothermometerPublishService.ExportToDirectory(stagingDir, geoBaseline);
                 Log(geoResult.Summary);
 
                 // EPMA calculation templates are published with the rest unless explicitly skipped.
@@ -255,7 +261,8 @@ namespace GeoChemistryNexus
                 EpmaPublishResult? epmaResult = null;
                 if (publishEpma)
                 {
-                    epmaResult = EpmaPublishService.ExportToDirectory(stagingDir);
+                    var epmaBaseline = EpmaPublishService.FetchRemoteBaselineHashesAsync().GetAwaiter().GetResult();
+                    epmaResult = EpmaPublishService.ExportToDirectory(stagingDir, epmaBaseline);
                     Log(epmaResult.Summary);
                 }
 

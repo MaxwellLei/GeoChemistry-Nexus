@@ -41,20 +41,27 @@ public static class EpmaPublishService
         }
 
         var localIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var local in localOfficial)
+        await Task.Run(() =>
         {
-            localIds.Add(local.PackageId);
-            if (!remoteMap.TryGetValue(local.PackageId, out var remote))
+            foreach (var local in localOfficial)
             {
-                preview.NewItems.Add(CreatePreviewItem(local, null, PublishAction.New));
-                continue;
-            }
+                localIds.Add(local.PackageId);
+                remoteMap.TryGetValue(local.PackageId, out var remote);
+                PublishAction action = remote == null ? PublishAction.New
+                    : string.Equals(local.FileHash, remote.Hash, StringComparison.OrdinalIgnoreCase)
+                        ? PublishAction.Skip : PublishAction.Update;
+                var item = CreatePreviewItem(local, remote?.Hash, action);
+                if (Catalog.TryLoadInstalled(local, out var installed, out _) && installed != null)
+                    item.MissingTemplateLanguages = GetMissingLanguages(installed.Package.Manifest);
 
-            if (string.Equals(local.FileHash, remote.Hash, StringComparison.OrdinalIgnoreCase))
-                preview.UnchangedItems.Add(CreatePreviewItem(local, remote.Hash, PublishAction.Skip));
-            else
-                preview.UpdatedItems.Add(CreatePreviewItem(local, remote.Hash, PublishAction.Update));
-        }
+                if (action == PublishAction.New)
+                    preview.NewItems.Add(item);
+                else if (action == PublishAction.Skip)
+                    preview.UnchangedItems.Add(item);
+                else
+                    preview.UpdatedItems.Add(item);
+            }
+        });
 
         foreach (var remote in remoteMap.Values.Where(r => !localIds.Contains(r.Id)))
             preview.RemovedItems.Add(new PublishPreviewItem
@@ -70,7 +77,14 @@ public static class EpmaPublishService
     }
 
     /// <summary>Incrementally writes changed packages, the full list, its hash index and the upload manifest.</summary>
-    public static EpmaPublishResult ExportToDirectory(string stagingRoot)
+    /// <param name="stagingRoot">Staging root directory.</param>
+    /// <param name="remoteBaselineHashes">
+    /// 已发布到服务器的包哈希（按 PackageId）。作为增量判定的权威基线；
+    /// 为 null 时回退到暂存目录里的 EPMA-List.json 快照。
+    /// </param>
+    public static EpmaPublishResult ExportToDirectory(
+        string stagingRoot,
+        IReadOnlyDictionary<string, string>? remoteBaselineHashes = null)
     {
         if (string.IsNullOrWhiteSpace(stagingRoot))
             throw new ArgumentException("Staging root directory is required.", nameof(stagingRoot));
@@ -80,7 +94,7 @@ public static class EpmaPublishService
 
         string listPath = Path.Combine(outputDir, OfficialContentEndpoints.EpmaListFileName);
         string indexPath = Path.Combine(outputDir, OfficialContentEndpoints.EpmaIndexFileName);
-        var baselineHashes = LoadBaselineHashes(listPath);
+        var baselineHashes = ResolveBaselineHashes(listPath, remoteBaselineHashes);
 
         var entries = new List<EpmaIndexEntry>();
         var manifestEntries = new List<PublishManifestEntry>();
@@ -102,14 +116,16 @@ public static class EpmaPublishService
                 string zipPath = Path.Combine(outputDir, fileName);
                 baselineHashes.TryGetValue(manifest.PackageId, out string? baseline);
                 bool zipMissing = !File.Exists(zipPath);
-                PublishAction action = string.IsNullOrEmpty(baseline) ? PublishAction.New
-                    : !string.Equals(baseline, package.Sha256, StringComparison.OrdinalIgnoreCase) ? PublishAction.Update : PublishAction.Skip;
+                bool isNew = string.IsNullOrEmpty(baseline);
+                bool contentChanged = !string.Equals(baseline, package.Sha256, StringComparison.OrdinalIgnoreCase);
+                PublishAction action = isNew ? PublishAction.New
+                    : contentChanged ? PublishAction.Update : PublishAction.Skip;
 
+                // 暂存目录缺包只影响本地完整性，重新写一份即可，不该把内容未变的包推上服务器。
                 if (action != PublishAction.Skip || zipMissing)
                 {
                     File.WriteAllBytes(zipPath, package.CopyBytes());
                     exported++;
-                    if (action == PublishAction.Skip) action = PublishAction.Update;
                 }
 
                 entries.Add(new EpmaIndexEntry
@@ -190,6 +206,48 @@ public static class EpmaPublishService
         return result;
     }
 
+    /// <summary>
+    /// 取增量判定的基线：优先用服务器清单（线上已发布的真实哈希），
+    /// 服务器不可达时才回退到暂存目录里的 EPMA-List.json 快照。
+    /// </summary>
+    private static Dictionary<string, string> ResolveBaselineHashes(
+        string listPath,
+        IReadOnlyDictionary<string, string>? remoteBaselineHashes)
+    {
+        if (remoteBaselineHashes != null)
+            return new Dictionary<string, string>(remoteBaselineHashes, StringComparer.OrdinalIgnoreCase);
+
+        return LoadBaselineHashes(listPath);
+    }
+
+    /// <summary>
+    /// 从服务器拉取已发布的 EPMA 清单，作为增量判定的权威基线。
+    /// 服务器不可达时返回 null，调用方会回退到暂存目录的快照。
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, string>?> FetchRemoteBaselineHashesAsync()
+    {
+        try
+        {
+            string remoteJson = await OfficialContentMirrorClient.GetStringAsync(
+                $"{OfficialContentEndpoints.EpmaFolderName}/{OfficialContentEndpoints.EpmaListFileName}");
+            var remoteList = JsonHelper.Deserialize<EpmaIndex>(remoteJson);
+            if (remoteList == null)
+                return null;
+
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in remoteList.Templates ?? [])
+                if (!string.IsNullOrWhiteSpace(entry.Id))
+                    result[entry.Id] = entry.Hash;
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[EpmaPublish] Failed to fetch remote baseline: {ex.Message}");
+            return null;
+        }
+    }
+
     private static PublishPreviewItem CreatePreviewItem(EpmaTemplateEntity local, string? remoteHash, PublishAction action) => new()
     {
         Id = local.Id,
@@ -198,5 +256,43 @@ public static class EpmaPublishService
         LocalHash = local.FileHash,
         RemoteHash = remoteHash ?? string.Empty,
         Action = action,
+        IsTemplateInstalled = local.IsInstalled,
     };
+
+    internal static IReadOnlyList<string> GetMissingLanguages(EpmaScriptManifest manifest)
+    {
+        var coverage = new TemplateLanguageCoverage();
+        var wording = EpmaBasicLocalization.FromManifest(manifest, AppCultureRegistry.DefaultContentLanguage);
+        string defaultLanguage = wording.DefaultLanguage;
+
+        Check(manifest.Name, required: true);
+        Check(manifest.Description);
+        foreach (var tag in manifest.Tags)
+            Check(tag);
+        foreach (var input in manifest.Inputs)
+        {
+            Check(input.Group);
+            CheckLocalizedObject(input.Unit);
+        }
+        foreach (var output in manifest.Outputs)
+        {
+            // Plain result labels and descriptions can be shared symbols or formulas.
+            CheckLocalizedObject(output.Label);
+            CheckLocalizedObject(output.Description);
+            Check(output.Group);
+            CheckLocalizedObject(output.Unit);
+        }
+        CheckLocalizedObject(manifest.References);
+        coverage.Check(EpmaHelpDocuments.Read(manifest.Help), allowNeutralCode: true);
+        return coverage.MissingLanguages;
+
+        void Check(JsonElement field, bool required = false) =>
+            coverage.Check(EpmaBasicLocalization.Read(field, defaultLanguage), required, allowNeutralCode: true);
+
+        void CheckLocalizedObject(JsonElement field)
+        {
+            if (field.ValueKind == JsonValueKind.Object)
+                Check(field);
+        }
+    }
 }

@@ -291,23 +291,42 @@ namespace GeoChemistryNexus.ViewModels
         }
 
         /// <summary>
-        /// 切换CIPW标准矿物计算页面
+        /// 切换到标准矿物计算页面（CIPW / Niggli 合并后的容器页）
+        /// </summary>
+        /// <param name="nav">导航</param>
+        [RelayCommand]
+        private void MineralNormalizationPage(Frame nav)
+        {
+            NavigateToPage(nav, GeoChemistryNexus.Views.MineralNormalization.MineralNormalizationPageView.GetEntryPage());
+        }
+
+        /// <summary>
+        /// 切换CIPW标准矿物计算页面（已弃用，改用 MineralNormalizationPage）
         /// </summary>
         /// <param name="nav">导航</param>
         [RelayCommand]
         private void CipwPage(Frame nav)
         {
-            NavigateToPage(nav, CipwPageView.GetPage());
+            MineralNormalizationPage(nav);
         }
 
         /// <summary>
-        /// 切换Niggli标准分子矿物计算页面
+        /// 切换Niggli标准分子矿物计算页面（已弃用，改用 MineralNormalizationPage）
         /// </summary>
         /// <param name="nav">导航</param>
         [RelayCommand]
         private void NiggliPage(Frame nav)
         {
-            NavigateToPage(nav, NiggliPageView.GetPage());
+            MineralNormalizationPage(nav);
+        }
+
+        /// <summary>
+        /// 切换地球化学页面（闭合效应校正等）
+        /// </summary>
+        [RelayCommand]
+        private void GeochemistryPage(Frame nav)
+        {
+            NavigateToPage(nav, GeoChemistryNexus.Views.Geochemistry.GeochemistryPageView.GetPage());
         }
 
         [RelayCommand]

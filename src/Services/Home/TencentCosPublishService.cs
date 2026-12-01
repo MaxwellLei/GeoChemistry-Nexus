@@ -1,5 +1,6 @@
 using COSXML;
 using COSXML.Auth;
+using COSXML.Model;
 using COSXML.Model.Object;
 using GeoChemistryNexus.Helpers;
 using GeoChemistryNexus.Models;
@@ -9,7 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-
 namespace GeoChemistryNexus.Services
 {
     public static class TencentCosPublishService
@@ -79,7 +79,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(file.Local) || !File.Exists(file.Local))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, file.Key, file.Local);
+                await UploadFileAsync(cosXml, settings.Bucket, file.Key, file.Local);
                 uploadedKeys.Add(file.Key);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {file.Key}");
@@ -93,7 +93,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(entry.LocalPath) || !File.Exists(entry.LocalPath))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
+                await UploadFileAsync(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
                 uploadedKeys.Add(entry.CosKey);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {entry.CosKey}");
@@ -156,7 +156,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(file.Local) || !File.Exists(file.Local))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, file.Key, file.Local);
+                await UploadFileAsync(cosXml, settings.Bucket, file.Key, file.Local);
                 uploadedKeys.Add(file.Key);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {file.Key}");
@@ -220,7 +220,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(file.Local) || !File.Exists(file.Local))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, file.Key, file.Local);
+                await UploadFileAsync(cosXml, settings.Bucket, file.Key, file.Local);
                 uploadedKeys.Add(file.Key);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {file.Key}");
@@ -234,7 +234,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(entry.LocalPath) || !File.Exists(entry.LocalPath))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
+                await UploadFileAsync(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
                 uploadedKeys.Add(entry.CosKey);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {entry.CosKey}");
@@ -293,7 +293,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(entry.LocalPath) || !File.Exists(entry.LocalPath))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
+                await UploadFileAsync(cosXml, settings.Bucket, entry.CosKey, entry.LocalPath);
                 uploadedKeys.Add(entry.CosKey);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {entry.CosKey}");
@@ -310,7 +310,7 @@ namespace GeoChemistryNexus.Services
                 if (string.IsNullOrEmpty(file.Local) || !File.Exists(file.Local))
                     continue;
 
-                UploadFile(cosXml, settings.Bucket, file.Key, file.Local);
+                await UploadFileAsync(cosXml, settings.Bucket, file.Key, file.Local);
                 uploadedKeys.Add(file.Key);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {file.Key}");
@@ -363,13 +363,13 @@ namespace GeoChemistryNexus.Services
             // 多语言公告目录先于 server_info 上传，避免客户端读到新 hash 却拉不到新文件
             if (!string.IsNullOrEmpty(publishResult.AnnouncementsCatalogPath) && File.Exists(publishResult.AnnouncementsCatalogPath))
             {
-                UploadFile(cosXml, settings.Bucket, OfficialContentEndpoints.AnnouncementsFileName, publishResult.AnnouncementsCatalogPath);
+                await UploadFileAsync(cosXml, settings.Bucket, OfficialContentEndpoints.AnnouncementsFileName, publishResult.AnnouncementsCatalogPath);
                 uploadedKeys.Add(OfficialContentEndpoints.AnnouncementsFileName);
                 uploadTracker?.Advance();
                 Log($"Uploaded: {OfficialContentEndpoints.AnnouncementsFileName}");
             }
 
-            UploadFile(cosXml, settings.Bucket, OfficialContentEndpoints.ServerInfoFileName, publishResult.ServerInfoPath);
+            await UploadFileAsync(cosXml, settings.Bucket, OfficialContentEndpoints.ServerInfoFileName, publishResult.ServerInfoPath);
             uploadedKeys.Add(OfficialContentEndpoints.ServerInfoFileName);
             uploadTracker?.Advance();
             Log($"Uploaded: {OfficialContentEndpoints.ServerInfoFileName}");
@@ -440,7 +440,7 @@ namespace GeoChemistryNexus.Services
             // 避免客户端先读到新 hash、Announcements.json 还没到。
             if (uploadAnnouncementsWithOtherContent)
             {
-                UploadAnnouncementsCatalogFile(settings, announcementsCatalogPath!, allKeys, uploadTracker, log);
+                await UploadAnnouncementsCatalogFile(settings, announcementsCatalogPath!, allKeys, uploadTracker, log);
             }
 
             if (uploadDiagrams && diagramResult != null)
@@ -521,7 +521,7 @@ namespace GeoChemistryNexus.Services
             try
             {
                 await File.WriteAllTextAsync(probePath, probeContent);
-                UploadFile(cosXml, settings.Bucket, ProbeKey, probePath);
+                await UploadFileAsync(cosXml, settings.Bucket, ProbeKey, probePath);
 
                 try
                 {
@@ -679,10 +679,28 @@ namespace GeoChemistryNexus.Services
             return new CosXmlServer(config, credentialProvider);
         }
 
-        private static void UploadFile(CosXml cosXml, string bucket, string key, string localPath)
+        /// <summary>
+        /// 异步上传本地文件到 COS。
+        /// COS SDK 的同步 PutObject 会阻塞调用线程；这里改用回调式接口 + TaskCompletionSource 包装成 Task，
+        /// 让发布过程中的网络等待不占用 UI 线程，界面不会因为上传而冻住。
+        /// </summary>
+        private static async Task UploadFileAsync(CosXml cosXml, string bucket, string key, string localPath)
         {
             var request = new PutObjectRequest(bucket, key, localPath);
-            cosXml.PutObject(request);
+            var tcs = new TaskCompletionSource<CosResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            cosXml.PutObject(
+                request,
+                result => tcs.TrySetResult(result),
+                (clientException, serverException) =>
+                {
+                    Exception error = serverException
+                        ?? (Exception?)clientException
+                        ?? new InvalidOperationException($"COS upload failed: {key}");
+                    tcs.TrySetException(error);
+                });
+
+            await tcs.Task.ConfigureAwait(false);
         }
 
         private static async Task<string> ReadPublicJsonAsync(CosPublishTarget target, string relativePath)
@@ -768,7 +786,7 @@ namespace GeoChemistryNexus.Services
             return false;
         }
 
-        private static void UploadAnnouncementsCatalogFile(
+        private static async Task UploadAnnouncementsCatalogFile(
             CosPublishTarget settings,
             string localPath,
             List<string> uploadedKeys,
@@ -783,7 +801,7 @@ namespace GeoChemistryNexus.Services
                 throw new InvalidOperationException("Failed to decrypt COS SecretKey.");
 
             var cosXml = CreateCosClient(settings, secretKey);
-            UploadFile(cosXml, settings.Bucket, OfficialContentEndpoints.AnnouncementsFileName, localPath);
+            await UploadFileAsync(cosXml, settings.Bucket, OfficialContentEndpoints.AnnouncementsFileName, localPath);
             uploadedKeys.Add(OfficialContentEndpoints.AnnouncementsFileName);
             uploadTracker?.Advance();
             log?.Report($"Uploaded: {OfficialContentEndpoints.AnnouncementsFileName}");

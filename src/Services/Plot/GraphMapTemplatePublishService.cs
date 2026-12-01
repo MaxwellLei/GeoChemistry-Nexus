@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 
 namespace GeoChemistryNexus.Services
@@ -16,6 +17,15 @@ namespace GeoChemistryNexus.Services
     {
         private static readonly JsonSerializerOptions PublishJsonOptions =
             JsonHelper.CreateRelaxedIndentedOptions();
+
+        private static readonly JsonSerializerOptions AlternateEmptyUnitsJsonOptions =
+            new(GraphMapTemplateService.CreateTemplateJsonOptions())
+            {
+                TypeInfoResolver = new DefaultJsonTypeInfoResolver
+                {
+                    Modifiers = { UseAlternateEmptyUnitsValue }
+                }
+            };
 
         /// <summary>
         /// 对比线上清单与本地 DB，返回发布预览
@@ -29,7 +39,7 @@ namespace GeoChemistryNexus.Services
             Dictionary<Guid, GraphMapTemplateService.JsonTemplateItem> remoteMap = new();
             try
             {
-                string remoteJson = await OfficialContentMirrorClient.GetStringAsync(OfficialContentEndpoints.GraphMapListFileName);
+                string remoteJson = await OfficialContentMirrorClient.GetStringAsync(OfficialContentEndpoints.GraphMapListFileName, bypassCache: true);
                 var remoteList = JsonHelper.Deserialize<List<GraphMapTemplateService.JsonTemplateItem>>(remoteJson);
                 if (remoteList != null)
                 {
@@ -46,29 +56,42 @@ namespace GeoChemistryNexus.Services
             }
 
             var localIds = new HashSet<Guid>();
-            foreach (var local in localOfficial)
+            await Task.Run(() =>
             {
-                localIds.Add(local.Id);
-                string localHash = GetEffectiveHash(local);
-
-                if (!remoteMap.TryGetValue(local.Id, out var remote))
+                foreach (var local in localOfficial)
                 {
-                    preview.NewItems.Add(CreatePreviewItem(local, localHash, null, PublishAction.New));
-                    continue;
+                    localIds.Add(local.Id);
+                    remoteMap.TryGetValue(local.Id, out var remote);
+                    var full = dbService.GetTemplate(local.Id);
+                    // 已下载的模板按发布口径重算，未下载的占位记录沿用清单哈希。
+                    string localHash = full?.Content is { } content
+                        ? GetPublishContent(content, remote?.FileHash).Hash
+                        : local.FileHash ?? string.Empty;
+                    var action = remote == null ? PublishAction.New
+                        : string.Equals(localHash, remote.FileHash, StringComparison.OrdinalIgnoreCase)
+                            ? PublishAction.Skip
+                            : PublishAction.Update;
+                    var item = CreatePreviewItem(local, localHash, remote?.FileHash, action);
+                    if (full?.Content is { } template)
+                    {
+                        item.IsTemplateInstalled = true;
+                        item.MissingTemplateLanguages = GraphMapTemplateService.GetMissingLanguages(template, full.HelpDocuments);
+                    }
+
+                    if (remote == null)
+                    {
+                        preview.NewItems.Add(item);
+                        continue;
+                    }
+
+                    item.RemoteNodeList = remote.NodeList;
+                    item.PathChanged = HasPathChanged(local.NodeList, remote.NodeList);
+                    if (action == PublishAction.Skip)
+                        preview.UnchangedItems.Add(item);
+                    else
+                        preview.UpdatedItems.Add(item);
                 }
-
-                // 路径是模板内容的一部分，改过路径哈希必然不同，所以路径变更一定落在“更新”里
-                var item = string.Equals(localHash, remote.FileHash, StringComparison.OrdinalIgnoreCase)
-                    ? CreatePreviewItem(local, localHash, remote.FileHash, PublishAction.Skip)
-                    : CreatePreviewItem(local, localHash, remote.FileHash, PublishAction.Update);
-                item.RemoteNodeList = remote.NodeList;
-                item.PathChanged = HasPathChanged(local.NodeList, remote.NodeList);
-
-                if (item.Action == PublishAction.Skip)
-                    preview.UnchangedItems.Add(item);
-                else
-                    preview.UpdatedItems.Add(item);
-            }
+            });
 
             foreach (var remote in remoteMap.Values)
             {
@@ -184,7 +207,8 @@ namespace GeoChemistryNexus.Services
             var dbService = GraphMapDatabaseService.Instance;
             var officialSummaries = dbService.GetSummaries().Where(x => !x.IsCustom).ToList();
 
-            var baselineHashes = LoadBaselineHashes(outputDir);
+            var stagedHashes = LoadBaselineHashes(outputDir);
+            var baselineHashes = options.RemoteBaselineHashes ?? stagedHashes;
             string templatesDir = Path.Combine(outputDir, OfficialContentEndpoints.TemplatesFolderName);
             if (!Directory.Exists(templatesDir))
                 Directory.CreateDirectory(templatesDir);
@@ -199,27 +223,34 @@ namespace GeoChemistryNexus.Services
                 if (fullTemplate?.Content == null)
                     continue;
 
-                string currentHash = GraphMapTemplateService.ComputeTemplateContentHash(fullTemplate.Content);
                 string zipFileName = $"{summary.GraphMapPath}.zip";
                 string zipPath = Path.Combine(templatesDir, zipFileName);
                 string cosKey = $"{OfficialContentEndpoints.TemplatesFolderName}/{zipFileName}";
 
                 baselineHashes.TryGetValue(summary.Id, out string? baselineHash);
-                bool hashChanged = !string.Equals(currentHash, baselineHash, StringComparison.OrdinalIgnoreCase);
-                bool zipMissing = !File.Exists(zipPath);
-                bool needExport = options.ForceExportAll || hashChanged || zipMissing || string.IsNullOrEmpty(baselineHash);
+                var (templateJson, currentHash) = GetPublishContent(fullTemplate.Content, baselineHash);
+                bool isNew = string.IsNullOrEmpty(baselineHash);
+                bool contentChanged = !string.Equals(currentHash, baselineHash, StringComparison.OrdinalIgnoreCase);
+                stagedHashes.TryGetValue(summary.Id, out string? stagedHash);
+                bool reuseStagedZip = File.Exists(zipPath)
+                    && string.Equals(currentHash, stagedHash, StringComparison.OrdinalIgnoreCase);
+
+                // 只有内容相对服务器真的变了才需要上传；暂存目录里缺包只影响本地完整性，
+                // 不该把内容未变的模板重新推上服务器。
+                bool needsUpload = options.ForceExportAll || isNew || contentChanged;
 
                 PublishAction action;
-                if (string.IsNullOrEmpty(baselineHash))
+                if (isNew)
                     action = PublishAction.New;
-                else if (needExport)
+                else if (needsUpload)
                     action = PublishAction.Update;
                 else
                     action = PublishAction.Skip;
 
-                if (needExport)
+                // 暂存 ZIP 需要与新清单中的哈希一致，是否上传仍由发布基线决定。
+                if (needsUpload || !reuseStagedZip)
                 {
-                    ExportTemplateZip(fullTemplate, zipPath);
+                    ExportTemplateZip(fullTemplate, zipPath, templateJson);
                     exportedZipCount++;
                 }
                 else
@@ -235,7 +266,7 @@ namespace GeoChemistryNexus.Services
                     FileHash = currentHash,
                     Action = action.ToString().ToLowerInvariant(),
                     CosKey = cosKey,
-                    LocalPath = needExport ? zipPath : null
+                    LocalPath = needsUpload ? zipPath : null
                 });
 
                 if (fullTemplate.FileHash != currentHash)
@@ -268,10 +299,26 @@ namespace GeoChemistryNexus.Services
 
             string listHash = UpdateHelper.ComputeFileMd5(graphMapListPath);
 
-            string homeLinksCatalogPath = ExportHomeLinksCatalog(outputDir);
-            string homeLinksHash = !string.IsNullOrEmpty(homeLinksCatalogPath) && File.Exists(homeLinksCatalogPath)
-                ? UpdateHelper.ComputeFileMd5(homeLinksCatalogPath)
-                : LoadExistingHomeLinksHash(outputDir);
+            // 主页链接目录只在本次发布单勾选了“导航链接”时才导出并更新 home_links_hash；
+            // 否则保持 server_info 中的 home_links_hash 与服务器一致，
+            // 避免图解发布顺带覆盖服务器上的主页链接。
+            string homeLinksCatalogPath = string.Empty;
+            string homeLinksHash;
+            if (options.IncludeHomeLinks)
+            {
+                homeLinksCatalogPath = ExportHomeLinksCatalog(outputDir);
+                homeLinksHash = !string.IsNullOrEmpty(homeLinksCatalogPath) && File.Exists(homeLinksCatalogPath)
+                    ? UpdateHelper.ComputeFileMd5(homeLinksCatalogPath)
+                    : LoadExistingHomeLinksHash(outputDir);
+            }
+            else if (!string.IsNullOrEmpty(options.PreserveHomeLinksHash))
+            {
+                homeLinksHash = options.PreserveHomeLinksHash;
+            }
+            else
+            {
+                homeLinksHash = LoadExistingHomeLinksHash(outputDir);
+            }
 
             var serverInfo = UpdateHelper.LoadMergedServerInfo(outputDir);
             serverInfo.ListHash = listHash;
@@ -318,6 +365,7 @@ namespace GeoChemistryNexus.Services
                 var entity = dbService.GetTemplate(summary.Id);
                 if (entity == null) continue;
                 entity.PendingPublish = false;
+                entity.ForceOutdated = false;
                 entity.IsNewTemplate = false;
                 dbService.UpsertTemplate(entity);
             }
@@ -350,6 +398,57 @@ namespace GeoChemistryNexus.Services
             return result;
         }
 
+        /// <summary>
+        /// 从服务器拉取已发布的图解清单，作为增量判定的权威基线。
+        /// 服务器不可达时返回 null，调用方会回退到暂存目录的快照。
+        /// </summary>
+        public static async Task<IReadOnlyDictionary<Guid, string>?> FetchRemoteBaselineHashesAsync()
+        {
+            try
+            {
+                string remoteJson = await OfficialContentMirrorClient
+                    .GetStringAsync(OfficialContentEndpoints.GraphMapListFileName, bypassCache: true)
+                    .ConfigureAwait(false);
+                var remoteList = JsonHelper.Deserialize<List<GraphMapTemplateService.JsonTemplateItem>>(remoteJson);
+                if (remoteList == null)
+                    return null;
+
+                var result = new Dictionary<Guid, string>();
+                foreach (var item in remoteList)
+                {
+                    if (Guid.TryParse(item.ID, out Guid id))
+                        result[id] = item.FileHash ?? string.Empty;
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[PublishService] Failed to fetch remote baseline: {ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 从服务器读取当前的主页链接目录哈希。读取失败时返回空串，表示不改动该值。
+        /// </summary>
+        public static async Task<string> FetchRemoteHomeLinksHashAsync()
+        {
+            try
+            {
+                string json = await OfficialContentMirrorClient
+                    .GetStringAsync(OfficialContentEndpoints.ServerInfoFileName)
+                    .ConfigureAwait(false);
+                var info = JsonHelper.Deserialize<ServerInfo>(json);
+                return info?.HomeLinksHash ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[PublishService] Failed to fetch remote home links hash: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
         private static string ExportHomeLinksCatalog(string outputDir)
         {
             string srcPath = HomeLinksPublishService.ResolveExportCatalogPath();
@@ -366,14 +465,36 @@ namespace GeoChemistryNexus.Services
             return UpdateHelper.LoadMergedServerInfo(outputDir).HomeLinksHash ?? string.Empty;
         }
 
-        private static string GetEffectiveHash(GraphMapTemplateEntity summary)
+        private static (string Json, string Hash) GetPublishContent(GraphMapTemplate template, string? baselineHash)
         {
-            if (!string.IsNullOrEmpty(summary.FileHash))
-                return summary.FileHash;
+            string json = GraphMapTemplateService.SerializeTemplateContent(template);
+            string hash = GraphMapTemplateService.ComputeTemplateJsonHash(json);
+            if (string.IsNullOrEmpty(baselineHash)
+                || string.Equals(hash, baselineHash, StringComparison.OrdinalIgnoreCase)
+                || template.Script is not { DataSeriesUnits: null or "" })
+                return (json, hash);
 
-            var full = GraphMapDatabaseService.Instance.GetTemplate(summary.Id);
-            if (full?.Content == null) return string.Empty;
-            return GraphMapTemplateService.ComputeTemplateContentHash(full.Content);
+            // LiteDB 往返可能把未填写的单位在 null 与空字符串之间转换。仅当整份 JSON 的
+            // 哈希匹配时，沿用清单里的表示，保证旧清单以及新补写的 ZIP 仍可相互校验。
+            string alternateJson = JsonSerializer.Serialize(template, AlternateEmptyUnitsJsonOptions);
+            string alternateHash = GraphMapTemplateService.ComputeTemplateJsonHash(alternateJson);
+            return string.Equals(alternateHash, baselineHash, StringComparison.OrdinalIgnoreCase)
+                ? (alternateJson, alternateHash)
+                : (json, hash);
+        }
+
+        private static void UseAlternateEmptyUnitsValue(JsonTypeInfo typeInfo)
+        {
+            if (typeInfo.Type != typeof(ScriptDefinition))
+                return;
+
+            var property = typeInfo.Properties.First(property => property.Name == nameof(ScriptDefinition.DataSeriesUnits));
+            property.Get = script => ((ScriptDefinition)script).DataSeriesUnits switch
+            {
+                null => string.Empty,
+                "" => null,
+                var units => units
+            };
         }
 
         private static PublishPreviewItem CreatePreviewItem(
@@ -391,16 +512,19 @@ namespace GeoChemistryNexus.Services
             };
         }
 
-        private static void ExportTemplateZip(GraphMapTemplateEntity entity, string zipPath)
+        private static void ExportTemplateZip(GraphMapTemplateEntity entity, string zipPath, string templateJson)
         {
-            string fileName = entity.GraphMapPath;
-            string templateJson = GraphMapTemplateService.SerializeTemplateContent(entity.Content);
-
             if (File.Exists(zipPath))
                 File.Delete(zipPath);
 
             using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
-            var jsonEntry = archive.CreateEntry($"{fileName}.json");
+            WriteTemplatePackage(archive, entity, $"{entity.GraphMapPath}.json", templateJson);
+        }
+
+        internal static void WriteTemplatePackage(
+            ZipArchive archive, GraphMapTemplateEntity entity, string jsonEntryName, string templateJson)
+        {
+            var jsonEntry = archive.CreateEntry(jsonEntryName);
             using (var entryStream = jsonEntry.Open())
             using (var streamWriter = new StreamWriter(entryStream))
             {

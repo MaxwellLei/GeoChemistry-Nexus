@@ -1,0 +1,306 @@
+<Window x:Class="GeoChemistryNexus.Views.Geochemistry.ClosureExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lg="clr-namespace:GeoChemistryNexus.Services"
+        xmlns:cvs="clr-namespace:GeoChemistryNexus.Converter"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding Title}"
+        Width="720" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize"
+        Background="#F5F7FA"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        UseLayoutRounding="True" FontSize="12" FontFamily="Segoe UI, Microsoft YaHei UI"
+        Foreground="#263549"
+        TextOptions.TextFormattingMode="{DynamicResource AppTextFormattingMode}">
+
+    <!-- 与「新建图解 / 新建文件夹」一致的原生无边框窗口：44 高的顶栏可拖动，阴影由 DWM 绘制；固定大小。
+         布局见 Design/ClosureExportWindow_C_v2.html：左侧导出内容，右侧保存设置与文件预览。 -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="0" CornerRadius="0" GlassFrameThickness="1" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/GeoChemistryNexus;component/Themes/EditorStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <cvs:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+            <!-- 保存位置 / 文件名前缀输入框：校验出错时红色边框 -->
+            <Style x:Key="ExportFolderBoxStyle" TargetType="TextBox" BasedOn="{StaticResource FolderDialogTextBoxStyle}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding FolderInvalid}" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource AppDangerBrush}"/>
+                        <Setter Property="Background" Value="#FFF8F8"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="ExportPrefixBoxStyle" TargetType="TextBox" BasedOn="{StaticResource FolderDialogTextBoxStyle}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding PrefixInvalid}" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource AppDangerBrush}"/>
+                        <Setter Property="Background" Value="#FFF8F8"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- 格式小标签（CSV / PNG / JSON） -->
+            <Style x:Key="ExportFormatTag" TargetType="Border">
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Padding" Value="7,0"/>
+                <Setter Property="CornerRadius" Value="9"/>
+                <Setter Property="Background" Value="#F1F5F9"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="ExportFormatText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Consolas, Cascadia Mono"/>
+                <Setter Property="FontSize" Value="10"/>
+                <Setter Property="Foreground" Value="#64748B"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <!-- 导出内容的一行：整行可点，未勾选时文字变灰；行间分隔线沿用 EditorFormRow 的颜色 -->
+            <DataTemplate x:Key="ExportItemTemplate">
+                <Border x:Name="Row" MinHeight="38" Background="Transparent" BorderBrush="#E7EBF0" BorderThickness="0,0,0,1">
+                    <CheckBox Style="{StaticResource AppCheckBoxStyle}" Margin="12,0" MinHeight="38" Cursor="Hand"
+                              HorizontalContentAlignment="Stretch" IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Margin="3,6,10,6" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Text="{Binding Title}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#263549"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="False">
+                                                <Setter Property="Foreground" Value="#8793A3"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Outputs}" VerticalAlignment="Center" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource ExportFormatTag}" Margin="4,0,0,0">
+                                            <TextBlock Style="{StaticResource ExportFormatText}" Text="{Binding Format}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </CheckBox>
+                </Border>
+                <DataTemplate.Triggers>
+                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Row" Property="Background" Value="#F5F7FA"/>
+                    </Trigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <!-- 将生成的文件的一行：图标 + 文件名（前缀部分高亮）+ 格式标签 -->
+            <DataTemplate x:Key="ExportFileTemplate">
+                <Border MinHeight="34" Padding="12,5" BorderBrush="#E7EBF0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Width="14" Height="14" Stretch="Uniform" Margin="0,0,9,0" VerticalAlignment="Center"
+                              Data="{Binding IconData}" Stroke="#66768B" StrokeThickness="1.3"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" FontFamily="Consolas, Cascadia Mono" FontSize="11.5"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding FullName}">
+                            <Run Text="{Binding Prefix, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccentBrush}"/><Run Text="{Binding Suffix, Mode=OneWay}"/>
+                        </TextBlock>
+                        <Border Grid.Column="2" Margin="10,0,0,0" Style="{StaticResource ExportFormatTag}">
+                            <TextBlock Style="{StaticResource ExportFormatText}" Text="{Binding Format}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <Style x:Key="ExportBrowseButton" TargetType="Button" BasedOn="{StaticResource DataToolbarTextButtonStyle}">
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="Padding" Value="12,0"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏：左侧标题，右侧导出状态、取消 / 导出按钮与关闭按钮 -->
+        <Border BorderBrush="#DFE5ED" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <!-- 状态：待导出 / 正在写出（旋转圈）/ 已导出（带“打开文件夹”） -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Grid Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"
+                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid.RenderTransform>
+                                <RotateTransform x:Name="SpinRotate"/>
+                            </Grid.RenderTransform>
+                            <Grid.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SpinRotate" Storyboard.TargetProperty="Angle"
+                                                             From="0" To="360" Duration="0:0:0.7" RepeatBehavior="Forever"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Grid.Triggers>
+                            <Ellipse Stroke="{DynamicResource ThemeAccentSoftBorderBrush}" StrokeThickness="2"/>
+                            <Path Data="M6,1 A5,5 0 0 1 11,6" Stroke="{DynamicResource ThemeAccentBrush}" StrokeThickness="2" StrokeStartLineCap="Round"/>
+                        </Grid>
+                        <Border Width="14" Height="14" CornerRadius="7" Background="#2E8B57" Margin="0,0,6,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Path Data="M3.2,7.3 L5.8,9.9 L10.8,4.4" Stroke="White" StrokeThickness="1.8" Width="9" Height="9" Stretch="Uniform"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Border>
+                        <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="#8793A3" Text="{Binding StatusText}"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Margin="6,0" FontSize="12" Foreground="#8793A3" Text="&#183;"/>
+                            <Button Style="{StaticResource EditorLink}" MinHeight="0" Padding="0" Command="{Binding OpenFolderCommand}"
+                                    Content="{Binding [gchem_exp_open_folder],Source={x:Static lg:LanguageService.Instance}}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- 取消 / 导出结果：与主程序顶栏按钮保持一致 -->
+                    <Button Style="{StaticResource EditorAction}" VerticalAlignment="Center" Height="24" MinWidth="68" Padding="12,0" Margin="0,0,8,0"
+                            Command="{Binding CancelCommand}"
+                            Content="{Binding [gchem_exp_cancel],Source={x:Static lg:LanguageService.Instance}}"/>
+                    <Button Style="{StaticResource EditorAction}" VerticalAlignment="Center" Height="24" MinWidth="68" Padding="12,0"
+                            IsDefault="True" Command="{Binding ExportCommand}" Content="{Binding ExportText}"
+                            Background="{DynamicResource ThemeAccentBrush}" Foreground="White"
+                            BorderBrush="{DynamicResource ThemeAccentBrush}"/>
+                    <Border Width="1" Height="18" Background="#DFE5ED" Margin="12,0,8,0"/>
+                    <Button Style="{StaticResource EditorCaptionClose}" Content="&#xeaf2;" IsCancel="True"
+                            Command="{Binding CancelCommand}"
+                            AutomationProperties.Name="{Binding [close],Source={x:Static lg:LanguageService.Instance}}"
+                            ToolTip="{Binding [close],Source={x:Static lg:LanguageService.Instance}}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,12,0">
+                    <Viewbox Width="15" Height="15" Margin="0,0,9,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M21,15 V19 A2,2 0 0 1 19,21 H5 A2,2 0 0 1 3,19 V15 M7,10 L12,15 L17,10 M12,15 V3"
+                                  Stroke="{DynamicResource ThemeAccentBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 内容区：左 导出内容，右 保存设置 + 将生成的文件 -->
+        <Grid Grid.Row="1" Margin="20,16,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="268"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <Grid Margin="4,0,4,6" MinHeight="18">
+                    <TextBlock Style="{StaticResource GeoTSectionHeading}"
+                               Text="{Binding [gchem_exp_items],Source={x:Static lg:LanguageService.Instance}}"/>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource EditorLink}" MinHeight="0" Padding="0"
+                            Command="{Binding ToggleAllCommand}" Content="{Binding ToggleAllText}"/>
+                </Grid>
+                <Border Style="{StaticResource GeoTSectionCard}">
+                    <!-- 末行的分隔线被裁掉，避免与卡片边框叠成两条线 -->
+                    <Grid ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ExportItemTemplate}"
+                                      Margin="0,0,0,-1" Focusable="False"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource GeoTSectionHeading}" Margin="4,0,0,6" MinHeight="18"
+                           Text="{Binding [gchem_exp_save],Source={x:Static lg:LanguageService.Instance}}"/>
+                <Border Style="{StaticResource GeoTSectionCard}" Padding="14">
+                    <StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="#66768B" Margin="0,0,0,5"
+                                   Text="{Binding [gchem_exp_folder],Source={x:Static lg:LanguageService.Instance}}"/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ExportBrowseButton}" Margin="8,0,0,0" Command="{Binding BrowseCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M22,19 A2,2 0 0 1 20,21 L4,21 A2,2 0 0 1 2,19 L2,5 A2,2 0 0 1 4,3 L9,3 L11,6 L20,6 A2,2 0 0 1 22,8 Z"
+                                                  Stroke="{DynamicResource ThemeAccentBrush}" StrokeThickness="1.8"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding [gchem_exp_browse],Source={x:Static lg:LanguageService.Instance}}"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBox Style="{StaticResource ExportFolderBoxStyle}" MinHeight="32" FontSize="12" VerticalContentAlignment="Center" SpellCheck.IsEnabled="False"
+                                     Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Folder}"/>
+                        </DockPanel>
+
+                        <TextBlock FontSize="11.5" Foreground="#66768B" Margin="0,12,0,5"
+                                   Text="{Binding [gchem_exp_prefix],Source={x:Static lg:LanguageService.Instance}}"/>
+                        <TextBox Style="{StaticResource ExportPrefixBoxStyle}" MinHeight="32" FontSize="12" VerticalContentAlignment="Center"
+                                 Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="4,14,4,6" MinHeight="18">
+                    <TextBlock Style="{StaticResource GeoTSectionHeading}"
+                               Text="{Binding [gchem_exp_files],Source={x:Static lg:LanguageService.Instance}}"/>
+                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="#8793A3"
+                               Text="{Binding FileCountText}"/>
+                </Grid>
+                <Border Style="{StaticResource GeoTSectionCard}" MinHeight="136">
+                    <Grid ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Files}" ItemTemplate="{StaticResource ExportFileTemplate}"
+                                      Margin="0,0,0,-1" Focusable="False"/>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="#8793A3"
+                                   Text="{Binding [gchem_exp_none_selected],Source={x:Static lg:LanguageService.Instance}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasFiles}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <!-- 校验提示 -->
+                <Border Style="{StaticResource DialogErrorNoteStyle}" Margin="0,12,0,0"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" FontSize="12" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

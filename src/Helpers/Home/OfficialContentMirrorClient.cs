@@ -53,14 +53,21 @@ namespace GeoChemistryNexus.Helpers
             }
         }
 
-        public static async Task<string> GetStringAsync(string relativePath)
+        /// <param name="bypassCache">
+        /// 为 true 时在网址后追加时间戳参数，绕开 CDN 对旧文件的缓存。发布器判定“线上已发布内容”时使用。
+        /// </param>
+        public static async Task<string> GetStringAsync(string relativePath, bool bypassCache = false)
         {
             Exception? lastError = null;
             foreach (string baseUrl in GetAttemptOrder())
             {
                 try
                 {
-                    string json = await GetStringFromAbsoluteAsync(OfficialContentEndpoints.Combine(baseUrl, relativePath)).ConfigureAwait(false);
+                    string url = OfficialContentEndpoints.Combine(baseUrl, relativePath);
+                    if (bypassCache)
+                        url += (url.Contains('?') ? "&" : "?") + "_=" + DateTime.UtcNow.Ticks;
+
+                    string json = await GetStringFromAbsoluteAsync(url).ConfigureAwait(false);
                     if (string.IsNullOrWhiteSpace(json))
                         throw new IOException("Empty content.");
 

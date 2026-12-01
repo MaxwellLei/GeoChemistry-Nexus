@@ -7,12 +7,19 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using GeoChemistryNexus.Helpers;
 
 namespace GeoChemistryNexus.Services
 {
     public static class GraphMapTemplateService
     {
+        private const string ChemicalFormulaPattern = @"(?:(?<element>[A-Z][a-z]?)[0-9₀-₉]*)+";
+        private static readonly Regex ChemicalAxisLabelPattern = new(
+            @"\A" + ChemicalFormulaPattern + @"(?:\s*[/+−-]\s*" + ChemicalFormulaPattern +
+            @")*(?:\s*\((?:wt\.?%|mol%|ppm|ppb|apfu|%)\))?\z",
+            RegexOptions.CultureInvariant);
+
         /// <summary>
         /// 根据数据库实体列表构建模板树
         /// </summary>
@@ -137,13 +144,20 @@ namespace GeoChemistryNexus.Services
                     // 已安装 = 本地有模板内容（占位记录没有 Content）。摘要投影已带上该标记，无需读库；
                     // 状态规则与温压计 / EPMA 共用
                     bool isInstalled = summary.IsInstalled;
-                    string newStatus = ContentInstallStatus.Resolve(
-                        isInstalled,
-                        summary.FileHash,
-                        item.FileHash,
-                        summary.Version,
-                        item.Version,
-                        appFormatVersion);
+                    // 已安装版本以安装时的服务器哈希比较；旧记录回退到 FileHash。
+                    // 本地编辑过且未发布的模板强制保持“可更新”（与卡片判定一致）
+                    string installedHash = string.IsNullOrEmpty(summary.InstalledServerHash)
+                        ? summary.FileHash
+                        : summary.InstalledServerHash;
+                    string newStatus = summary.ForceOutdated && isInstalled
+                        ? ContentInstallStatus.Outdated
+                        : ContentInstallStatus.Resolve(
+                            isInstalled,
+                            installedHash,
+                            item.FileHash,
+                            summary.Version,
+                            item.Version,
+                            appFormatVersion);
 
                     // 待发布的本地改动（如移动、重命名文件夹）以本地分类路径为准，不被服务器目录覆盖
                     bool syncNodeList = !summary.PendingPublish;
@@ -176,7 +190,10 @@ namespace GeoChemistryNexus.Services
 
                         // 仅未安装占位记录同步服务器哈希；已安装模板保留本地 Content 对应的 FileHash
                         if (!isInstalled)
+                        {
                             fullEntity.FileHash = item.FileHash;
+                            fullEntity.InstalledServerHash = item.FileHash;
+                        }
 
                         dbService.UpsertTemplate(fullEntity);
                         result.CatalogChanged = true;
@@ -392,6 +409,51 @@ namespace GeoChemistryNexus.Services
             return true;
         }
 
+        internal static IReadOnlyList<string> GetMissingLanguages(GraphMapTemplate template, IDictionary<string, string>? helpDocuments)
+        {
+            var coverage = new TemplateLanguageCoverage();
+
+            coverage.Check(template.NodeList?.Translations, required: true);
+            coverage.Check(template.Info?.Title?.Label?.Translations);
+            foreach (var axis in template.Info?.Axes ?? [])
+            {
+                CheckAxisLabel(axis?.Label);
+                var subtitle = axis switch
+                {
+                    CartesianAxisDefinition cartesian => cartesian.SubLabel,
+                    TernaryAxisDefinition ternary => ternary.SubLabel,
+                    _ => null
+                };
+                CheckAxisLabel(subtitle);
+            }
+            foreach (var text in template.Info?.Texts ?? [])
+                coverage.Check(text?.Content?.Translations);
+            foreach (var annotation in template.Info?.Annotations ?? [])
+                coverage.Check(annotation?.Content?.Translations);
+            foreach (var group in template.Script?.DataSeriesGroups ?? [])
+                coverage.Check(group?.Title?.Translations);
+            coverage.Check(helpDocuments);
+            return coverage.MissingLanguages;
+
+            void CheckAxisLabel(LocalizedString? label)
+            {
+                var translations = label?.Translations;
+                var values = translations?.Values.Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Select(value => value.Trim()).Distinct(StringComparer.Ordinal).Take(2).ToArray();
+
+                // A single chemical notation is already displayed in every language through the axis label fallback.
+                if (values is [var value])
+                {
+                    var match = ChemicalAxisLabelPattern.Match(value);
+                    if (match.Success && match.Groups["element"].Captures.All(element =>
+                        PeriodicTableDataService.TryGetBySymbol(element.Value, out var record) && record?.Symbol == element.Value))
+                        return;
+                }
+
+                coverage.Check(translations);
+            }
+        }
+
         private static bool HasValidDiagramTemplateJsonStructure(JsonElement root)
         {
             if (root.ValueKind != JsonValueKind.Object)
@@ -531,8 +593,11 @@ namespace GeoChemistryNexus.Services
         public static string ComputeTemplateContentHash(GraphMapTemplate template)
         {
             if (template == null) return string.Empty;
+            return ComputeTemplateJsonHash(SerializeTemplateContent(template));
+        }
 
-            string json = SerializeTemplateContent(template);
+        internal static string ComputeTemplateJsonHash(string json)
+        {
             using var md5 = MD5.Create();
             byte[] hashBytes = md5.ComputeHash(Encoding.UTF8.GetBytes(json));
             return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();

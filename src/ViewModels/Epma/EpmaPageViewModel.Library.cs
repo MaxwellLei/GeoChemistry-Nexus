@@ -294,43 +294,48 @@ public partial class EpmaPageViewModel
     [RelayCommand(IncludeCancelCommand = true)]
     private async System.Threading.Tasks.Task ImportTemplate(CancellationToken cancellationToken)
     {
-        string? path = await FileHelper.GetFilePathAsync(FileDialogFilterHelper.ImportEpmaPackages);
-        if (string.IsNullOrEmpty(path)) return;
-        if (!TemplatePackageFileExtensions.IsEpmaPackagePath(path))
-        {
-            MessageHelper.Error($"{Path.GetFileName(path)}: {EpmaLocalizer.Format("file_drop_invalid_format")}");
-            return;
-        }
-        await ImportTemplateFileAsync(path, cancellationToken);
+        if (IsLibraryMutationBusy) return;
+        string[] paths = await FileHelper.GetFilePathsAsync(FileDialogFilterHelper.ImportEpmaPackages);
+        await ImportTemplatesAsync(paths, cancellationToken);
     }
 
     [RelayCommand]
-    private async System.Threading.Tasks.Task ImportTemplateFromPaths(object? parameter)
+    private System.Threading.Tasks.Task ImportTemplateFromPaths(object? parameter)
+        => ImportTemplatesAsync(parameter, CancellationToken.None);
+
+    private async System.Threading.Tasks.Task ImportTemplatesAsync(object? parameter, CancellationToken cancellationToken)
     {
-        var paths = ExtractDroppedTemplatePaths(parameter);
+        var paths = ExtractImportTemplatePaths(parameter);
         if (paths.Count == 0 || IsLibraryMutationBusy) return;
 
+        var confirmation = new TemplateImportConfirmation(paths.Count);
         IsLibraryMutationBusy = true;
         try
         {
             foreach (string path in paths)
-                await ImportTemplateFileAsync(path, CancellationToken.None);
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await ImportTemplateFileAsync(path, confirmation, cancellationToken);
+            }
         }
+        catch (OperationCanceledException) { MessageHelper.Info(EpmaLocalizer.Format("epma_cancelled")); }
         finally
         {
             IsLibraryMutationBusy = false;
         }
     }
 
-    private async System.Threading.Tasks.Task ImportTemplateFileAsync(string path, CancellationToken cancellationToken)
+    private async System.Threading.Tasks.Task ImportTemplateFileAsync(string path, TemplateImportConfirmation confirmation,
+        CancellationToken cancellationToken)
     {
         try
         {
             var imported = await EpmaCompositionRoot.Templates.ImportAsync(path, (existing, incoming) =>
-                MessageHelper.ShowAsyncDialog(EpmaLocalizer.Format("epma_package_replace_confirm", incoming.Manifest.PackageId,
-                    EpmaScriptText.Format(existing.Package.Manifest.Name), existing.Package.Manifest.Version,
-                    EpmaScriptText.Format(incoming.Manifest.Name), incoming.Manifest.Version),
-                    EpmaLocalizer.Format("Cancel"), EpmaLocalizer.Format("epma_package_replace")), cancellationToken);
+                confirmation.ConfirmReplacementAsync(EpmaLocalizer.Format("epma_package_replace_confirm", incoming.Manifest.PackageId,
+                    EpmaTemplateDisplay.Name(existing), existing.Version,
+                    EpmaScriptText.Format(incoming.Manifest.Name), incoming.Manifest.Version)), cancellationToken);
+            if (imported is null) return;
+
             IsFavoriteLibrary = false;
             IsMyLibrary = imported.IsCustom;
             RefreshLibrary();
@@ -338,11 +343,11 @@ public partial class EpmaPageViewModel
             SelectedTemplate = FilteredLibraryItems.Single(i => i.Id.Equals(imported.Package.Manifest.PackageId, StringComparison.OrdinalIgnoreCase));
             MessageHelper.Success(EpmaLocalizer.Format("epma_library_imported", SelectedTemplate.Name));
         }
-        catch (OperationCanceledException) { MessageHelper.Info(EpmaLocalizer.Format("epma_cancelled")); }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (Exception ex) { MessageHelper.Error(EpmaLocalizer.Format("epma_library_failed") + " " + ex.Message); }
     }
 
-    private static IReadOnlyList<string> ExtractDroppedTemplatePaths(object? parameter)
+    private static IReadOnlyList<string> ExtractImportTemplatePaths(object? parameter)
     {
         IEnumerable<string> paths = parameter switch
         {

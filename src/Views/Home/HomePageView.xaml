@@ -22,6 +22,10 @@
         <cvs:ViewportFillMinHeightConverter x:Key="ViewportFillMinHeightConverter"/>
         <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
 
+        <Style x:Key="HomeOverviewCardStyle" TargetType="Border" BasedOn="{StaticResource HomeSurfaceCardStyle}">
+            <Setter Property="Height" Value="310"/>
+        </Style>
+
         <!-- ===== 导航站链接卡片 ===== -->
         <DataTemplate DataType="{x:Type models:HomeAppItem}">
             <Border ToolTipService.InitialShowDelay="350" ToolTipService.Placement="Top">
@@ -248,7 +252,13 @@
                         <ColumnDefinition Width="1*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="34,20,12,14" VerticalAlignment="Top">
+                    <Grid Grid.Column="0" Margin="34,20,12,14" VerticalAlignment="Top">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource HomeSlideTagBorderStyle}"
                                     Visibility="{Binding HasTag, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -259,18 +269,18 @@
                                        Visibility="{Binding HasDate, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         </StackPanel>
 
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource HomeSlideTitleStyle}"/>
+                        <TextBlock Grid.Row="1" Text="{Binding Title}" Style="{StaticResource HomeSlideTitleStyle}"/>
 
-                        <TextBlock Text="{Binding Body}" Style="{StaticResource HomeSlideBodyStyle}"
+                        <TextBlock Grid.Row="2" Text="{Binding Body}" Style="{StaticResource HomeSlideBodyStyle}"
                                    Visibility="{Binding HasBody, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                        <Button Margin="0,10,0,0"
+                        <Button Grid.Row="3" Margin="0,10,0,0"
                                 Style="{StaticResource HomeSlideActionButtonStyle}"
                                 Content="{Binding ActionLabel}"
                                 Command="{Binding Data.OpenAnnouncementActionCommand, Source={StaticResource VmProxy}}"
                                 CommandParameter="{Binding}"
                                 Visibility="{Binding HasAction, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                    </StackPanel>
+                    </Grid>
 
                     <!-- 品牌图形：仅在没有自定义图片背景时显示 -->
                     <Viewbox Grid.Column="1" MaxWidth="170" Stretch="Uniform" Margin="0,0,24,0"
@@ -394,9 +404,8 @@
                             </Button>
                         </Grid>
 
-                        <!-- 公告卡与右侧小组件卡高度固定一致（368），两者永远底边齐平 -->
-                        <Border x:Name="HomeAnnouncementCard" Style="{StaticResource HomeSurfaceCardStyle}"
-                                Height="368" CornerRadius="18" helpers:HomeRoundedClip.Radius="18"
+                        <Border x:Name="HomeAnnouncementCard" Style="{StaticResource HomeOverviewCardStyle}"
+                                CornerRadius="18" helpers:HomeRoundedClip.Radius="18"
                                 helpers:ScrollWheelBehavior.IgnoreWheel="True">
                             <i:Interaction.Triggers>
                                 <i:EventTrigger EventName="MouseEnter">
@@ -642,7 +651,7 @@
                         </Grid>
                         <!-- 与公告卡同高；小组件超出时在卡内滚动 -->
                         <!-- 右侧不留内边距：滚动条紧贴圆角卡片的右边缘，内容与滚动条的间距由 ItemsControl 右边距提供 -->
-                        <Border Style="{StaticResource HomeSurfaceCardStyle}" Height="368" Padding="8,12,0,12">
+                        <Border Style="{StaticResource HomeOverviewCardStyle}" Padding="8,12,0,12">
                             <Grid>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                               helpers:ScrollWheelBehavior.PassWheelWhenNotScrollable="True">
@@ -700,6 +709,11 @@
                                        FontSize="12" Margin="14,3,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource HomeMuteBrush}"
                                        Visibility="{Binding IsSearchingLinks, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <TextBlock Text="{Binding SelectedLinkGroup.Title}"
+                                       FontSize="12" Margin="14,3,0,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource HomeMuteBrush}"
+                                       Visibility="{Binding IsSearchingLinks, Converter={StaticResource BooleanToVisibilityReConverter}}"/>
                         </StackPanel>
                         <uc:SearchBox Grid.Column="2" Height="30" FontSize="13" IconFontSize="13" Padding="12,0"
                                       CornerRadius="8" BorderBrush="#DFE3EE"
@@ -735,7 +749,8 @@
                                     Padding="0,0,12,0">
                                 <ListBox ItemsSource="{Binding NavGroups}"
                                          SelectedItem="{Binding SelectedLinkGroup, Mode=TwoWay}"
-                                         Style="{StaticResource HomeNavListStyle}">
+                                         Style="{StaticResource HomeNavListStyle}"
+                                         helpers:ScrollWheelBehavior.PassWheelWhenNotScrollable="True">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <Grid>

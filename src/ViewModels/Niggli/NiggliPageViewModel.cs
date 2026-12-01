@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using GeoChemistryNexus.Helpers;
 using GeoChemistryNexus.Models.Niggli;
 using GeoChemistryNexus.Services;
+using GeoChemistryNexus.Services.Geochemistry;
+using GeoChemistryNexus.Services.MineralNormalization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -77,6 +79,23 @@ namespace GeoChemistryNexus.ViewModels
         [ObservableProperty]
         private bool _isInspectorOpen = false;
 
+        /// <summary>
+        /// 说明面板是否展开（与计算表格二选一显示，与地球化学模块的说明切换一致）。
+        /// </summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsTableOpen))]
+        private bool _isHelpOpen = false;
+
+        /// <summary>计算表格是否显示（说明面板未展开时）。</summary>
+        public bool IsTableOpen => !IsHelpOpen;
+
+        /// <summary>说明文档内容（Niggli 算法说明）。</summary>
+        public ToolDocument HelpDocument => MineralNormDocuments.Niggli();
+
+        /// <summary>切换顶部“说明”面板的显示状态。</summary>
+        [RelayCommand]
+        private void ToggleHelp() => IsHelpOpen = !IsHelpOpen;
+
         /// <summary>导出当前检查器显示的计算详情为 CSV。</summary>
         [RelayCommand(CanExecute = nameof(HasDiagnosticData))]
         private Task ExportDiagnosticDetailsAsync() =>
@@ -129,9 +148,16 @@ namespace GeoChemistryNexus.ViewModels
         public event EventHandler? RowStatusChanged;
         public event EventHandler? ColumnHeaderInfoChanged;
 
+        /// <summary>数据表格工具栏的共用操作（插入/删除行、导出、清空）。</summary>
+        public ReoGridDataActions DataActions { get; }
+
         public NiggliPageViewModel()
         {
             LanguageService.Instance.PropertyChanged += OnLanguageChanged;
+            DataActions = new ReoGridDataActions(
+                () => _grid,
+                exportOverride: () => _grid == null ? Task.CompletedTask : ExportCsv(_grid),
+                clearOverride: () => _grid == null ? Task.CompletedTask : ClearData(_grid));
         }
 
         private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)

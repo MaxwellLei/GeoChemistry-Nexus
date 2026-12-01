@@ -261,6 +261,23 @@ namespace GeoChemistryNexus.Services
             InvalidateSummariesCache();
         }
 
+        internal bool UpdateExistingTemplate(GraphMapTemplateEntity template)
+        {
+            using var db = GetDatabase();
+            var col = db.GetCollection<GraphMapTemplateEntity>(CollectionName);
+            if (!col.Update(template))
+                return false;
+
+            InvalidateSummariesCache();
+            return true;
+        }
+
+        internal static GraphMapTemplate NormalizeContentForStorage(GraphMapTemplate template)
+        {
+            var mapper = BsonMapper.Global;
+            return mapper.ToObject<GraphMapTemplate>(mapper.ToDocument(template));
+        }
+
         /// <summary>
         /// 仅更新模板状态，避免用摘要对象覆盖 Content 等重量级字段。
         /// </summary>

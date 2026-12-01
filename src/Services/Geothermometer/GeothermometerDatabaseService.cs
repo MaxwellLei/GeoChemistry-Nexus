@@ -40,7 +40,8 @@ namespace GeoChemistryNexus.Services
 
         public LiteDatabase GetDatabase()
         {
-            return new LiteDatabase($"Filename={_dbPath};Connection=Shared");
+            // LiteDB 5.0.21 的全局映射缓存可能被其他启动任务同时初始化，导致读取尚未构建完的成员列表。
+            return new LiteDatabase($"Filename={_dbPath};Connection=Shared", new BsonMapper());
         }
 
         /// <summary>
@@ -338,6 +339,9 @@ namespace GeoChemistryNexus.Services
         /// 计算温压计发布内容的 MD5 哈希（元数据 + 脚本 + 帮助文档，与 ZIP 导出口径一致）
         /// </summary>
         public static string ComputeEntityHash(GeothermometerEntity entity)
+            => ComputeEntityHash(entity, entity?.PluginId);
+
+        internal static string ComputeEntityHash(GeothermometerEntity? entity, string? pluginId)
         {
             if (entity == null) return string.Empty;
 
@@ -349,7 +353,7 @@ namespace GeoChemistryNexus.Services
 
             var payload = new Dictionary<string, object>
             {
-                ["Id"] = entity.PluginId ?? string.Empty,
+                ["Id"] = pluginId ?? string.Empty,
                 ["Version"] = entity.Version ?? string.Empty,
                 ["IsOfficial"] = entity.IsOfficial,
                 ["Category"] = GeoTCategoryHelper.NormalizeCategoryKey(entity.Category),
@@ -370,13 +374,14 @@ namespace GeoChemistryNexus.Services
                 ["HelpDocuments"] = helpDocuments
             };
 
-            // 单位（格式 1.3）同理：没有任何单位时不写入，旧模板哈希保持不变
-            if (CommaSeparatedListHelper.HasAnyUnit(entity.Units))
-                payload["Units"] = entity.Units;
+            // LiteDB 会把空字符串存成 null。按 ZIP 导入的规则规范化后再计算哈希。
+            var units = CommaSeparatedListHelper.NormalizeUnits(entity.Headers, entity.Units);
+            if (units.Count > 0)
+                payload["Units"] = units;
 
-            // 附加示例行（格式 1.3）：只有第 2 条起仍有示例时才写入，单行示例的模板哈希保持不变
-            if (GeoTExampleHelper.HasAny(entity.ExtraExampleRows))
-                payload["ExtraExampleRows"] = entity.ExtraExampleRows;
+            var extraExampleRows = GeoTExampleHelper.NormalizeExtraRows(entity.Headers, entity.ExtraExampleRows);
+            if (extraExampleRows.Count > 0)
+                payload["ExtraExampleRows"] = extraExampleRows;
 
             // 仅在有能力标签时写入哈希载荷，避免空数组改变旧模板哈希，导致与服务器清单不匹配
             var capabilities = GeoTCapabilityHelper.NormalizeList(entity.Capabilities);

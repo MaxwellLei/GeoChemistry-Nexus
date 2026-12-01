@@ -676,23 +676,23 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <!-- CIPW -->
-                            <RadioButton Name="RadioButton5" Style="{StaticResource SidebarNavButton}" GroupName="SideBar" 
-                                         Command="{Binding CipwPageCommand}" CommandParameter="{Binding ElementName=MyNav}"
-                                         ToolTip="{Binding [cipw_norm],Source={x:Static lg:LanguageService.Instance}, FallbackValue='CIPW 标准'}">
+                            <!-- 标准矿物计算（CIPW / Niggli） -->
+                            <RadioButton Name="RadioButtonMineralNormalization" Style="{StaticResource SidebarNavButton}" GroupName="SideBar" 
+                                         Command="{Binding MineralNormalizationPageCommand}" CommandParameter="{Binding ElementName=MyNav}"
+                                         ToolTip="{Binding [min_norm_module_title],Source={x:Static lg:LanguageService.Instance}, FallbackValue='标准矿物计算'}">
                                 <StackPanel Style="{StaticResource SidebarNavItemPanelStyle}">
                                     <ContentControl Style="{StaticResource LineIconStyle}" Tag="{StaticResource GeoIcon.Cipw}"/>
-                                    <TextBlock Text="{Binding [cipw_norm],Source={x:Static lg:LanguageService.Instance}, FallbackValue='CIPW 标准'}" Style="{StaticResource SidebarLabelTextStyle}"/>
+                                    <TextBlock Text="{Binding [min_norm_module_title],Source={x:Static lg:LanguageService.Instance}, FallbackValue='标准矿物计算'}" Style="{StaticResource SidebarLabelTextStyle}"/>
                                 </StackPanel>
                             </RadioButton>
 
-                            <!-- Niggli -->
-                            <RadioButton Name="RadioButtonNiggli" Style="{StaticResource SidebarNavButton}" GroupName="SideBar" 
-                                         Command="{Binding NiggliPageCommand}" CommandParameter="{Binding ElementName=MyNav}"
-                                         ToolTip="{Binding [niggli_norm],Source={x:Static lg:LanguageService.Instance}, FallbackValue='Niggli 标准'}">
+                            <!-- 地球化学（闭合效应校正 / 分形） -->
+                            <RadioButton Name="RadioButtonGeochemistry" Style="{StaticResource SidebarNavButton}" GroupName="SideBar"
+                                         Command="{Binding GeochemistryPageCommand}" CommandParameter="{Binding ElementName=MyNav}"
+                                         ToolTip="{Binding [gchem_module_title],Source={x:Static lg:LanguageService.Instance}}">
                                 <StackPanel Style="{StaticResource SidebarNavItemPanelStyle}">
-                                    <ContentControl Style="{StaticResource LineIconStyle}" Tag="{StaticResource GeoIcon.Niggli}" Content="{StaticResource GeoIcon.Niggli.Dash}"/>
-                                    <TextBlock Text="{Binding [niggli_norm],Source={x:Static lg:LanguageService.Instance}, FallbackValue='Niggli 标准'}" Style="{StaticResource SidebarLabelTextStyle}"/>
+                                    <ContentControl Style="{StaticResource LineIconStyle}" Tag="{StaticResource GeoIcon.Geochemistry}"/>
+                                    <TextBlock Text="{Binding [gchem_module_title],Source={x:Static lg:LanguageService.Instance}}" Style="{StaticResource SidebarLabelTextStyle}"/>
                                 </StackPanel>
                             </RadioButton>
                         </StackPanel>

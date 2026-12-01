@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GeoChemistryNexus.Services;
 using GeoChemistryNexus.Services.Epma.Input;
 using GeoChemistryNexus.Helpers;
 using GeoChemistryNexus.Services.Epma;
@@ -18,6 +19,7 @@ namespace GeoChemistryNexus.ViewModels;
 public partial class EpmaCalculationViewModel : ObservableObject, IWorksheetRowStatusProvider
 {
     private readonly EpmaFileService _files = new();
+    private ReoGridControl? _grid;
     private EpmaWorksheetAdapter? _adapter; private EpmaInputTemplate _cache = new();
     private readonly Dictionary<string, EpmaInputTemplate> _inputCaches = new(StringComparer.Ordinal); private CancellationTokenSource? _cancel;
     private CancellationTokenSource? _displayCancel;
@@ -41,10 +43,19 @@ public partial class EpmaCalculationViewModel : ObservableObject, IWorksheetRowS
     [ObservableProperty] private string _retainedInputText = "";
     public string Title => Package is null ? "" : EpmaScriptText.Format(Package.Manifest.Name) + " v" + Package.Manifest.Version;
     public IRelayCommand BackCommand { get; }
-    public EpmaCalculationViewModel(Action back) { BackCommand = new RelayCommand(back); }
+    /// <summary>数据表格栏的插入行、删除行、导出和清空。</summary>
+    public ReoGridDataActions DataActions { get; }
+    public EpmaCalculationViewModel(Action back)
+    {
+        BackCommand = new RelayCommand(back);
+        DataActions = new ReoGridDataActions(() => _grid, clearOverride: ClearWorksheet);
+    }
     public void InitializeWorksheet(ReoGridControl grid)
     {
-        _adapter = new(grid); _adapter.InputChanged += row => Invalidate(row == 0 ? null : row);
+        _grid = grid;
+        _adapter = new(grid);
+        _adapter.InputChanged += Invalidate;
+        _adapter.RowStructureChanged += WorksheetRowsChanged;
         _adapter.PasteRejected += () => MessageHelper.Warning(EpmaLocalizer.Format("epma_input_paste_rejected"));
         _adapter.SelectionChanged += SelectRow;
         _adapter.SelectedCellChanged += RefreshSelectedCellEditor;
@@ -90,17 +101,50 @@ public partial class EpmaCalculationViewModel : ObservableObject, IWorksheetRowS
         CalculateCommand.NotifyCanExecuteChanged();
         ExportCommand.NotifyCanExecuteChanged();
     }
-    private void Invalidate(int? row = null)
+    private void Invalidate(int firstRow, int count)
     {
-        _generation++; _cancel?.Cancel();
-        if (Run is not null)
+        CancelOperation();
+        if (Run is { } run)
         {
-            if (row is { } r) { if (_rowsByInput.TryGetValue(r, out var edited) && edited.Result.Status != "Empty") _stale.Add(r); }
-            else foreach (var result in Run.Rows.Where(result => result.Result.Status != "Empty")) _stale.Add(result.InputRow);
+            // A JSON null from prepare still represents a batch calculation.
+            if (run.Batch.HasValue)
+            {
+                if (_stale.Count == 0)
+                    foreach (var result in run.Rows.Where(result => result.Result.Status != "Empty"))
+                        _stale.Add(result.InputRow);
+            }
+            else
+            {
+                int lastRow = Math.Min(run.Rows.Count, firstRow + count - 1);
+                for (int row = firstRow; row <= lastRow; row++)
+                    if (_rowsByInput.TryGetValue(row, out var edited) && edited.Result.Status != "Empty")
+                        _stale.Add(row);
+            }
         }
         // Row dots also react to input typed before the first calculation (grey "not calculated" dot).
         RowStatusChanged?.Invoke(this, EventArgs.Empty);
         if (Run is not null) SelectRow(_selectedRow);
+    }
+    private void WorksheetRowsChanged(int firstRow)
+    {
+        CancelOperation();
+        if (Run is not { } run || firstRow > run.Rows.Count)
+        {
+            RowStatusChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        // Run snapshots use the original row numbers, including any row numbers used by prepare.
+        _displayCancel?.Cancel();
+        Run = null;
+        _stale.Clear();
+        if (_adapter is not null)
+        {
+            _adapter.ClearResults();
+            _selectedRow = _adapter.SelectedInputRow;
+        }
+        RefreshInputValidation();
+        ResetDetails();
     }
     private void CancelOperation() { _generation++; _cancel?.Cancel(); }
     [RelayCommand] public void Cancel() { CancelOperation(); _displayCancel?.Cancel(); }
@@ -174,6 +218,17 @@ public partial class EpmaCalculationViewModel : ObservableObject, IWorksheetRowS
         MessageHelper.Info(EpmaLocalizer.Format("epma_examples_loaded", Package.Examples.Inputs.Length));
     }
     [RelayCommand] private void Clear() { Cancel(); IsBusy = false; _cache.Clear(); Run = null; _stale.Clear(); RebuildInputs(false); ResetDetails(); }
+
+    private async Task ClearWorksheet()
+    {
+        if (!await MessageHelper.ShowAsyncDialog(
+                LanguageService.Instance["confirm_clear_all_data"],
+                LanguageService.Instance["Cancel"],
+                LanguageService.Instance["Confirm"]))
+            return;
+        Clear();
+        MessageHelper.Success(LanguageService.Instance["all_data_cleared"]);
+    }
     [RelayCommand(CanExecute = nameof(CanExport))]
     private async Task Export()
     {

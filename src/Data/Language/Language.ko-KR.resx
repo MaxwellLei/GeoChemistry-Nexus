@@ -1483,6 +1483,12 @@
   <data name="deselect" xml:space="preserve">
     <value>선택 취소</value>
   </data>
+  <data name="template_import_skip" xml:space="preserve">
+    <value>건너뛰기</value>
+  </data>
+  <data name="template_import_apply_to_remaining_conflicts" xml:space="preserve">
+    <value>나머지 중복 템플릿에도 같은 작업 적용</value>
+  </data>
   <data name="overwrite" xml:space="preserve">
     <value>덮어쓰기</value>
   </data>
@@ -1605,6 +1611,12 @@
   </data>
   <data name="geo_msg_batch_sync_tooltip" xml:space="preserve">
     <value>설치되지 않은 템플릿 {0}개와 업데이트 가능한 템플릿 {1}개가 감지되었습니다. 클릭하여 모두 동기화합니다.</value>
+  </data>
+  <data name="geo_loading_workspace" xml:space="preserve">
+    <value>계산 작업 공간을 준비하는 중…</value>
+  </data>
+  <data name="geo_loading_help" xml:space="preserve">
+    <value>도움말 문서를 불러오는 중…</value>
   </data>
   <data name="geo_help_no_doc_text" xml:space="preserve">
     <value>도움말 문서가 없습니다.</value>
@@ -5252,5 +5264,641 @@
   </data>
   <data name="template_save_location_required" xml:space="preserve">
     <value>템플릿을 저장할 위치를 선택하십시오.</value>
+  </data>
+  <data name="gchem_col_sample" xml:space="preserve">
+    <value>시료</value>
+  </data>
+  <data name="cipw_doc_description" xml:space="preserve">
+    <value>CIPW 표준 광물 계산(CIPW Norm)은 암석학자 Cross, Iddings, Pirsson, Washington이 1902년에 제안한 암석화학 계산법입니다. 전암 주성분 산화물의 분석값을 정해진 우선순위에 따라 이상화된 표준 광물에 배분하며, 암석의 분류와 비교에 씁니다.</value>
+  </data>
+  <data name="existing" xml:space="preserve">
+    <value>기존 버전</value>
+  </data>
+  <data name="gchem_btn_back_tools" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="gchem_btn_clear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="gchem_btn_export" xml:space="preserve">
+    <value>결과 내보내기</value>
+  </data>
+  <data name="gchem_btn_help" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="gchem_btn_next" xml:space="preserve">
+    <value>다음</value>
+  </data>
+  <data name="gchem_btn_open" xml:space="preserve">
+    <value>계산 시작</value>
+  </data>
+  <data name="gchem_btn_prev" xml:space="preserve">
+    <value>이전</value>
+  </data>
+  <data name="gchem_btn_sample" xml:space="preserve">
+    <value>예제</value>
+  </data>
+  <data name="gchem_chart_alr_scatter" xml:space="preserve">
+    <value>ALR 좌표 산점도</value>
+  </data>
+  <data name="gchem_chart_balance_axis" xml:space="preserve">
+    <value>균형값({0} 척도)</value>
+  </data>
+  <data name="gchem_chart_best" xml:space="preserve">
+    <value>최적</value>
+  </data>
+  <data name="gchem_chart_clr_biplot" xml:space="preserve">
+    <value>CLR 쌍도표</value>
+  </data>
+  <data name="gchem_chart_corr_alr" xml:space="preserve">
+    <value>상관행렬: 원자료 대 ALR</value>
+  </data>
+  <data name="gchem_chart_corr_clr" xml:space="preserve">
+    <value>상관행렬: 원자료 대 CLR</value>
+  </data>
+  <data name="gchem_chart_den_axis" xml:space="preserve">
+    <value>분모로 쓸 때의 로그비 총분산 Σ var ln(xⱼ/xₖ). 작을수록 안정</value>
+  </data>
+  <data name="gchem_chart_denominator" xml:space="preserve">
+    <value>분모</value>
+  </data>
+  <data name="gchem_chart_ilr_box" xml:space="preserve">
+    <value>그룹별 균형값 분포</value>
+  </data>
+  <data name="gchem_chart_ilr_tree" xml:space="preserve">
+    <value>균형 나무(SBP)</value>
+  </data>
+  <data name="gchem_chart_no_zeros" xml:space="preserve">
+    <value>영값 없음</value>
+  </data>
+  <data name="gchem_chart_sums_axis" xml:space="preserve">
+    <value>합계({0})</value>
+  </data>
+  <data name="gchem_chart_sums_title" xml:space="preserve">
+    <value>시료별 성분 합계의 분포(영값 대체 전)</value>
+  </data>
+  <data name="gchem_chart_tree_hint" xml:space="preserve">
+    <value>μ는 해당 균형의 시료 평균</value>
+  </data>
+  <data name="gchem_chart_zero_title" xml:space="preserve">
+    <value>성분별 영값(검출한계 미만) 개수</value>
+  </data>
+  <data name="gchem_closure_kappa" xml:space="preserve">
+    <value>닫힘 κ = {0}</value>
+  </data>
+  <data name="gchem_closure_off" xml:space="preserve">
+    <value>다시 닫지 않음</value>
+  </data>
+  <data name="gchem_col_best" xml:space="preserve">
+    <value>최적</value>
+  </data>
+  <data name="gchem_col_lithology" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="gchem_col_part" xml:space="preserve">
+    <value>성분</value>
+  </data>
+  <data name="gchem_col_selected" xml:space="preserve">
+    <value>현재 선택</value>
+  </data>
+  <data name="gchem_col_total_variance" xml:space="preserve">
+    <value>로그비 총분산</value>
+  </data>
+  <data name="gchem_corr_after" xml:space="preserve">
+    <value>{0} 이후</value>
+  </data>
+  <data name="gchem_corr_mean" xml:space="preserve">
+    <value>평균 r = {0}</value>
+  </data>
+  <data name="gchem_corr_raw" xml:space="preserve">
+    <value>원자료(닫힘)</value>
+  </data>
+  <data name="gchem_data_summary" xml:space="preserve">
+    <value>{0} · 시료 {1} × 성분 {2}</value>
+  </data>
+  <data name="gchem_data_summary_nozeros" xml:space="preserve">
+    <value>· 영값 없음</value>
+  </data>
+  <data name="gchem_data_summary_zeros" xml:space="preserve">
+    <value>· 영값 {0}개</value>
+  </data>
+  <data name="gchem_delta" xml:space="preserve">
+    <value>δ = {0} {1}</value>
+  </data>
+  <data name="gchem_den_auto" xml:space="preserve">
+    <value>자동(총분산 최소)</value>
+  </data>
+  <data name="gchem_den_hint" xml:space="preserve">
+    <value>오른쪽 그림의 각 막대는 그 성분을 분모로 할 때의 로그비 총분산입니다. 막대를 누르면 분모를 바꿀 수 있습니다.</value>
+  </data>
+  <data name="gchem_den_is_best" xml:space="preserve">
+    <value>현재 분모 {0}은(는) 총분산이 가장 작은 성분입니다(최적).</value>
+  </data>
+  <data name="gchem_den_label" xml:space="preserve">
+    <value>분모 {0}</value>
+  </data>
+  <data name="gchem_den_not_best" xml:space="preserve">
+    <value>현재 분모: {0}. 총분산이 가장 작은 성분은 {1}입니다.</value>
+  </data>
+  <data name="gchem_den_part" xml:space="preserve">
+    <value>분모 성분</value>
+  </data>
+  <data name="gchem_doc_h_inputs" xml:space="preserve">
+    <value>입력 자료</value>
+  </data>
+  <data name="gchem_doc_h_notes" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="gchem_doc_h_outputs" xml:space="preserve">
+    <value>출력</value>
+  </data>
+  <data name="gchem_doc_h_params" xml:space="preserve">
+    <value>매개변수</value>
+  </data>
+  <data name="gchem_doc_h_principle" xml:space="preserve">
+    <value>원리</value>
+  </data>
+  <data name="gchem_doc_h_reference" xml:space="preserve">
+    <value>참고문헌</value>
+  </data>
+  <data name="gchem_doc_h_scenes" xml:space="preserve">
+    <value>적용 상황</value>
+  </data>
+  <data name="gchem_doc_h_summary" xml:space="preserve">
+    <value>개요</value>
+  </data>
+  <data name="gchem_doc_placeholder" xml:space="preserve">
+    <value>이 도구는 아직 제공되지 않으며, 이후 버전에서 추가됩니다.</value>
+  </data>
+  <data name="gchem_err_few_samples" xml:space="preserve">
+    <value>시료가 최소 {0}개 필요합니다. 현재 표에는 {1}개뿐입니다.</value>
+  </data>
+  <data name="gchem_err_groups" xml:space="preserve">
+    <value>그룹이 {0}개입니다. 최대 {1}개까지 지원합니다.</value>
+  </data>
+  <data name="gchem_err_negative" xml:space="preserve">
+    <value>{0}행 {1}이(가) 음수입니다: “{2}”.</value>
+  </data>
+  <data name="gchem_err_not_number" xml:space="preserve">
+    <value>{0}행 {1}이(가) 숫자가 아닙니다: “{2}”.</value>
+  </data>
+  <data name="gchem_exp_alr_chart" xml:space="preserve">
+    <value>좌표 산점도</value>
+  </data>
+  <data name="gchem_exp_alr_coords" xml:space="preserve">
+    <value>ALR 좌표표</value>
+  </data>
+  <data name="gchem_exp_alr_den" xml:space="preserve">
+    <value>분모 평가표</value>
+  </data>
+  <data name="gchem_exp_browse" xml:space="preserve">
+    <value>찾아보기…</value>
+  </data>
+  <data name="gchem_exp_busy_btn" xml:space="preserve">
+    <value>내보내는 중…</value>
+  </data>
+  <data name="gchem_exp_cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="gchem_exp_clr_chart" xml:space="preserve">
+    <value>CLR 쌍도표</value>
+  </data>
+  <data name="gchem_exp_clr_coords" xml:space="preserve">
+    <value>CLR 좌표표</value>
+  </data>
+  <data name="gchem_exp_corr" xml:space="preserve">
+    <value>상관행렬(원자료 / 변환 후)</value>
+  </data>
+  <data name="gchem_exp_count" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="gchem_exp_done" xml:space="preserve">
+    <value>파일 {0}개를 내보냈습니다.</value>
+  </data>
+  <data name="gchem_exp_err_folder" xml:space="preserve">
+    <value>저장 위치를 선택하세요.</value>
+  </data>
+  <data name="gchem_exp_err_none" xml:space="preserve">
+    <value>내보낼 항목을 하나 이상 선택하세요.</value>
+  </data>
+  <data name="gchem_exp_err_prefix" xml:space="preserve">
+    <value>파일 이름 접두어가 비어 있거나 허용되지 않는 문자가 있습니다.</value>
+  </data>
+  <data name="gchem_exp_files" xml:space="preserve">
+    <value>만들어질 파일</value>
+  </data>
+  <data name="gchem_exp_folder" xml:space="preserve">
+    <value>저장 위치</value>
+  </data>
+  <data name="gchem_exp_ilr_chart" xml:space="preserve">
+    <value>균형 나무</value>
+  </data>
+  <data name="gchem_exp_ilr_coords" xml:space="preserve">
+    <value>ILR 균형값 표</value>
+  </data>
+  <data name="gchem_exp_ilr_sbp" xml:space="preserve">
+    <value>SBP 행렬과 정규직교 기저 ψ</value>
+  </data>
+  <data name="gchem_exp_items" xml:space="preserve">
+    <value>내보낼 항목</value>
+  </data>
+  <data name="gchem_exp_none_selected" xml:space="preserve">
+    <value>선택된 내보내기 항목이 없습니다</value>
+  </data>
+  <data name="gchem_exp_open_folder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="gchem_exp_params" xml:space="preserve">
+    <value>매개변수 기록</value>
+  </data>
+  <data name="gchem_exp_prefix" xml:space="preserve">
+    <value>파일 이름 접두어</value>
+  </data>
+  <data name="gchem_exp_save" xml:space="preserve">
+    <value>저장 설정</value>
+  </data>
+  <data name="gchem_exp_select_all" xml:space="preserve">
+    <value>모두 선택</value>
+  </data>
+  <data name="gchem_exp_select_none" xml:space="preserve">
+    <value>선택 해제</value>
+  </data>
+  <data name="gchem_exp_status_busy" xml:space="preserve">
+    <value>파일을 쓰는 중…</value>
+  </data>
+  <data name="gchem_exp_status_done" xml:space="preserve">
+    <value>파일 {0}개를 내보냈습니다</value>
+  </data>
+  <data name="gchem_exp_status_idle" xml:space="preserve">
+    <value>파일 {0}개를 내보냅니다</value>
+  </data>
+  <data name="gchem_exp_title" xml:space="preserve">
+    <value>{0} 결과 내보내기</value>
+  </data>
+  <data name="gchem_fig_closed" xml:space="preserve">
+    <value>닫힌 조성(Σ = 100)</value>
+  </data>
+  <data name="gchem_fig_clr" xml:space="preserve">
+    <value>CLR(Σ = 0)</value>
+  </data>
+  <data name="gchem_fig_denominator" xml:space="preserve">
+    <value>분모 x_D</value>
+  </data>
+  <data name="gchem_fig_ilr_1" xml:space="preserve">
+    <value>성분 D개 → 균형 D−1개</value>
+  </data>
+  <data name="gchem_fig_ilr_2" xml:space="preserve">
+    <value>기저 벡터는 서로 직교</value>
+  </data>
+  <data name="gchem_group_closure" xml:space="preserve">
+    <value>닫힘 효과 보정</value>
+  </data>
+  <data name="gchem_group_fractal" xml:space="preserve">
+    <value>프랙탈</value>
+  </data>
+  <data name="gchem_grp_hfse" xml:space="preserve">
+    <value>HFSE</value>
+  </data>
+  <data name="gchem_grp_hree" xml:space="preserve">
+    <value>HREE</value>
+  </data>
+  <data name="gchem_grp_lile" xml:space="preserve">
+    <value>LILE</value>
+  </data>
+  <data name="gchem_grp_lree" xml:space="preserve">
+    <value>LREE</value>
+  </data>
+  <data name="gchem_grp_major" xml:space="preserve">
+    <value>주성분 산화물</value>
+  </data>
+  <data name="gchem_grp_mree" xml:space="preserve">
+    <value>MREE</value>
+  </data>
+  <data name="gchem_grp_other" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="gchem_grp_tm" xml:space="preserve">
+    <value>전이 금속</value>
+  </data>
+  <data name="gchem_hint_paste" xml:space="preserve">
+    <value>표에 데이터를 붙여 넣으세요(Ctrl+V). 열은 {0}개이며 시료, 그룹, 성분 {1}개입니다.</value>
+  </data>
+  <data name="gchem_hint_ready" xml:space="preserve">
+    <value>자료가 준비되었습니다.</value>
+  </data>
+  <data name="gchem_hint_zeros" xml:space="preserve">
+    <value>자료에 영값이 {0}개 있습니다({1}).</value>
+  </data>
+  <data name="gchem_kappa_fraction" xml:space="preserve">
+    <value>1(비율)</value>
+  </data>
+  <data name="gchem_kind_major" xml:space="preserve">
+    <value>주성분 원소</value>
+  </data>
+  <data name="gchem_kind_trace" xml:space="preserve">
+    <value>미량 원소</value>
+  </data>
+  <data name="gchem_lith_diorite" xml:space="preserve">
+    <value>섬록암</value>
+  </data>
+  <data name="gchem_lith_gabbro" xml:space="preserve">
+    <value>반려암</value>
+  </data>
+  <data name="gchem_lith_granite" xml:space="preserve">
+    <value>화강암</value>
+  </data>
+  <data name="gchem_log_e" xml:space="preserve">
+    <value>자연로그 ln</value>
+  </data>
+  <data name="gchem_module_title" xml:space="preserve">
+    <value>지구화학</value>
+  </data>
+  <data name="gchem_msg_sample_filled" xml:space="preserve">
+    <value>예제 자료를 넣었습니다: 시료 {0}개 × 성분 {1}개.</value>
+  </data>
+  <data name="gchem_calc_running" xml:space="preserve">
+    <value>변환을 계산하는 중…</value>
+  </data>
+  <data name="gchem_calc_rendering" xml:space="preserve">
+    <value>차트와 결과 표를 만드는 중…</value>
+  </data>
+  <data name="gchem_next_calculate" xml:space="preserve">
+    <value>{0} 계산 →</value>
+  </data>
+  <data name="gchem_next_denominator" xml:space="preserve">
+    <value>다음: 분모 선택 →</value>
+  </data>
+  <data name="gchem_next_partition" xml:space="preserve">
+    <value>다음: 분할 정하기 →</value>
+  </data>
+  <data name="gchem_next_preprocess" xml:space="preserve">
+    <value>다음: 전처리 →</value>
+  </data>
+  <data name="gchem_no_data" xml:space="preserve">
+    <value>아직 자료가 없습니다</value>
+  </data>
+  <data name="gchem_pick_all" xml:space="preserve">
+    <value>모두 선택</value>
+  </data>
+  <data name="gchem_pick_button" xml:space="preserve">
+    <value>원소 선택</value>
+  </data>
+  <data name="gchem_pick_clear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="gchem_pick_invert" xml:space="preserve">
+    <value>선택 반전</value>
+  </data>
+  <data name="gchem_pick_noresult" xml:space="preserve">
+    <value>일치하는 원소가 없습니다</value>
+  </data>
+  <data name="gchem_pick_search" xml:space="preserve">
+    <value>원소 검색, 예: {0} …</value>
+  </data>
+  <data name="gchem_pick_too_few" xml:space="preserve">
+    <value>{1}을(를) 최소 {0}개 선택해야 합니다(현재 {2}).</value>
+  </data>
+  <data name="gchem_plot_center" xml:space="preserve">
+    <value>보기 중심으로</value>
+  </data>
+  <data name="gchem_plot_popout" xml:space="preserve">
+    <value>독립 창으로 열기</value>
+  </data>
+  <data name="gchem_plot_popped" xml:space="preserve">
+    <value>차트가 독립 창에 표시되어 있습니다</value>
+  </data>
+  <data name="gchem_plot_window" xml:space="preserve">
+    <value>독립 차트 창</value>
+  </data>
+  <data name="gchem_pre_base" xml:space="preserve">
+    <value>로그의 밑</value>
+  </data>
+  <data name="gchem_pre_close" xml:space="preserve">
+    <value>다시 닫기</value>
+  </data>
+  <data name="gchem_pre_dl" xml:space="preserve">
+    <value>검출한계</value>
+  </data>
+  <data name="gchem_pre_fraction" xml:space="preserve">
+    <value>대체 비율</value>
+  </data>
+  <data name="gchem_pre_kappa" xml:space="preserve">
+    <value>닫힘 상수 κ</value>
+  </data>
+  <data name="gchem_pre_log" xml:space="preserve">
+    <value>로그</value>
+  </data>
+  <data name="gchem_pre_reclose" xml:space="preserve">
+    <value>상수로 다시 닫기</value>
+  </data>
+  <data name="gchem_pre_zero" xml:space="preserve">
+    <value>영값 처리</value>
+  </data>
+  <data name="gchem_prob_dl" xml:space="preserve">
+    <value>검출한계는 0보다 커야 합니다.</value>
+  </data>
+  <data name="gchem_prob_drop" xml:space="preserve">
+    <value>영값이 있는 시료를 지우면 {0}개만 남아 너무 적습니다.</value>
+  </data>
+  <data name="gchem_prob_zeros" xml:space="preserve">
+    <value>자료에 영값이 {0}개 있습니다({1}). 로그는 0을 받을 수 없으니 처리 방법을 선택하세요.</value>
+  </data>
+  <data name="gchem_psi_basis" xml:space="preserve">
+    <value>직교 기저 ψ</value>
+  </data>
+  <data name="gchem_res_arrows" xml:space="preserve">
+    <value>부하 화살표</value>
+  </data>
+  <data name="gchem_res_stats" xml:space="preserve">
+    <value>통계</value>
+  </data>
+  <data name="gchem_result_table_title" xml:space="preserve">
+    <value>{0} 좌표표</value>
+  </data>
+  <data name="gchem_sbp_custom" xml:space="preserve">
+    <value>사용자 지정</value>
+  </data>
+  <data name="gchem_sbp_custom_basis" xml:space="preserve">
+    <value>사용자 지정 SBP</value>
+  </data>
+  <data name="gchem_sbp_err_both" xml:space="preserve">
+    <value>B{0}에는 + 그룹과 − 그룹이 모두 있어야 합니다.</value>
+  </data>
+  <data name="gchem_sbp_err_count" xml:space="preserve">
+    <value>균형의 개수는 {0}이어야 합니다.</value>
+  </data>
+  <data name="gchem_sbp_err_group" xml:space="preserve">
+    <value>B{0}의 성분은 앞선 균형이 나누어 둔 한 그룹과 정확히 같아야 합니다.</value>
+  </data>
+  <data name="gchem_sbp_err_unsplit" xml:space="preserve">
+    <value>아직 나누지 않은 성분 그룹이 있습니다.</value>
+  </data>
+  <data name="gchem_sbp_help" xml:space="preserve">
+    <value>칸을 누르면 + / − / · 가 바뀌고, 미리 만든 방안은 자동으로 “사용자 지정”이 됩니다. 첫 행은 모든 성분을 포함해야 하며, 이후 각 행은 이미 있는 한 그룹만 나눌 수 있습니다.</value>
+  </data>
+  <data name="gchem_sbp_invalid" xml:space="preserve">
+    <value>유효하지 않음: {0}</value>
+  </data>
+  <data name="gchem_sbp_live" xml:space="preserve">
+    <value>행렬에 따라 바로 갱신</value>
+  </data>
+  <data name="gchem_sbp_matrix" xml:space="preserve">
+    <value>SBP 행렬</value>
+  </data>
+  <data name="gchem_sbp_title" xml:space="preserve">
+    <value>순차 이분 분할(SBP)</value>
+  </data>
+  <data name="gchem_sbp_tree" xml:space="preserve">
+    <value>군집 나무</value>
+  </data>
+  <data name="gchem_sbp_tree_title" xml:space="preserve">
+    <value>균형 나무 미리보기</value>
+  </data>
+  <data name="gchem_sbp_valid" xml:space="preserve">
+    <value>올바른 순차 이분입니다.</value>
+  </data>
+  <data name="gchem_sbp_valid_short" xml:space="preserve">
+    <value>올바른 순차 이분</value>
+  </data>
+  <data name="gchem_stat_balances" xml:space="preserve">
+    <value>균형 개수</value>
+  </data>
+  <data name="gchem_stat_basis" xml:space="preserve">
+    <value>기저 종류</value>
+  </data>
+  <data name="gchem_stat_den" xml:space="preserve">
+    <value>분모</value>
+  </data>
+  <data name="gchem_stat_den_best" xml:space="preserve">
+    <value>최적 분모</value>
+  </data>
+  <data name="gchem_stat_den_var" xml:space="preserve">
+    <value>분모 총분산</value>
+  </data>
+  <data name="gchem_stat_dropped" xml:space="preserve">
+    <value>, 시료 {0}개 삭제</value>
+  </data>
+  <data name="gchem_stat_fail" xml:space="preserve">
+    <value>실패</value>
+  </data>
+  <data name="gchem_stat_meanr_after" xml:space="preserve">
+    <value>평균 r({0})</value>
+  </data>
+  <data name="gchem_stat_meanr_raw" xml:space="preserve">
+    <value>평균 r(원자료)</value>
+  </data>
+  <data name="gchem_stat_neg_after" xml:space="preserve">
+    <value>음의 상관 비율({0})</value>
+  </data>
+  <data name="gchem_stat_neg_raw" xml:space="preserve">
+    <value>음의 상관 비율(원자료)</value>
+  </data>
+  <data name="gchem_stat_orth" xml:space="preserve">
+    <value>기저 직교성 검사</value>
+  </data>
+  <data name="gchem_stat_orth_dev" xml:space="preserve">
+    <value>최대 편차</value>
+  </data>
+  <data name="gchem_stat_output" xml:space="preserve">
+    <value>출력 좌표</value>
+  </data>
+  <data name="gchem_stat_pass" xml:space="preserve">
+    <value>통과</value>
+  </data>
+  <data name="gchem_stat_pc1" xml:space="preserve">
+    <value>PC1 분산</value>
+  </data>
+  <data name="gchem_stat_pc12" xml:space="preserve">
+    <value>PC1 + PC2 분산</value>
+  </data>
+  <data name="gchem_stat_replaced" xml:space="preserve">
+    <value>영값 대체</value>
+  </data>
+  <data name="gchem_stat_samples_parts" xml:space="preserve">
+    <value>시료 × 성분</value>
+  </data>
+  <data name="gchem_stat_sumdev" xml:space="preserve">
+    <value>Σ clr 최대 편차</value>
+  </data>
+  <data name="gchem_stat_unit_count" xml:space="preserve">
+    <value>개</value>
+  </data>
+  <data name="gchem_step_data" xml:space="preserve">
+    <value>자료</value>
+  </data>
+  <data name="gchem_step_data_title" xml:space="preserve">
+    <value>입력 자료</value>
+  </data>
+  <data name="gchem_step_den_title" xml:space="preserve">
+    <value>분모 선택</value>
+  </data>
+  <data name="gchem_step_denominator" xml:space="preserve">
+    <value>분모</value>
+  </data>
+  <data name="gchem_step_partition" xml:space="preserve">
+    <value>분할</value>
+  </data>
+  <data name="gchem_step_preprocess" xml:space="preserve">
+    <value>전처리</value>
+  </data>
+  <data name="gchem_step_result" xml:space="preserve">
+    <value>결과</value>
+  </data>
+  <data name="gchem_tool_alr" xml:space="preserve">
+    <value>가산 로그비</value>
+  </data>
+  <data name="gchem_tool_ca" xml:space="preserve">
+    <value>농도–면적</value>
+  </data>
+  <data name="gchem_tool_clr" xml:space="preserve">
+    <value>중심 로그비</value>
+  </data>
+  <data name="gchem_tool_ilr" xml:space="preserve">
+    <value>등거리 로그비</value>
+  </data>
+  <data name="gchem_tool_lsa" xml:space="preserve">
+    <value>국소 특이성</value>
+  </data>
+  <data name="gchem_tool_mfs" xml:space="preserve">
+    <value>다중프랙탈 스펙트럼</value>
+  </data>
+  <data name="gchem_tool_sa" xml:space="preserve">
+    <value>파워 스펙트럼–면적</value>
+  </data>
+  <data name="gchem_ungrouped" xml:space="preserve">
+    <value>그룹 없음</value>
+  </data>
+  <data name="gchem_zero_drop" xml:space="preserve">
+    <value>영값이 있는 시료 삭제</value>
+  </data>
+  <data name="gchem_zero_drop_short" xml:space="preserve">
+    <value>영값이 있는 시료 삭제</value>
+  </data>
+  <data name="gchem_zero_mr" xml:space="preserve">
+    <value>곱셈 대체(권장)</value>
+  </data>
+  <data name="gchem_zero_mr_short" xml:space="preserve">
+    <value>곱셈 대체</value>
+  </data>
+  <data name="gchem_zero_none" xml:space="preserve">
+    <value>처리하지 않음</value>
+  </data>
+  <data name="gchem_zero_none_short" xml:space="preserve">
+    <value>영값을 처리하지 않음</value>
+  </data>
+  <data name="min_norm_btn_enter" xml:space="preserve">
+    <value>계산 시작</value>
+  </data>
+  <data name="min_norm_module_title" xml:space="preserve">
+    <value>표준 광물 계산</value>
+  </data>
+  <data name="new_version" xml:space="preserve">
+    <value>새 버전</value>
+  </data>
+  <data name="niggli_doc_description" xml:space="preserve">
+    <value>Barth–Niggli 분자 표준 광물(Catanorm)은 스위스 암석학자 Paul Niggli(1948)와 Tom F. W. Barth(1948)가 제안했습니다. 질량 백분율을 쓰는 기존의 CIPW와 달리 양이온 당량 백분율을 계산 기준으로 삼아, Fe와 같은 무거운 원소가 부피 비율에 주는 치우침을 줄입니다. 결과는 박편에서 보는 모드 광물의 부피 백분율에 더 가깝습니다.</value>
+  </data>
+  <data name="template_already_latest_version" xml:space="preserve">
+    <value>이미 최신 버전이며 업데이트할 필요가 없습니다.</value>
   </data>
 </root>

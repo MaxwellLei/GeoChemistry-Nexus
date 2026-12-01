@@ -1,4 +1,4 @@
-using GeoChemistryNexus.Models;
+﻿using GeoChemistryNexus.Models;
 using GeoChemistryNexus.ViewModels;
 using GeoChemistryNexus.Controls;
 using GeoChemistryNexus.Helpers;
@@ -27,8 +27,6 @@ using System.Windows.Shapes;
 using System.Windows.Media.Animation;
 using GeoChemistryNexus.Services;
 using System.Collections.Specialized;
-using WpfToolkit.Controls;
-
 namespace GeoChemistryNexus.Views
 {
     /// <summary>
@@ -77,74 +75,6 @@ namespace GeoChemistryNexus.Views
             };
 
         }
-
-        private void OnSwitchRadioButtonChecked(object sender, RoutedEventArgs e)
-        {
-            UpdateSwitchSlider();
-        }
-
-        private void OnSwitchRadioButtonLoaded(object sender, RoutedEventArgs e)
-        {
-            // Use Dispatcher to ensure layout is ready
-            Dispatcher.BeginInvoke(new Action(() => UpdateSwitchSlider()), System.Windows.Threading.DispatcherPriority.ContextIdle);
-        }
-
-        private void OnSwitchContainerIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
-        {
-            if (e.NewValue is bool isVisible && isVisible)
-            {
-                Dispatcher.BeginInvoke(new Action(() => UpdateSwitchSlider()), System.Windows.Threading.DispatcherPriority.ContextIdle);
-            }
-        }
-
-        private void UpdateSwitchSlider()
-        {
-            if (SwitchContainer == null || SwitchSlider == null) return;
-
-            RadioButton? checkedButton = null;
-            foreach (var child in SwitchContainer.Children)
-            {
-                if (child is RadioButton rb && rb.IsChecked == true)
-                {
-                    checkedButton = rb;
-                    break;
-                }
-            }
-
-            if (checkedButton != null)
-            {
-                try
-                {
-                    // Calculate position relative to the container
-                    var transform = checkedButton.TransformToAncestor(SwitchContainer);
-                    var point = transform.Transform(new Point(0, 0));
-
-                    var targetMargin = new Thickness(point.X, 0, 0, 0);
-                    var targetWidth = checkedButton.ActualWidth;
-                    
-                    if (targetWidth <= 0) return;
-
-                    // Animate Margin
-                    var marginAnim = new ThicknessAnimation(targetMargin, TimeSpan.FromMilliseconds(250))
-                    {
-                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                    };
-                    SwitchSlider.BeginAnimation(Border.MarginProperty, marginAnim);
-
-                    // Animate Width
-                    var widthAnim = new DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(250))
-                    {
-                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                    };
-                    SwitchSlider.BeginAnimation(Border.WidthProperty, widthAnim);
-                }
-                catch (Exception)
-                {
-                    // Ignore visual tree issues
-                }
-            }
-        }
-
         // 绘图模式列宽比例：左 19% + 绘图 56% + 右 25% = 100%
         private const double PlotModeLeftStar = 19;
         private const double PlotModePlotStar = 56;
@@ -214,6 +144,12 @@ namespace GeoChemistryNexus.Views
             {
                 SyncLayerPanelToViewModel();
             }
+        }
+
+        private void OnLoadingPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (viewModel is { IsLoadingOverlayVisible: true })
+                e.Handled = true;
         }
 
         /// <summary>
@@ -1363,7 +1299,7 @@ namespace GeoChemistryNexus.Views
             if (availableWidth <= 0 || !double.IsFinite(availableWidth))
                 return;
 
-            var panel = FindVisualChild<VirtualizingWrapPanel>(TemplateCardsControl);
+            var panel = FindVisualChild<VirtualizingUniformGridPanel>(TemplateCardsControl);
             if (panel == null)
                 return;
 
@@ -1402,12 +1338,14 @@ namespace GeoChemistryNexus.Views
             // 强制面板按新 ItemSize 重新测量（取消最大化后仅改属性可能不立刻重排）
             panel.InvalidateMeasure();
             panel.InvalidateArrange();
-            TemplateCardsControl.UpdateLayout();
-            scrollViewer?.UpdateLayout();
-
+            // 避免同步 UpdateLayout() 阻塞 UI 线程，让 WPF 在下一帧统一布局
+            // 滚动位置恢复延迟到 Loaded 优先级回调执行，此时布局已完成
             if (scrollRatio is double ratio && scrollViewer != null)
             {
-                scrollViewer.ScrollToVerticalOffset(ratio * scrollViewer.ExtentHeight);
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    scrollViewer.ScrollToVerticalOffset(ratio * scrollViewer.ExtentHeight);
+                }), System.Windows.Threading.DispatcherPriority.Loaded);
             }
 
             RequestVisibleTemplateCardThumbnails();
@@ -1458,6 +1396,19 @@ namespace GeoChemistryNexus.Views
 
             // TransformToAncestor(ScrollViewer) 得到视口坐标系（可见项 Y ≈ 0..ViewportHeight），
             // 不可再叠加 VerticalOffset，否则滚动后可见区域与卡片 bounds 永远不相交。
+            // 面板按行列直接算出可见索引范围，无需遍历全部卡片做坐标变换。
+            var panel = FindVisualChild<VirtualizingUniformGridPanel>(TemplateCardsControl);
+            if (panel != null)
+            {
+                var (first, last) = panel.GetVisibleIndexRange();
+                for (int i = first; i >= 0 && i <= last && i < TemplateCardsControl.Items.Count; i++)
+                {
+                    if (TemplateCardsControl.Items[i] is TemplateCardViewModel visibleCard)
+                        yield return visibleCard;
+                }
+                yield break;
+            }
+
             var viewport = new Rect(0, 0, scrollViewer.ViewportWidth, scrollViewer.ViewportHeight);
             foreach (var item in TemplateCardsControl.Items)
             {

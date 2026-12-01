@@ -1782,6 +1782,15 @@ namespace GeoChemistryNexus.Data.Language {
         }
         
         /// <summary>
+        ///   查找类似 CIPW normative mineral calculation (also called the CIPW norm) was proposed in 1902 by the petrologists Cross, Iddings, Pirsson and Washington. From whole-rock major-element oxide analyses, oxides are allocated in a fixed order of priority to a set of idealised normative minerals, for classification and comparison of rocks. 的本地化字符串。
+        /// </summary>
+        internal static string cipw_doc_description {
+            get {
+                return ResourceManager.GetString("cipw_doc_description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Error 的本地化字符串。
         /// </summary>
         internal static string cipw_error {
@@ -2510,7 +2519,7 @@ namespace GeoChemistryNexus.Data.Language {
         ///    • Orthoclase (Or) → Leucite (Le)
         ///    • Wollastonite (Wo) → Larnite (Cs)
         ///    • Diopside/Hedenbergite (Di+Hd) → Larnite (Cs) + Olivine (Fo+Fa)
-        ///    • Leucite (Le) → Pseudol [字符串的其余部分被截断]&quot;; 的本地化字符串。
+        ///    • Leucite (Le [字符串的其余部分被截断]&quot;; 的本地化字符串。
         /// </summary>
         internal static string cipw_step8_detail {
             get {
@@ -6007,6 +6016,15 @@ namespace GeoChemistryNexus.Data.Language {
         }
         
         /// <summary>
+        ///   查找类似 Existing version 的本地化字符串。
+        /// </summary>
+        internal static string existing {
+            get {
+                return ResourceManager.GetString("existing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Exit 的本地化字符串。
         /// </summary>
         internal static string Exit {
@@ -6907,6 +6925,1851 @@ namespace GeoChemistryNexus.Data.Language {
         }
         
         /// <summary>
+        ///   查找类似 Back 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_back_tools {
+            get {
+                return ResourceManager.GetString("gchem_btn_back_tools", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Clear 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_clear {
+            get {
+                return ResourceManager.GetString("gchem_btn_clear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Export results 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_export {
+            get {
+                return ResourceManager.GetString("gchem_btn_export", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Help 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_help {
+            get {
+                return ResourceManager.GetString("gchem_btn_help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Next 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_next {
+            get {
+                return ResourceManager.GetString("gchem_btn_next", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Start calculation 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_open {
+            get {
+                return ResourceManager.GetString("gchem_btn_open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Previous 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_prev {
+            get {
+                return ResourceManager.GetString("gchem_btn_prev", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Example 的本地化字符串。
+        /// </summary>
+        internal static string gchem_btn_sample {
+            get {
+                return ResourceManager.GetString("gchem_btn_sample", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Preparing charts and the results table… 的本地化字符串。
+        /// </summary>
+        internal static string gchem_calc_rendering {
+            get {
+                return ResourceManager.GetString("gchem_calc_rendering", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Calculating transformation… 的本地化字符串。
+        /// </summary>
+        internal static string gchem_calc_running {
+            get {
+                return ResourceManager.GetString("gchem_calc_running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ALR coordinate scatter 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_alr_scatter {
+            get {
+                return ResourceManager.GetString("gchem_chart_alr_scatter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balance value ({0} scale) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_balance_axis {
+            get {
+                return ResourceManager.GetString("gchem_chart_balance_axis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Best 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_best {
+            get {
+                return ResourceManager.GetString("gchem_chart_best", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 CLR biplot 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_clr_biplot {
+            get {
+                return ResourceManager.GetString("gchem_chart_clr_biplot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Correlation matrix: raw vs ALR 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_corr_alr {
+            get {
+                return ResourceManager.GetString("gchem_chart_corr_alr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Correlation matrix: raw vs CLR 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_corr_clr {
+            get {
+                return ResourceManager.GetString("gchem_chart_corr_clr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Total log-ratio variance Σ var ln(xⱼ/xₖ) when used as the denominator; smaller means more stable 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_den_axis {
+            get {
+                return ResourceManager.GetString("gchem_chart_den_axis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_denominator {
+            get {
+                return ResourceManager.GetString("gchem_chart_denominator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balance distribution by group 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_ilr_box {
+            get {
+                return ResourceManager.GetString("gchem_chart_ilr_box", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balance tree (SBP) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_ilr_tree {
+            get {
+                return ResourceManager.GetString("gchem_chart_ilr_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No zeros 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_no_zeros {
+            get {
+                return ResourceManager.GetString("gchem_chart_no_zeros", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Total ({0}) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_sums_axis {
+            get {
+                return ResourceManager.GetString("gchem_chart_sums_axis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Distribution of sample totals (before zero replacement) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_sums_title {
+            get {
+                return ResourceManager.GetString("gchem_chart_sums_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 μ is the sample mean of that balance 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_tree_hint {
+            get {
+                return ResourceManager.GetString("gchem_chart_tree_hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Zeros (below detection) per part 的本地化字符串。
+        /// </summary>
+        internal static string gchem_chart_zero_title {
+            get {
+                return ResourceManager.GetString("gchem_chart_zero_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 closure κ = {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_closure_kappa {
+            get {
+                return ResourceManager.GetString("gchem_closure_kappa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 no re-closure 的本地化字符串。
+        /// </summary>
+        internal static string gchem_closure_off {
+            get {
+                return ResourceManager.GetString("gchem_closure_off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Best 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_best {
+            get {
+                return ResourceManager.GetString("gchem_col_best", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Group 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_lithology {
+            get {
+                return ResourceManager.GetString("gchem_col_lithology", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Part 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_part {
+            get {
+                return ResourceManager.GetString("gchem_col_part", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sample 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_sample {
+            get {
+                return ResourceManager.GetString("gchem_col_sample", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Selected 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_selected {
+            get {
+                return ResourceManager.GetString("gchem_col_selected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Total log-ratio variance 的本地化字符串。
+        /// </summary>
+        internal static string gchem_col_total_variance {
+            get {
+                return ResourceManager.GetString("gchem_col_total_variance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 After {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_corr_after {
+            get {
+                return ResourceManager.GetString("gchem_corr_after", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 mean r = {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_corr_mean {
+            get {
+                return ResourceManager.GetString("gchem_corr_mean", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Raw (closed) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_corr_raw {
+            get {
+                return ResourceManager.GetString("gchem_corr_raw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} · {1} samples × {2} parts 的本地化字符串。
+        /// </summary>
+        internal static string gchem_data_summary {
+            get {
+                return ResourceManager.GetString("gchem_data_summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  · no zeros 的本地化字符串。
+        /// </summary>
+        internal static string gchem_data_summary_nozeros {
+            get {
+                return ResourceManager.GetString("gchem_data_summary_nozeros", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  · {0} zeros 的本地化字符串。
+        /// </summary>
+        internal static string gchem_data_summary_zeros {
+            get {
+                return ResourceManager.GetString("gchem_data_summary_zeros", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 δ = {0} {1} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_delta {
+            get {
+                return ResourceManager.GetString("gchem_delta", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Auto (smallest total variance) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_auto {
+            get {
+                return ResourceManager.GetString("gchem_den_auto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Each bar is the total log-ratio variance obtained when that part is used as the denominator. Click a bar to switch the denominator. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_hint {
+            get {
+                return ResourceManager.GetString("gchem_den_hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The current denominator {0} has the smallest total variance (best). 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_is_best {
+            get {
+                return ResourceManager.GetString("gchem_den_is_best", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 denominator {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_label {
+            get {
+                return ResourceManager.GetString("gchem_den_label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Current denominator: {0}. The smallest total variance is {1}. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_not_best {
+            get {
+                return ResourceManager.GetString("gchem_den_not_best", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Denominator part 的本地化字符串。
+        /// </summary>
+        internal static string gchem_den_part {
+            get {
+                return ResourceManager.GetString("gchem_den_part", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Input data 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_inputs {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_inputs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Notes 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_notes {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_notes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Output 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_outputs {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_outputs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Parameters 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_params {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_params", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Principle 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_principle {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_principle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 References 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_reference {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_reference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Use cases 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_scenes {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_scenes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Summary 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_h_summary {
+            get {
+                return ResourceManager.GetString("gchem_doc_h_summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 This tool is not available yet. It will appear here in a later version. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_doc_placeholder {
+            get {
+                return ResourceManager.GetString("gchem_doc_placeholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 At least {0} samples are required; the table has {1}. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_err_few_samples {
+            get {
+                return ResourceManager.GetString("gchem_err_few_samples", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 There are {0} groups; at most {1} are supported. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_err_groups {
+            get {
+                return ResourceManager.GetString("gchem_err_groups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Row {0}, {1} is negative: “{2}”. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_err_negative {
+            get {
+                return ResourceManager.GetString("gchem_err_negative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Row {0}, {1} is not a number: “{2}”. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_err_not_number {
+            get {
+                return ResourceManager.GetString("gchem_err_not_number", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Coordinate scatter plot 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_alr_chart {
+            get {
+                return ResourceManager.GetString("gchem_exp_alr_chart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ALR coordinate table 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_alr_coords {
+            get {
+                return ResourceManager.GetString("gchem_exp_alr_coords", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Denominator evaluation 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_alr_den {
+            get {
+                return ResourceManager.GetString("gchem_exp_alr_den", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Browse… 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_browse {
+            get {
+                return ResourceManager.GetString("gchem_exp_browse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Exporting… 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_busy_btn {
+            get {
+                return ResourceManager.GetString("gchem_exp_busy_btn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Cancel 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_cancel {
+            get {
+                return ResourceManager.GetString("gchem_exp_cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 CLR biplot 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_clr_chart {
+            get {
+                return ResourceManager.GetString("gchem_exp_clr_chart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 CLR coordinate table 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_clr_coords {
+            get {
+                return ResourceManager.GetString("gchem_exp_clr_coords", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Correlation matrices (raw / after) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_corr {
+            get {
+                return ResourceManager.GetString("gchem_exp_corr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_count {
+            get {
+                return ResourceManager.GetString("gchem_exp_count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Exported {0} files. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_done {
+            get {
+                return ResourceManager.GetString("gchem_exp_done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Choose a folder to save to. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_err_folder {
+            get {
+                return ResourceManager.GetString("gchem_exp_err_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Select at least one item to export. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_err_none {
+            get {
+                return ResourceManager.GetString("gchem_exp_err_none", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The file name prefix is empty or contains invalid characters. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_err_prefix {
+            get {
+                return ResourceManager.GetString("gchem_exp_err_prefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Files to be created 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_files {
+            get {
+                return ResourceManager.GetString("gchem_exp_files", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Save to 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_folder {
+            get {
+                return ResourceManager.GetString("gchem_exp_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balance tree 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_ilr_chart {
+            get {
+                return ResourceManager.GetString("gchem_exp_ilr_chart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ILR balance table 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_ilr_coords {
+            get {
+                return ResourceManager.GetString("gchem_exp_ilr_coords", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 SBP matrix and orthonormal basis ψ 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_ilr_sbp {
+            get {
+                return ResourceManager.GetString("gchem_exp_ilr_sbp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Items to export 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_items {
+            get {
+                return ResourceManager.GetString("gchem_exp_items", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No export content selected 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_none_selected {
+            get {
+                return ResourceManager.GetString("gchem_exp_none_selected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Open folder 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_open_folder {
+            get {
+                return ResourceManager.GetString("gchem_exp_open_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Parameter record 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_params {
+            get {
+                return ResourceManager.GetString("gchem_exp_params", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 File name prefix 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_prefix {
+            get {
+                return ResourceManager.GetString("gchem_exp_prefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Save settings 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_save {
+            get {
+                return ResourceManager.GetString("gchem_exp_save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Select all 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_select_all {
+            get {
+                return ResourceManager.GetString("gchem_exp_select_all", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Clear all 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_select_none {
+            get {
+                return ResourceManager.GetString("gchem_exp_select_none", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Writing files… 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_status_busy {
+            get {
+                return ResourceManager.GetString("gchem_exp_status_busy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Exported {0} files 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_status_done {
+            get {
+                return ResourceManager.GetString("gchem_exp_status_done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} files will be exported 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_status_idle {
+            get {
+                return ResourceManager.GetString("gchem_exp_status_idle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Export {0} results 的本地化字符串。
+        /// </summary>
+        internal static string gchem_exp_title {
+            get {
+                return ResourceManager.GetString("gchem_exp_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Closed composition (Σ = 100) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_fig_closed {
+            get {
+                return ResourceManager.GetString("gchem_fig_closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 CLR (Σ = 0) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_fig_clr {
+            get {
+                return ResourceManager.GetString("gchem_fig_clr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 denominator x_D 的本地化字符串。
+        /// </summary>
+        internal static string gchem_fig_denominator {
+            get {
+                return ResourceManager.GetString("gchem_fig_denominator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 D parts → D−1 balances 的本地化字符串。
+        /// </summary>
+        internal static string gchem_fig_ilr_1 {
+            get {
+                return ResourceManager.GetString("gchem_fig_ilr_1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 basis vectors are orthonormal 的本地化字符串。
+        /// </summary>
+        internal static string gchem_fig_ilr_2 {
+            get {
+                return ResourceManager.GetString("gchem_fig_ilr_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Closure correction 的本地化字符串。
+        /// </summary>
+        internal static string gchem_group_closure {
+            get {
+                return ResourceManager.GetString("gchem_group_closure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Fractal 的本地化字符串。
+        /// </summary>
+        internal static string gchem_group_fractal {
+            get {
+                return ResourceManager.GetString("gchem_group_fractal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 HFSE 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_hfse {
+            get {
+                return ResourceManager.GetString("gchem_grp_hfse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 HREE 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_hree {
+            get {
+                return ResourceManager.GetString("gchem_grp_hree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 LILE 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_lile {
+            get {
+                return ResourceManager.GetString("gchem_grp_lile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 LREE 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_lree {
+            get {
+                return ResourceManager.GetString("gchem_grp_lree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Major oxides 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_major {
+            get {
+                return ResourceManager.GetString("gchem_grp_major", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 MREE 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_mree {
+            get {
+                return ResourceManager.GetString("gchem_grp_mree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Others 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_other {
+            get {
+                return ResourceManager.GetString("gchem_grp_other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Transition metals 的本地化字符串。
+        /// </summary>
+        internal static string gchem_grp_tm {
+            get {
+                return ResourceManager.GetString("gchem_grp_tm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Paste data into the table (Ctrl+V): {0} columns — sample, group and the {1} parts. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_hint_paste {
+            get {
+                return ResourceManager.GetString("gchem_hint_paste", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Data are ready. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_hint_ready {
+            get {
+                return ResourceManager.GetString("gchem_hint_ready", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The data contain {0} zeros ({1}). 的本地化字符串。
+        /// </summary>
+        internal static string gchem_hint_zeros {
+            get {
+                return ResourceManager.GetString("gchem_hint_zeros", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 1 (fraction) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_kappa_fraction {
+            get {
+                return ResourceManager.GetString("gchem_kappa_fraction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Major elements 的本地化字符串。
+        /// </summary>
+        internal static string gchem_kind_major {
+            get {
+                return ResourceManager.GetString("gchem_kind_major", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Trace elements 的本地化字符串。
+        /// </summary>
+        internal static string gchem_kind_trace {
+            get {
+                return ResourceManager.GetString("gchem_kind_trace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Diorite 的本地化字符串。
+        /// </summary>
+        internal static string gchem_lith_diorite {
+            get {
+                return ResourceManager.GetString("gchem_lith_diorite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Gabbro 的本地化字符串。
+        /// </summary>
+        internal static string gchem_lith_gabbro {
+            get {
+                return ResourceManager.GetString("gchem_lith_gabbro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Granite 的本地化字符串。
+        /// </summary>
+        internal static string gchem_lith_granite {
+            get {
+                return ResourceManager.GetString("gchem_lith_granite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Natural log (ln) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_log_e {
+            get {
+                return ResourceManager.GetString("gchem_log_e", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Geochemistry 的本地化字符串。
+        /// </summary>
+        internal static string gchem_module_title {
+            get {
+                return ResourceManager.GetString("gchem_module_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sample data filled in: {0} samples × {1} parts. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_msg_sample_filled {
+            get {
+                return ResourceManager.GetString("gchem_msg_sample_filled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Calculate {0} → 的本地化字符串。
+        /// </summary>
+        internal static string gchem_next_calculate {
+            get {
+                return ResourceManager.GetString("gchem_next_calculate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Next: Choose denominator → 的本地化字符串。
+        /// </summary>
+        internal static string gchem_next_denominator {
+            get {
+                return ResourceManager.GetString("gchem_next_denominator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Next: Partition → 的本地化字符串。
+        /// </summary>
+        internal static string gchem_next_partition {
+            get {
+                return ResourceManager.GetString("gchem_next_partition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Next: Preprocessing → 的本地化字符串。
+        /// </summary>
+        internal static string gchem_next_preprocess {
+            get {
+                return ResourceManager.GetString("gchem_next_preprocess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No data yet 的本地化字符串。
+        /// </summary>
+        internal static string gchem_no_data {
+            get {
+                return ResourceManager.GetString("gchem_no_data", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Select all 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_all {
+            get {
+                return ResourceManager.GetString("gchem_pick_all", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Select elements 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_button {
+            get {
+                return ResourceManager.GetString("gchem_pick_button", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Clear 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_clear {
+            get {
+                return ResourceManager.GetString("gchem_pick_clear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Invert 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_invert {
+            get {
+                return ResourceManager.GetString("gchem_pick_invert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No matching elements 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_noresult {
+            get {
+                return ResourceManager.GetString("gchem_pick_noresult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Search elements, e.g. {0} … 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_search {
+            get {
+                return ResourceManager.GetString("gchem_pick_search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Select at least {0} {1} (currently {2}). 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pick_too_few {
+            get {
+                return ResourceManager.GetString("gchem_pick_too_few", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Back to center view 的本地化字符串。
+        /// </summary>
+        internal static string gchem_plot_center {
+            get {
+                return ResourceManager.GetString("gchem_plot_center", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Open in a separate window 的本地化字符串。
+        /// </summary>
+        internal static string gchem_plot_popout {
+            get {
+                return ResourceManager.GetString("gchem_plot_popout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The chart is shown in a separate window 的本地化字符串。
+        /// </summary>
+        internal static string gchem_plot_popped {
+            get {
+                return ResourceManager.GetString("gchem_plot_popped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Chart window 的本地化字符串。
+        /// </summary>
+        internal static string gchem_plot_window {
+            get {
+                return ResourceManager.GetString("gchem_plot_window", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Logarithm base 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_base {
+            get {
+                return ResourceManager.GetString("gchem_pre_base", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Re-closure 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_close {
+            get {
+                return ResourceManager.GetString("gchem_pre_close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Detection limit 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_dl {
+            get {
+                return ResourceManager.GetString("gchem_pre_dl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Replacement fraction 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_fraction {
+            get {
+                return ResourceManager.GetString("gchem_pre_fraction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Closure constant κ 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_kappa {
+            get {
+                return ResourceManager.GetString("gchem_pre_kappa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Logarithm 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_log {
+            get {
+                return ResourceManager.GetString("gchem_pre_log", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Re-close to a constant 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_reclose {
+            get {
+                return ResourceManager.GetString("gchem_pre_reclose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Zero handling 的本地化字符串。
+        /// </summary>
+        internal static string gchem_pre_zero {
+            get {
+                return ResourceManager.GetString("gchem_pre_zero", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The detection limit must be greater than 0. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_prob_dl {
+            get {
+                return ResourceManager.GetString("gchem_prob_dl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Only {0} samples would remain after removing samples with zeros; too few. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_prob_drop {
+            get {
+                return ResourceManager.GetString("gchem_prob_drop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The data contain {0} zeros ({1}); a logarithm cannot be taken of zero. Choose how to handle them. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_prob_zeros {
+            get {
+                return ResourceManager.GetString("gchem_prob_zeros", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Orthonormal basis ψ 的本地化字符串。
+        /// </summary>
+        internal static string gchem_psi_basis {
+            get {
+                return ResourceManager.GetString("gchem_psi_basis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Loading arrows 的本地化字符串。
+        /// </summary>
+        internal static string gchem_res_arrows {
+            get {
+                return ResourceManager.GetString("gchem_res_arrows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Statistics 的本地化字符串。
+        /// </summary>
+        internal static string gchem_res_stats {
+            get {
+                return ResourceManager.GetString("gchem_res_stats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} coordinates 的本地化字符串。
+        /// </summary>
+        internal static string gchem_result_table_title {
+            get {
+                return ResourceManager.GetString("gchem_result_table_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Custom 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_custom {
+            get {
+                return ResourceManager.GetString("gchem_sbp_custom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Custom SBP 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_custom_basis {
+            get {
+                return ResourceManager.GetString("gchem_sbp_custom_basis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 B{0} needs both a + group and a − group. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_err_both {
+            get {
+                return ResourceManager.GetString("gchem_sbp_err_both", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The number of balances must be {0}. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_err_count {
+            get {
+                return ResourceManager.GetString("gchem_sbp_err_count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The parts of B{0} must be exactly one group produced by an earlier balance. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_err_group {
+            get {
+                return ResourceManager.GetString("gchem_sbp_err_group", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Some groups of parts are still unsplit. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_err_unsplit {
+            get {
+                return ResourceManager.GetString("gchem_sbp_err_unsplit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Click a cell to cycle + / − / ·; presets turn into “Custom” automatically. The first row must contain all parts; each later row can only split an existing group. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_help {
+            get {
+                return ResourceManager.GetString("gchem_sbp_help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Invalid: {0} 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_invalid {
+            get {
+                return ResourceManager.GetString("gchem_sbp_invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Updates live with the matrix 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_live {
+            get {
+                return ResourceManager.GetString("gchem_sbp_live", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 SBP matrix 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_matrix {
+            get {
+                return ResourceManager.GetString("gchem_sbp_matrix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sequential binary partition (SBP) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_title {
+            get {
+                return ResourceManager.GetString("gchem_sbp_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Cluster tree 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_tree {
+            get {
+                return ResourceManager.GetString("gchem_sbp_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balance tree preview 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_tree_title {
+            get {
+                return ResourceManager.GetString("gchem_sbp_tree_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Valid sequential binary partition. 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_valid {
+            get {
+                return ResourceManager.GetString("gchem_sbp_valid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Valid sequential binary partition 的本地化字符串。
+        /// </summary>
+        internal static string gchem_sbp_valid_short {
+            get {
+                return ResourceManager.GetString("gchem_sbp_valid_short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Balances 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_balances {
+            get {
+                return ResourceManager.GetString("gchem_stat_balances", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Basis 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_basis {
+            get {
+                return ResourceManager.GetString("gchem_stat_basis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_den {
+            get {
+                return ResourceManager.GetString("gchem_stat_den", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Best denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_den_best {
+            get {
+                return ResourceManager.GetString("gchem_stat_den_best", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Total variance of denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_den_var {
+            get {
+                return ResourceManager.GetString("gchem_stat_den_var", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 , {0} samples removed 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_dropped {
+            get {
+                return ResourceManager.GetString("gchem_stat_dropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Failed 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_fail {
+            get {
+                return ResourceManager.GetString("gchem_stat_fail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Mean r ({0}) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_meanr_after {
+            get {
+                return ResourceManager.GetString("gchem_stat_meanr_after", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Mean r (raw) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_meanr_raw {
+            get {
+                return ResourceManager.GetString("gchem_stat_meanr_raw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Negative correlations ({0}) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_neg_after {
+            get {
+                return ResourceManager.GetString("gchem_stat_neg_after", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Negative correlations (raw) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_neg_raw {
+            get {
+                return ResourceManager.GetString("gchem_stat_neg_raw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Basis orthogonality check 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_orth {
+            get {
+                return ResourceManager.GetString("gchem_stat_orth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Max deviation 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_orth_dev {
+            get {
+                return ResourceManager.GetString("gchem_stat_orth_dev", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Output coordinates 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_output {
+            get {
+                return ResourceManager.GetString("gchem_stat_output", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Passed 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_pass {
+            get {
+                return ResourceManager.GetString("gchem_stat_pass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 PC1 variance 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_pc1 {
+            get {
+                return ResourceManager.GetString("gchem_stat_pc1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 PC1 + PC2 variance 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_pc12 {
+            get {
+                return ResourceManager.GetString("gchem_stat_pc12", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Zeros replaced 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_replaced {
+            get {
+                return ResourceManager.GetString("gchem_stat_replaced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Samples × parts 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_samples_parts {
+            get {
+                return ResourceManager.GetString("gchem_stat_samples_parts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Max |Σ clr| 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_sumdev {
+            get {
+                return ResourceManager.GetString("gchem_stat_sumdev", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似  items 的本地化字符串。
+        /// </summary>
+        internal static string gchem_stat_unit_count {
+            get {
+                return ResourceManager.GetString("gchem_stat_unit_count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Data 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_data {
+            get {
+                return ResourceManager.GetString("gchem_step_data", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Input data 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_data_title {
+            get {
+                return ResourceManager.GetString("gchem_step_data_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Choose the denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_den_title {
+            get {
+                return ResourceManager.GetString("gchem_step_den_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Denominator 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_denominator {
+            get {
+                return ResourceManager.GetString("gchem_step_denominator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Partition 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_partition {
+            get {
+                return ResourceManager.GetString("gchem_step_partition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Preprocessing 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_preprocess {
+            get {
+                return ResourceManager.GetString("gchem_step_preprocess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Result 的本地化字符串。
+        /// </summary>
+        internal static string gchem_step_result {
+            get {
+                return ResourceManager.GetString("gchem_step_result", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Additive log-ratio 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_alr {
+            get {
+                return ResourceManager.GetString("gchem_tool_alr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Concentration–Area 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_ca {
+            get {
+                return ResourceManager.GetString("gchem_tool_ca", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Centered log-ratio 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_clr {
+            get {
+                return ResourceManager.GetString("gchem_tool_clr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Isometric log-ratio 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_ilr {
+            get {
+                return ResourceManager.GetString("gchem_tool_ilr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Local Singularity 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_lsa {
+            get {
+                return ResourceManager.GetString("gchem_tool_lsa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Multifractal Spectrum 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_mfs {
+            get {
+                return ResourceManager.GetString("gchem_tool_mfs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Power Spectrum–Area 的本地化字符串。
+        /// </summary>
+        internal static string gchem_tool_sa {
+            get {
+                return ResourceManager.GetString("gchem_tool_sa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Ungrouped 的本地化字符串。
+        /// </summary>
+        internal static string gchem_ungrouped {
+            get {
+                return ResourceManager.GetString("gchem_ungrouped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Remove samples with zeros 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_drop {
+            get {
+                return ResourceManager.GetString("gchem_zero_drop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Remove samples with zeros 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_drop_short {
+            get {
+                return ResourceManager.GetString("gchem_zero_drop_short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Multiplicative replacement (recommended) 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_mr {
+            get {
+                return ResourceManager.GetString("gchem_zero_mr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Multiplicative replacement 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_mr_short {
+            get {
+                return ResourceManager.GetString("gchem_zero_mr_short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Do not handle 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_none {
+            get {
+                return ResourceManager.GetString("gchem_zero_none", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Zeros not handled 的本地化字符串。
+        /// </summary>
+        internal static string gchem_zero_none_short {
+            get {
+                return ResourceManager.GetString("gchem_zero_none_short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Extra 的本地化字符串。
         /// </summary>
         internal static string geo_additional_formula_badge {
@@ -7713,6 +9576,24 @@ namespace GeoChemistryNexus.Data.Language {
         internal static string geo_label_custom_chip {
             get {
                 return ResourceManager.GetString("geo_label_custom_chip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Loading the help document… 的本地化字符串。
+        /// </summary>
+        internal static string geo_loading_help {
+            get {
+                return ResourceManager.GetString("geo_loading_help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Preparing the calculation workspace… 的本地化字符串。
+        /// </summary>
+        internal static string geo_loading_workspace {
+            get {
+                return ResourceManager.GetString("geo_loading_workspace", resourceCulture);
             }
         }
         
@@ -11191,6 +13072,24 @@ namespace GeoChemistryNexus.Data.Language {
         }
         
         /// <summary>
+        ///   查找类似 Start calculation 的本地化字符串。
+        /// </summary>
+        internal static string min_norm_btn_enter {
+            get {
+                return ResourceManager.GetString("min_norm_btn_enter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Normative mineral calculation 的本地化字符串。
+        /// </summary>
+        internal static string min_norm_module_title {
+            get {
+                return ResourceManager.GetString("min_norm_module_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Minimize 的本地化字符串。
         /// </summary>
         internal static string minimize {
@@ -11412,6 +13311,15 @@ namespace GeoChemistryNexus.Data.Language {
         internal static string new_template {
             get {
                 return ResourceManager.GetString("new_template", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 New version 的本地化字符串。
+        /// </summary>
+        internal static string new_version {
+            get {
+                return ResourceManager.GetString("new_version", resourceCulture);
             }
         }
         
@@ -11700,6 +13608,15 @@ namespace GeoChemistryNexus.Data.Language {
         internal static string niggli_diagnostic_details {
             get {
                 return ResourceManager.GetString("niggli_diagnostic_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The Barth–Niggli molecular norm (Catanorm) was proposed by the Swiss petrologist Paul Niggli (1948) and by Tom F. W. Barth (1948). Unlike the CIPW norm, which is reported in weight percent, the Niggli system uses cation equivalent percentages as its base. This reduces the bias that heavy elements such as Fe introduce into volume proportions, so the result lies closer to the modal mineral volume percentages seen in thin section. 的本地化字符串。
+        /// </summary>
+        internal static string niggli_doc_description {
+            get {
+                return ResourceManager.GetString("niggli_doc_description", resourceCulture);
             }
         }
         
@@ -16094,6 +18011,15 @@ namespace GeoChemistryNexus.Data.Language {
         }
         
         /// <summary>
+        ///   查找类似 Already the latest version. No update needed. 的本地化字符串。
+        /// </summary>
+        internal static string template_already_latest_version {
+            get {
+                return ResourceManager.GetString("template_already_latest_version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Template Style 的本地化字符串。
         /// </summary>
         internal static string template_card_appearance {
@@ -16180,6 +18106,24 @@ namespace GeoChemistryNexus.Data.Language {
         internal static string template_demote_success {
             get {
                 return ResourceManager.GetString("template_demote_success", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Apply this choice to the remaining conflicts 的本地化字符串。
+        /// </summary>
+        internal static string template_import_apply_to_remaining_conflicts {
+            get {
+                return ResourceManager.GetString("template_import_apply_to_remaining_conflicts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Skip 的本地化字符串。
+        /// </summary>
+        internal static string template_import_skip {
+            get {
+                return ResourceManager.GetString("template_import_skip", resourceCulture);
             }
         }
         

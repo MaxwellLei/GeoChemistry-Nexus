@@ -461,7 +461,7 @@ namespace GeoChemistryNexus.Services
                         {
                             steps.Add(new CalculationStep
                             {
-                                Name = "T(K)",
+                                Name = ResolveMainResultLabel(fullEntity),
                                 Value = simpleResult.AsNumber().ToString("F2"),
                                 IsResult = true
                             });
@@ -498,6 +498,38 @@ namespace GeoChemistryNexus.Services
 
             CalculationStepHelper.ApplyGroupVisibility(steps);
             return steps;
+        }
+
+        private static string ResolveMainResultLabel(GeothermometerEntity entity)
+        {
+            var headers = entity.Headers;
+            var exampleRow = entity.ExampleRow;
+            if (!string.IsNullOrWhiteSpace(entity.FormulaName) && headers != null && exampleRow != null)
+            {
+                int columnCount = Math.Min(headers.Count, exampleRow.Count);
+                for (int column = 0; column < columnCount; column++)
+                {
+                    string? formula = exampleRow[column]?.Trim();
+                    if (formula == null || !formula.StartsWith('='))
+                        continue;
+
+                    int argumentStart = formula.IndexOf('(');
+                    if (argumentStart < 2 || !string.Equals(formula[1..argumentStart].Trim(),
+                            entity.FormulaName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    string? header = headers[column]?.Trim();
+                    if (string.IsNullOrEmpty(header))
+                        continue;
+
+                    string? unit = entity.Units?.ElementAtOrDefault(column)?.Trim();
+                    return string.IsNullOrEmpty(unit) || header.EndsWith($"({unit})", StringComparison.Ordinal)
+                        ? header
+                        : $"{header} ({unit})";
+                }
+            }
+
+            return LanguageService.GetString("calculation_results", "Calculation results");
         }
 
         /// <summary>
@@ -796,6 +828,30 @@ namespace GeoChemistryNexus.Services
             return SaveEntity(entity);
         }
 
+        internal static bool UpdateSelectedOfficialTemplate(GeothermometerEntity imported)
+        {
+            var database = GeothermometerDatabaseService.Instance;
+            lock (_registryLock)
+            {
+                var existing = database.GetEntity(imported.Id);
+                if (existing is not { IsOfficial: true, IsInstalled: true } ||
+                    !string.Equals(existing.PluginId, imported.PluginId, StringComparison.Ordinal))
+                    throw new InvalidDataException("找不到已下载的官方温压计模板。");
+
+                // 用与实际数据库相同的空值和空白处理，原样回导时不标记为待发布。
+                using (var store = database.GetDatabase())
+                    imported = store.Mapper.ToObject<GeothermometerEntity>(store.Mapper.ToDocument(imported));
+
+                if (GeothermometerDatabaseService.ComputeEntityHash(existing) ==
+                    GeothermometerDatabaseService.ComputeEntityHash(imported))
+                    return false;
+
+                imported.ServerHash = existing.ServerHash ?? string.Empty;
+                SaveEntity(imported);
+                return true;
+            }
+        }
+
         /// <summary>
         /// 转换后的目标 PluginId：随机部分保持不变，只改变前缀（official_ / custom_）
         /// </summary>
@@ -1045,13 +1101,14 @@ namespace GeoChemistryNexus.Services
                     ["ScriptFile"] = $"{entity.PluginId}.js"
                 };
 
-                // 单位（格式 1.3）：没有任何单位时不写入，旧模板导出内容保持原样
-                if (CommaSeparatedListHelper.HasAnyUnit(entity.Units))
-                    exportMeta["Units"] = entity.Units;
+                // 统一 ZIP 导入、导出与内容哈希对空值的处理。
+                var exportUnits = CommaSeparatedListHelper.NormalizeUnits(entity.Headers, entity.Units);
+                if (exportUnits.Count > 0)
+                    exportMeta["Units"] = exportUnits;
 
-                // 附加示例行（格式 1.3）：只有第 2 条起仍有示例时才写入，单行示例的模板导出内容保持原样
-                if (GeoTExampleHelper.HasAny(entity.ExtraExampleRows))
-                    exportMeta["ExtraExampleRows"] = entity.ExtraExampleRows;
+                var exportExtraExampleRows = GeoTExampleHelper.NormalizeExtraRows(entity.Headers, entity.ExtraExampleRows);
+                if (exportExtraExampleRows.Count > 0)
+                    exportMeta["ExtraExampleRows"] = exportExtraExampleRows;
 
                 // 分组标题（格式 1.3）：没有任何分组时不写入，旧模板导出内容保持原样
                 if (GeoTLocalizationHelper.HasAnyGroup(entity.Groups))
@@ -1151,13 +1208,15 @@ namespace GeoChemistryNexus.Services
 
                 // 服务器下载：原样保留 PluginId。
                 // 用户导入：始终作为自定义温压计，沿用包里 PluginId 的随机部分（相同标识视为同一个包，由调用方提示覆盖），
-                // 只把前缀固定为 custom_，因此不会覆盖在线温压计；标识不合法时重新生成。
+                // 只把前缀固定为 custom_，因此不会覆盖在线温压计；旧包的不合法标识也须稳定映射。
                 string pluginId = plugin.Id;
+                bool hasLegacyId = false;
                 if (!keepPluginIdentity)
                 {
                     pluginId = ContentPackageIdHelper.WithOrigin(plugin.Id, false);
-                    if (!ContentPackageIdHelper.IsValid(pluginId))
-                        pluginId = ContentPackageIdHelper.CreateNew(false);
+                    hasLegacyId = !ContentPackageIdHelper.IsValid(pluginId);
+                    if (hasLegacyId)
+                        pluginId = ContentPackageIdHelper.Compose(GeothermometerDatabaseService.GenerateId(pluginId).ToString("N"), false);
                 }
 
                 // 加载 JS 脚本
@@ -1227,6 +1286,8 @@ namespace GeoChemistryNexus.Services
                         : string.Empty
                 };
                 GeoTLocalizationHelper.Normalize(entity);
+                if (hasLegacyId)
+                    RestoreLegacyImportIdentity(entity);
                 entity.FileHash = GeothermometerDatabaseService.ComputeEntityHash(entity);
                 if (keepPluginIdentity)
                     entity.ServerHash = entity.FileHash;
@@ -1260,8 +1321,26 @@ namespace GeoChemistryNexus.Services
             }
         }
 
+        private static void RestoreLegacyImportIdentity(GeothermometerEntity imported)
+        {
+            var database = GeothermometerDatabaseService.Instance;
+            if (database.GetEntity(imported.Id) != null)
+                return;
+
+            // 旧版为这类包随机分配标识。用当时分配的标识计算哈希，识别已经导入过的原包。
+            var existing = database.GetSummaries(isOfficial: false).FirstOrDefault(candidate =>
+                string.Equals(candidate.FormulaName, imported.FormulaName, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(candidate.FileHash, GeothermometerDatabaseService.ComputeEntityHash(imported, candidate.PluginId),
+                    StringComparison.OrdinalIgnoreCase));
+            if (existing == null)
+                return;
+
+            imported.Id = existing.Id;
+            imported.PluginId = existing.PluginId;
+        }
+
         /// <summary>
-        /// 获取本地已存在的同标识温压计摘要（导入包的 PluginId 相同即视为同一个包，导入前据此提示覆盖）
+        /// 获取本地已存在的同标识温压计（导入前据此提示覆盖）。
         /// </summary>
         public static GeothermometerEntity? FindExistingForImport(GeothermometerEntity imported)
             => imported == null ? null : GeothermometerDatabaseService.Instance.GetEntity(imported.Id);

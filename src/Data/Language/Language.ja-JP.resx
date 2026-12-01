@@ -1483,6 +1483,12 @@
   <data name="deselect" xml:space="preserve">
     <value>選択解除</value>
   </data>
+  <data name="template_import_skip" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
+  <data name="template_import_apply_to_remaining_conflicts" xml:space="preserve">
+    <value>残りの重複にも同じ操作を適用する</value>
+  </data>
   <data name="overwrite" xml:space="preserve">
     <value>上書き</value>
   </data>
@@ -1605,6 +1611,12 @@
   </data>
   <data name="geo_msg_batch_sync_tooltip" xml:space="preserve">
     <value>未インストールのテンプレート {0} 個と更新可能なテンプレート {1} 個が検出されました。クリックしてすべて更新します。</value>
+  </data>
+  <data name="geo_loading_workspace" xml:space="preserve">
+    <value>計算画面を準備しています…</value>
+  </data>
+  <data name="geo_loading_help" xml:space="preserve">
+    <value>ヘルプ文書を読み込んでいます…</value>
   </data>
   <data name="geo_help_no_doc_text" xml:space="preserve">
     <value>ヘルプドキュメントはありません。</value>
@@ -5252,5 +5264,641 @@
   </data>
   <data name="template_save_location_required" xml:space="preserve">
     <value>テンプレートの保存先を選択してください。</value>
+  </data>
+  <data name="gchem_col_sample" xml:space="preserve">
+    <value>試料</value>
+  </data>
+  <data name="cipw_doc_description" xml:space="preserve">
+    <value>CIPW ノルム計算（CIPW Norm）は、Cross、Iddings、Pirsson、Washington の 4 人の岩石学者が 1902 年に提案した岩石化学の計算法です。全岩の主要元素酸化物の分析値を、決まった優先順位で理想化したノルム鉱物へ分配し、岩石の分類と比較に用います。</value>
+  </data>
+  <data name="existing" xml:space="preserve">
+    <value>既存のバージョン</value>
+  </data>
+  <data name="gchem_btn_back_tools" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="gchem_btn_clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="gchem_btn_export" xml:space="preserve">
+    <value>結果を書き出す</value>
+  </data>
+  <data name="gchem_btn_help" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="gchem_btn_next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="gchem_btn_open" xml:space="preserve">
+    <value>計算を開始</value>
+  </data>
+  <data name="gchem_btn_prev" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="gchem_btn_sample" xml:space="preserve">
+    <value>例</value>
+  </data>
+  <data name="gchem_chart_alr_scatter" xml:space="preserve">
+    <value>ALR 座標の散布図</value>
+  </data>
+  <data name="gchem_chart_balance_axis" xml:space="preserve">
+    <value>バランス値（{0} スケール）</value>
+  </data>
+  <data name="gchem_chart_best" xml:space="preserve">
+    <value>最適</value>
+  </data>
+  <data name="gchem_chart_clr_biplot" xml:space="preserve">
+    <value>CLR バイプロット</value>
+  </data>
+  <data name="gchem_chart_corr_alr" xml:space="preserve">
+    <value>相関行列：原データと ALR</value>
+  </data>
+  <data name="gchem_chart_corr_clr" xml:space="preserve">
+    <value>相関行列：原データと CLR</value>
+  </data>
+  <data name="gchem_chart_den_axis" xml:space="preserve">
+    <value>分母にしたときの対数比の総分散 Σ var ln(xⱼ/xₖ)。小さいほど安定</value>
+  </data>
+  <data name="gchem_chart_denominator" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_chart_ilr_box" xml:space="preserve">
+    <value>バランス値のグループ別分布</value>
+  </data>
+  <data name="gchem_chart_ilr_tree" xml:space="preserve">
+    <value>バランス樹形図（SBP）</value>
+  </data>
+  <data name="gchem_chart_no_zeros" xml:space="preserve">
+    <value>ゼロ値なし</value>
+  </data>
+  <data name="gchem_chart_sums_axis" xml:space="preserve">
+    <value>合計（{0}）</value>
+  </data>
+  <data name="gchem_chart_sums_title" xml:space="preserve">
+    <value>各試料の成分合計の分布（ゼロ値の置換前）</value>
+  </data>
+  <data name="gchem_chart_tree_hint" xml:space="preserve">
+    <value>μ はそのバランスの試料平均</value>
+  </data>
+  <data name="gchem_chart_zero_title" xml:space="preserve">
+    <value>各成分のゼロ値（検出限界未満）の個数</value>
+  </data>
+  <data name="gchem_closure_kappa" xml:space="preserve">
+    <value>閉包 κ = {0}</value>
+  </data>
+  <data name="gchem_closure_off" xml:space="preserve">
+    <value>再閉包しない</value>
+  </data>
+  <data name="gchem_col_best" xml:space="preserve">
+    <value>最適</value>
+  </data>
+  <data name="gchem_col_lithology" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="gchem_col_part" xml:space="preserve">
+    <value>成分</value>
+  </data>
+  <data name="gchem_col_selected" xml:space="preserve">
+    <value>現在の選択</value>
+  </data>
+  <data name="gchem_col_total_variance" xml:space="preserve">
+    <value>対数比の総分散</value>
+  </data>
+  <data name="gchem_corr_after" xml:space="preserve">
+    <value>{0} の後</value>
+  </data>
+  <data name="gchem_corr_mean" xml:space="preserve">
+    <value>平均 r = {0}</value>
+  </data>
+  <data name="gchem_corr_raw" xml:space="preserve">
+    <value>原データ（閉包）</value>
+  </data>
+  <data name="gchem_data_summary" xml:space="preserve">
+    <value>{0} · 試料 {1} × 成分 {2}</value>
+  </data>
+  <data name="gchem_data_summary_nozeros" xml:space="preserve">
+    <value>· ゼロ値なし</value>
+  </data>
+  <data name="gchem_data_summary_zeros" xml:space="preserve">
+    <value>· ゼロ値 {0} 個</value>
+  </data>
+  <data name="gchem_delta" xml:space="preserve">
+    <value>δ = {0} {1}</value>
+  </data>
+  <data name="gchem_den_auto" xml:space="preserve">
+    <value>自動（総分散が最小）</value>
+  </data>
+  <data name="gchem_den_hint" xml:space="preserve">
+    <value>右の図の各棒は、その成分を分母にしたときの対数比の総分散です。棒をクリックすると分母を切り替えられます。</value>
+  </data>
+  <data name="gchem_den_is_best" xml:space="preserve">
+    <value>現在の分母 {0} は総分散が最小の成分です（最適）。</value>
+  </data>
+  <data name="gchem_den_label" xml:space="preserve">
+    <value>分母 {0}</value>
+  </data>
+  <data name="gchem_den_not_best" xml:space="preserve">
+    <value>現在の分母：{0}。総分散が最小なのは {1} です。</value>
+  </data>
+  <data name="gchem_den_part" xml:space="preserve">
+    <value>分母の成分</value>
+  </data>
+  <data name="gchem_doc_h_inputs" xml:space="preserve">
+    <value>入力データ</value>
+  </data>
+  <data name="gchem_doc_h_notes" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="gchem_doc_h_outputs" xml:space="preserve">
+    <value>出力</value>
+  </data>
+  <data name="gchem_doc_h_params" xml:space="preserve">
+    <value>パラメータ</value>
+  </data>
+  <data name="gchem_doc_h_principle" xml:space="preserve">
+    <value>原理</value>
+  </data>
+  <data name="gchem_doc_h_reference" xml:space="preserve">
+    <value>参考文献</value>
+  </data>
+  <data name="gchem_doc_h_scenes" xml:space="preserve">
+    <value>用途</value>
+  </data>
+  <data name="gchem_doc_h_summary" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="gchem_doc_placeholder" xml:space="preserve">
+    <value>このツールはまだ使えません。今後のバージョンで追加されます。</value>
+  </data>
+  <data name="gchem_err_few_samples" xml:space="preserve">
+    <value>試料は少なくとも {0} 件必要です。表には {1} 件しかありません。</value>
+  </data>
+  <data name="gchem_err_groups" xml:space="preserve">
+    <value>グループは {0} 件あります。使えるのは最大 {1} 件です。</value>
+  </data>
+  <data name="gchem_err_negative" xml:space="preserve">
+    <value>{0} 行目の {1} が負の数です：「{2}」。</value>
+  </data>
+  <data name="gchem_err_not_number" xml:space="preserve">
+    <value>{0} 行目の {1} は数値ではありません：「{2}」。</value>
+  </data>
+  <data name="gchem_exp_alr_chart" xml:space="preserve">
+    <value>座標の散布図</value>
+  </data>
+  <data name="gchem_exp_alr_coords" xml:space="preserve">
+    <value>ALR 座標表</value>
+  </data>
+  <data name="gchem_exp_alr_den" xml:space="preserve">
+    <value>分母の評価表</value>
+  </data>
+  <data name="gchem_exp_browse" xml:space="preserve">
+    <value>参照…</value>
+  </data>
+  <data name="gchem_exp_busy_btn" xml:space="preserve">
+    <value>書き出し中…</value>
+  </data>
+  <data name="gchem_exp_cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="gchem_exp_clr_chart" xml:space="preserve">
+    <value>CLR バイプロット</value>
+  </data>
+  <data name="gchem_exp_clr_coords" xml:space="preserve">
+    <value>CLR 座標表</value>
+  </data>
+  <data name="gchem_exp_corr" xml:space="preserve">
+    <value>相関行列（原データ / 変換後）</value>
+  </data>
+  <data name="gchem_exp_count" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="gchem_exp_done" xml:space="preserve">
+    <value>{0} 個のファイルを書き出しました。</value>
+  </data>
+  <data name="gchem_exp_err_folder" xml:space="preserve">
+    <value>保存先を選択してください。</value>
+  </data>
+  <data name="gchem_exp_err_none" xml:space="preserve">
+    <value>書き出す項目を少なくとも一つ選んでください。</value>
+  </data>
+  <data name="gchem_exp_err_prefix" xml:space="preserve">
+    <value>ファイル名の接頭辞が空か、使えない文字を含んでいます。</value>
+  </data>
+  <data name="gchem_exp_files" xml:space="preserve">
+    <value>作成されるファイル</value>
+  </data>
+  <data name="gchem_exp_folder" xml:space="preserve">
+    <value>保存先</value>
+  </data>
+  <data name="gchem_exp_ilr_chart" xml:space="preserve">
+    <value>バランス樹形図</value>
+  </data>
+  <data name="gchem_exp_ilr_coords" xml:space="preserve">
+    <value>ILR バランス値表</value>
+  </data>
+  <data name="gchem_exp_ilr_sbp" xml:space="preserve">
+    <value>SBP 行列と正規直交基底 ψ</value>
+  </data>
+  <data name="gchem_exp_items" xml:space="preserve">
+    <value>書き出す内容</value>
+  </data>
+  <data name="gchem_exp_none_selected" xml:space="preserve">
+    <value>書き出す内容が選ばれていません</value>
+  </data>
+  <data name="gchem_exp_open_folder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="gchem_exp_params" xml:space="preserve">
+    <value>パラメータの記録</value>
+  </data>
+  <data name="gchem_exp_prefix" xml:space="preserve">
+    <value>ファイル名の接頭辞</value>
+  </data>
+  <data name="gchem_exp_save" xml:space="preserve">
+    <value>保存の設定</value>
+  </data>
+  <data name="gchem_exp_select_all" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="gchem_exp_select_none" xml:space="preserve">
+    <value>すべて解除</value>
+  </data>
+  <data name="gchem_exp_status_busy" xml:space="preserve">
+    <value>ファイルを書き出しています…</value>
+  </data>
+  <data name="gchem_exp_status_done" xml:space="preserve">
+    <value>{0} 個のファイルを書き出しました</value>
+  </data>
+  <data name="gchem_exp_status_idle" xml:space="preserve">
+    <value>{0} 個のファイルを書き出します</value>
+  </data>
+  <data name="gchem_exp_title" xml:space="preserve">
+    <value>{0} の結果を書き出す</value>
+  </data>
+  <data name="gchem_fig_closed" xml:space="preserve">
+    <value>閉包成分（Σ = 100）</value>
+  </data>
+  <data name="gchem_fig_clr" xml:space="preserve">
+    <value>CLR（Σ = 0）</value>
+  </data>
+  <data name="gchem_fig_denominator" xml:space="preserve">
+    <value>分母 x_D</value>
+  </data>
+  <data name="gchem_fig_ilr_1" xml:space="preserve">
+    <value>D 成分 → D−1 バランス</value>
+  </data>
+  <data name="gchem_fig_ilr_2" xml:space="preserve">
+    <value>基底ベクトルは互いに直交</value>
+  </data>
+  <data name="gchem_group_closure" xml:space="preserve">
+    <value>閉包効果の補正</value>
+  </data>
+  <data name="gchem_group_fractal" xml:space="preserve">
+    <value>フラクタル</value>
+  </data>
+  <data name="gchem_grp_hfse" xml:space="preserve">
+    <value>HFSE</value>
+  </data>
+  <data name="gchem_grp_hree" xml:space="preserve">
+    <value>HREE</value>
+  </data>
+  <data name="gchem_grp_lile" xml:space="preserve">
+    <value>LILE</value>
+  </data>
+  <data name="gchem_grp_lree" xml:space="preserve">
+    <value>LREE</value>
+  </data>
+  <data name="gchem_grp_major" xml:space="preserve">
+    <value>主要酸化物</value>
+  </data>
+  <data name="gchem_grp_mree" xml:space="preserve">
+    <value>MREE</value>
+  </data>
+  <data name="gchem_grp_other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="gchem_grp_tm" xml:space="preserve">
+    <value>遷移金属</value>
+  </data>
+  <data name="gchem_hint_paste" xml:space="preserve">
+    <value>表にデータを貼り付けます（Ctrl+V）。列は {0}：試料、グループ、成分 {1} 個です。</value>
+  </data>
+  <data name="gchem_hint_ready" xml:space="preserve">
+    <value>データの準備ができました。</value>
+  </data>
+  <data name="gchem_hint_zeros" xml:space="preserve">
+    <value>データにゼロ値が {0} 個あります（{1}）。</value>
+  </data>
+  <data name="gchem_kappa_fraction" xml:space="preserve">
+    <value>1（比率）</value>
+  </data>
+  <data name="gchem_kind_major" xml:space="preserve">
+    <value>主要元素</value>
+  </data>
+  <data name="gchem_kind_trace" xml:space="preserve">
+    <value>微量元素</value>
+  </data>
+  <data name="gchem_lith_diorite" xml:space="preserve">
+    <value>閃緑岩</value>
+  </data>
+  <data name="gchem_lith_gabbro" xml:space="preserve">
+    <value>斑れい岩</value>
+  </data>
+  <data name="gchem_lith_granite" xml:space="preserve">
+    <value>花崗岩</value>
+  </data>
+  <data name="gchem_log_e" xml:space="preserve">
+    <value>自然対数 ln</value>
+  </data>
+  <data name="gchem_module_title" xml:space="preserve">
+    <value>地球化学</value>
+  </data>
+  <data name="gchem_msg_sample_filled" xml:space="preserve">
+    <value>例のデータを入れました：試料 {0} × 成分 {1}。</value>
+  </data>
+  <data name="gchem_calc_running" xml:space="preserve">
+    <value>変換を計算しています…</value>
+  </data>
+  <data name="gchem_calc_rendering" xml:space="preserve">
+    <value>グラフと結果表を作成しています…</value>
+  </data>
+  <data name="gchem_next_calculate" xml:space="preserve">
+    <value>{0} を計算 →</value>
+  </data>
+  <data name="gchem_next_denominator" xml:space="preserve">
+    <value>次へ：分母を選ぶ →</value>
+  </data>
+  <data name="gchem_next_partition" xml:space="preserve">
+    <value>次へ：区分を決める →</value>
+  </data>
+  <data name="gchem_next_preprocess" xml:space="preserve">
+    <value>次へ：前処理 →</value>
+  </data>
+  <data name="gchem_no_data" xml:space="preserve">
+    <value>データがまだありません</value>
+  </data>
+  <data name="gchem_pick_all" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="gchem_pick_button" xml:space="preserve">
+    <value>元素を選ぶ</value>
+  </data>
+  <data name="gchem_pick_clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="gchem_pick_invert" xml:space="preserve">
+    <value>選択を反転</value>
+  </data>
+  <data name="gchem_pick_noresult" xml:space="preserve">
+    <value>一致する元素がありません</value>
+  </data>
+  <data name="gchem_pick_search" xml:space="preserve">
+    <value>元素を検索（例：{0}）…</value>
+  </data>
+  <data name="gchem_pick_too_few" xml:space="preserve">
+    <value>{1} は少なくとも {0} 個選んでください（現在 {2}）。</value>
+  </data>
+  <data name="gchem_plot_center" xml:space="preserve">
+    <value>表示の中心に戻す</value>
+  </data>
+  <data name="gchem_plot_popout" xml:space="preserve">
+    <value>別ウィンドウで開く</value>
+  </data>
+  <data name="gchem_plot_popped" xml:space="preserve">
+    <value>グラフは別ウィンドウに表示されています</value>
+  </data>
+  <data name="gchem_plot_window" xml:space="preserve">
+    <value>グラフの別ウィンドウ</value>
+  </data>
+  <data name="gchem_pre_base" xml:space="preserve">
+    <value>対数の底</value>
+  </data>
+  <data name="gchem_pre_close" xml:space="preserve">
+    <value>再閉包</value>
+  </data>
+  <data name="gchem_pre_dl" xml:space="preserve">
+    <value>検出限界</value>
+  </data>
+  <data name="gchem_pre_fraction" xml:space="preserve">
+    <value>置換割合</value>
+  </data>
+  <data name="gchem_pre_kappa" xml:space="preserve">
+    <value>閉包定数 κ</value>
+  </data>
+  <data name="gchem_pre_log" xml:space="preserve">
+    <value>対数</value>
+  </data>
+  <data name="gchem_pre_reclose" xml:space="preserve">
+    <value>定数へ再閉包する</value>
+  </data>
+  <data name="gchem_pre_zero" xml:space="preserve">
+    <value>ゼロ値の処理</value>
+  </data>
+  <data name="gchem_prob_dl" xml:space="preserve">
+    <value>検出限界は 0 より大きくしてください。</value>
+  </data>
+  <data name="gchem_prob_drop" xml:space="preserve">
+    <value>ゼロ値を含む試料を除くと {0} 件しか残らず、少なすぎます。</value>
+  </data>
+  <data name="gchem_prob_zeros" xml:space="preserve">
+    <value>データにゼロ値が {0} 個あります（{1}）。対数はゼロを取れないので、処理方法を選んでください。</value>
+  </data>
+  <data name="gchem_psi_basis" xml:space="preserve">
+    <value>正規直交基底 ψ</value>
+  </data>
+  <data name="gchem_res_arrows" xml:space="preserve">
+    <value>負荷量の矢印</value>
+  </data>
+  <data name="gchem_res_stats" xml:space="preserve">
+    <value>統計情報</value>
+  </data>
+  <data name="gchem_result_table_title" xml:space="preserve">
+    <value>{0} 座標表</value>
+  </data>
+  <data name="gchem_sbp_custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="gchem_sbp_custom_basis" xml:space="preserve">
+    <value>カスタム SBP</value>
+  </data>
+  <data name="gchem_sbp_err_both" xml:space="preserve">
+    <value>B{0} には + 側と − 側の両方が必要です。</value>
+  </data>
+  <data name="gchem_sbp_err_count" xml:space="preserve">
+    <value>バランスの数は {0} でなければなりません。</value>
+  </data>
+  <data name="gchem_sbp_err_group" xml:space="preserve">
+    <value>B{0} の成分は、それより前のバランスが分けた一つの組と一致していなければなりません。</value>
+  </data>
+  <data name="gchem_sbp_err_unsplit" xml:space="preserve">
+    <value>まだ分割されていない成分グループがあります。</value>
+  </data>
+  <data name="gchem_sbp_help" xml:space="preserve">
+    <value>セルをクリックすると + / − / · が切り替わり、プリセットは自動で「カスタム」になります。1 行目は全成分を含め、それ以降の各行は既にある一つの組だけを分割できます。</value>
+  </data>
+  <data name="gchem_sbp_invalid" xml:space="preserve">
+    <value>無効：{0}</value>
+  </data>
+  <data name="gchem_sbp_live" xml:space="preserve">
+    <value>行列に合わせて即時更新</value>
+  </data>
+  <data name="gchem_sbp_matrix" xml:space="preserve">
+    <value>SBP 行列</value>
+  </data>
+  <data name="gchem_sbp_title" xml:space="preserve">
+    <value>逐次二分分割（SBP）</value>
+  </data>
+  <data name="gchem_sbp_tree" xml:space="preserve">
+    <value>クラスター樹形図</value>
+  </data>
+  <data name="gchem_sbp_tree_title" xml:space="preserve">
+    <value>バランス樹形図のプレビュー</value>
+  </data>
+  <data name="gchem_sbp_valid" xml:space="preserve">
+    <value>正しい逐次二分です。</value>
+  </data>
+  <data name="gchem_sbp_valid_short" xml:space="preserve">
+    <value>正しい逐次二分</value>
+  </data>
+  <data name="gchem_stat_balances" xml:space="preserve">
+    <value>バランスの数</value>
+  </data>
+  <data name="gchem_stat_basis" xml:space="preserve">
+    <value>基底の種類</value>
+  </data>
+  <data name="gchem_stat_den" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_stat_den_best" xml:space="preserve">
+    <value>最適な分母</value>
+  </data>
+  <data name="gchem_stat_den_var" xml:space="preserve">
+    <value>分母の総分散</value>
+  </data>
+  <data name="gchem_stat_dropped" xml:space="preserve">
+    <value>、試料 {0} 件を削除</value>
+  </data>
+  <data name="gchem_stat_fail" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="gchem_stat_meanr_after" xml:space="preserve">
+    <value>平均 r（{0}）</value>
+  </data>
+  <data name="gchem_stat_meanr_raw" xml:space="preserve">
+    <value>平均 r（原データ）</value>
+  </data>
+  <data name="gchem_stat_neg_after" xml:space="preserve">
+    <value>負の相関の割合（{0}）</value>
+  </data>
+  <data name="gchem_stat_neg_raw" xml:space="preserve">
+    <value>負の相関の割合（原データ）</value>
+  </data>
+  <data name="gchem_stat_orth" xml:space="preserve">
+    <value>基底の直交性の検査</value>
+  </data>
+  <data name="gchem_stat_orth_dev" xml:space="preserve">
+    <value>最大偏差</value>
+  </data>
+  <data name="gchem_stat_output" xml:space="preserve">
+    <value>出力座標</value>
+  </data>
+  <data name="gchem_stat_pass" xml:space="preserve">
+    <value>合格</value>
+  </data>
+  <data name="gchem_stat_pc1" xml:space="preserve">
+    <value>PC1 の分散</value>
+  </data>
+  <data name="gchem_stat_pc12" xml:space="preserve">
+    <value>PC1 + PC2 の分散</value>
+  </data>
+  <data name="gchem_stat_replaced" xml:space="preserve">
+    <value>ゼロ値の置換</value>
+  </data>
+  <data name="gchem_stat_samples_parts" xml:space="preserve">
+    <value>試料 × 成分</value>
+  </data>
+  <data name="gchem_stat_sumdev" xml:space="preserve">
+    <value>Σ clr の最大偏差</value>
+  </data>
+  <data name="gchem_stat_unit_count" xml:space="preserve">
+    <value> 個</value>
+  </data>
+  <data name="gchem_step_data" xml:space="preserve">
+    <value>データ</value>
+  </data>
+  <data name="gchem_step_data_title" xml:space="preserve">
+    <value>入力データ</value>
+  </data>
+  <data name="gchem_step_den_title" xml:space="preserve">
+    <value>分母を選ぶ</value>
+  </data>
+  <data name="gchem_step_denominator" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_step_partition" xml:space="preserve">
+    <value>区分</value>
+  </data>
+  <data name="gchem_step_preprocess" xml:space="preserve">
+    <value>前処理</value>
+  </data>
+  <data name="gchem_step_result" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="gchem_tool_alr" xml:space="preserve">
+    <value>加法対数比</value>
+  </data>
+  <data name="gchem_tool_ca" xml:space="preserve">
+    <value>濃度–面積</value>
+  </data>
+  <data name="gchem_tool_clr" xml:space="preserve">
+    <value>中心対数比</value>
+  </data>
+  <data name="gchem_tool_ilr" xml:space="preserve">
+    <value>等長対数比</value>
+  </data>
+  <data name="gchem_tool_lsa" xml:space="preserve">
+    <value>局所特異性</value>
+  </data>
+  <data name="gchem_tool_mfs" xml:space="preserve">
+    <value>マルチフラクタルスペクトル</value>
+  </data>
+  <data name="gchem_tool_sa" xml:space="preserve">
+    <value>パワースペクトル–面積</value>
+  </data>
+  <data name="gchem_ungrouped" xml:space="preserve">
+    <value>未分類</value>
+  </data>
+  <data name="gchem_zero_drop" xml:space="preserve">
+    <value>ゼロ値を含む試料を除く</value>
+  </data>
+  <data name="gchem_zero_drop_short" xml:space="preserve">
+    <value>ゼロ値を含む試料を除く</value>
+  </data>
+  <data name="gchem_zero_mr" xml:space="preserve">
+    <value>乗法置換（推奨）</value>
+  </data>
+  <data name="gchem_zero_mr_short" xml:space="preserve">
+    <value>乗法置換</value>
+  </data>
+  <data name="gchem_zero_none" xml:space="preserve">
+    <value>処理しない</value>
+  </data>
+  <data name="gchem_zero_none_short" xml:space="preserve">
+    <value>ゼロ値を処理しない</value>
+  </data>
+  <data name="min_norm_btn_enter" xml:space="preserve">
+    <value>計算を開始</value>
+  </data>
+  <data name="min_norm_module_title" xml:space="preserve">
+    <value>ノルム計算</value>
+  </data>
+  <data name="new_version" xml:space="preserve">
+    <value>新しいバージョン</value>
+  </data>
+  <data name="niggli_doc_description" xml:space="preserve">
+    <value>Barth–Niggli 分子ノルム（Catanorm）は、スイスの岩石学者 Paul Niggli（1948）と Tom F. W. Barth（1948）が提案しました。質量パーセントで表す従来の CIPW と異なり、陽イオン当量パーセントを基数とするため、Fe のような重い元素が体積比に与える偏りが小さく、薄片で見るモード鉱物の体積パーセントにより近くなります。</value>
+  </data>
+  <data name="template_already_latest_version" xml:space="preserve">
+    <value>すでに最新バージョンです。更新は不要です。</value>
   </data>
 </root>

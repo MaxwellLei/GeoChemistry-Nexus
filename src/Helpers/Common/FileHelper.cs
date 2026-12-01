@@ -260,13 +260,19 @@ public class FileHelper
     /// 使用Win32 API监测对话框窗口关闭，一旦关闭立即恢复主窗口交互
     /// </summary>
     public static async Task<string?> GetFilePathAsync(string? filter = null, System.Windows.Window? owner = null)
+        => (await OpenFileDialogAsync(filter, owner, multiselect: false)).FirstOrDefault();
+
+    public static Task<string[]> GetFilePathsAsync(string filter, System.Windows.Window? owner = null)
+        => OpenFileDialogAsync(filter, owner, multiselect: true);
+
+    private static async Task<string[]> OpenFileDialogAsync(string? filter, System.Windows.Window? owner, bool multiselect)
     {
         var targetWindow = owner ?? Application.Current.MainWindow;
         targetWindow.IsEnabled = false;
 
         try
         {
-            var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var tcs = new TaskCompletionSource<string[]>(TaskCreationOptions.RunContinuationsAsynchronously);
             var threadIdTcs = new TaskCompletionSource<uint>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             var thread = new Thread(() =>
@@ -276,18 +282,18 @@ public class FileHelper
                     // 在STA线程上报告原生线程ID
                     threadIdTcs.SetResult(GetCurrentThreadId());
 
-                    var dialog = new OpenFileDialog();
+                    var dialog = new OpenFileDialog { Multiselect = multiselect };
                     if (!string.IsNullOrEmpty(filter))
                         dialog.Filter = filter;
 
                     bool? result = dialog.ShowDialog();
-                    tcs.SetResult(result == true ? dialog.FileName : null);
+                    tcs.SetResult(result == true ? dialog.FileNames : Array.Empty<string>());
                 }
                 catch (Exception)
                 {
                     if (!threadIdTcs.Task.IsCompleted)
                         threadIdTcs.TrySetResult(0);
-                    tcs.TrySetResult(null);
+                    tcs.TrySetResult(Array.Empty<string>());
                 }
             });
             thread.SetApartmentState(ApartmentState.STA);

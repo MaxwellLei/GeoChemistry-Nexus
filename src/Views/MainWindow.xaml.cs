@@ -115,7 +115,6 @@ namespace GeoChemistryNexus
         }
         #endregion
 
-        private IntPtr _lastMonitorHandle = IntPtr.Zero;
         private bool _isApplyingAdaptiveWindowSize;
 
         /// <summary>首帧渲染前为 false：此阶段 DPI 变化时把系统建议矩形改为正中。</summary>
@@ -148,7 +147,6 @@ namespace GeoChemistryNexus
             // 监听窗口状态 / 位置 / DPI 变化，校正混 DPI 多屏最大化尺寸
             this.StateChanged += MainWindow_StateChanged;
             this.LocationChanged += MainWindow_LocationChanged;
-            this.DpiChanged += MainWindow_DpiChanged;
             this.Loaded += MainWindow_Loaded;
             this.ContentRendered += MainWindow_ContentRendered;
             // handledEventsToo：输入法或控件抢先标记 Handled 时仍要收到 Ctrl+,
@@ -326,8 +324,6 @@ namespace GeoChemistryNexus
             {
                 _isApplyingAdaptiveWindowSize = false;
             }
-
-            _lastMonitorHandle = GetCurrentMonitorHandle();
         }
 
         private async void MainWindow_Loaded(object? sender, RoutedEventArgs e)
@@ -421,38 +417,9 @@ namespace GeoChemistryNexus
 
         private void MainWindow_LocationChanged(object? sender, EventArgs e)
         {
+            // 跨屏拖动时窗口尺寸与位置完全交给系统（WM_DPICHANGED 建议矩形）和用户，
+            // 不在这里重算尺寸或强制居中，否则会与鼠标拖动互相覆盖导致跳变。
             RestoreBoundsChangedDuringNavigation();
-
-            // 启动阶段位置/尺寸已由 SourceInitialized 与 WM_DPICHANGED 钩子确定，不再二次调整
-            if (_isApplyingAdaptiveWindowSize || !_startupCentered)
-                return;
-
-            // 跨屏拖动时：先刷新 UI 缩放，再按新屏推荐尺寸调整窗口
-            var monitor = GetCurrentMonitorHandle();
-            if (monitor != IntPtr.Zero && monitor != _lastMonitorHandle)
-            {
-                _lastMonitorHandle = monitor;
-                ApplyAdaptiveWindowSizeForCurrentMonitor();
-            }
-        }
-
-        private void MainWindow_DpiChanged(object? sender, DpiChangedEventArgs e)
-        {
-            // DpiChanged 是冒泡路由事件：页面里任何子元素（如模板卡片缩略图 Image）加入可视树时
-            // 都会向上冒泡到窗口，只有窗口自身真正的 DPI 变化才允许重算窗口尺寸，
-            // 否则切换模板分类时会把用户调整过的窗口撑回默认大小。
-            if (!ReferenceEquals(e.OriginalSource, this))
-                return;
-
-            // 启动阶段 DIP 尺寸已按目标显示器 DPI 算好，系统缩放建议矩形会保持该 DIP 尺寸，无需再调整
-            if (!_startupCentered)
-                return;
-
-            // DPI 实际未变化时不需要重新计算窗口尺寸
-            if (e.OldDpi.Equals(e.NewDpi))
-                return;
-
-            ApplyAdaptiveWindowSizeForCurrentMonitor();
         }
 
         /// <summary>
@@ -586,8 +553,6 @@ namespace GeoChemistryNexus
             if (!TryGetMonitorInfo(monitor, out var monitorInfo))
                 return false;
 
-            _lastMonitorHandle = monitor;
-
             // 按目标显示器自身 DPI 换算，避免启动时窗口 DPI 尚未更新导致 MaxWidth/MaxHeight 偏小而挤压窗口
             if (WindowSizeHelper.TryGetWorkAreaDip(this, out workAreaDip))
                 return true;
@@ -644,8 +609,9 @@ namespace GeoChemistryNexus
                     handled = true;
                 }
             }
-            else if (msg == WM_WINDOWPOSCHANGING)
+            else if (msg == WM_WINDOWPOSCHANGING && WindowState == WindowState.Maximized)
             {
+                // 仅最大化时纠正尺寸；普通窗口拖动/跨屏 DPI 变化时尺寸必须交给系统，否则会跳变
                 // 只改 WINDOWPOS，不标记 handled，让系统继续用修正后的矩形完成布局
                 TryClampWindowPosToWorkArea(lParam);
             }

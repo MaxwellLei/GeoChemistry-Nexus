@@ -16,13 +16,6 @@ public partial class EpmaCalculationView : UserControl
     {
         InitializeComponent();
         DataContextChanged += WorkbenchDataContextChanged;
-        Loaded += (_, _) => UpdateWorkbenchLayout();
-        IsVisibleChanged += (_, _) =>
-        {
-            // The workbench is initially collapsed behind the library. Wait for its
-            // first visible measure before choosing the responsive arrangement.
-            if (IsVisible) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateWorkbenchLayout));
-        };
     }
 
     private void WorkbenchDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -30,7 +23,6 @@ public partial class EpmaCalculationView : UserControl
         if (_presentationViewModel is not null) _presentationViewModel.PropertyChanged -= PresentationChanged;
         _presentationViewModel = e.NewValue as EpmaCalculationViewModel;
         if (_presentationViewModel is not null) _presentationViewModel.PropertyChanged += PresentationChanged;
-        UpdateWorkbenchLayout();
     }
 
     private void PresentationChanged(object? sender, PropertyChangedEventArgs e)
@@ -54,16 +46,4 @@ public partial class EpmaCalculationView : UserControl
         viewModel.InitializeWorksheet(ScriptGrid);
     }
 
-    private void WorkbenchSizeChanged(object sender, SizeChangedEventArgs e) => UpdateWorkbenchLayout();
-
-    private void UpdateWorkbenchLayout()
-    {
-        if (ToolbarActions is null || ActualWidth <= 0 || ActualHeight <= 0) return;
-        bool wrapToolbar = ActualWidth < 1100;
-        Grid.SetRow(ToolbarActions, wrapToolbar ? 1 : 0);
-        Grid.SetColumn(ToolbarActions, wrapToolbar ? 0 : 2);
-        Grid.SetColumnSpan(ToolbarActions, wrapToolbar ? 3 : 1);
-        ToolbarActions.HorizontalAlignment = HorizontalAlignment.Right;
-        ToolbarActions.Margin = wrapToolbar ? new Thickness(0, 8, 0, 0) : new Thickness(0);
-    }
 }

@@ -186,9 +186,16 @@ namespace GeoChemistryNexus.Services
         /// <summary>
         /// 双按钮决策（确认 / 取消）。返回 true 表示用户点击了确认。
         /// </summary>
-        public Task<bool> ShowDialogAsync(string title, string message, string confirmText, string cancelText)
+        public async Task<bool> ShowDialogAsync(string title, string message, string confirmText, string cancelText)
         {
-            var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var result = await ShowDialogAsync(title, message, confirmText, cancelText, optionText: null);
+            return result.Confirmed;
+        }
+
+        public Task<(bool Confirmed, bool OptionChecked)> ShowDialogAsync(
+            string title, string message, string confirmText, string cancelText, string? optionText)
+        {
+            var tcs = new TaskCompletionSource<(bool, bool)>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             RunOnUi(() =>
             {
@@ -196,7 +203,8 @@ namespace GeoChemistryNexus.Services
                 vm.IsInteractive = true;
                 vm.ConfirmText = confirmText;
                 vm.CancelText = cancelText;
-                vm.DialogResultAction = result => tcs.TrySetResult(result);
+                vm.DialogOptionText = optionText;
+                vm.DialogResultAction = (confirmed, optionChecked) => tcs.TrySetResult((confirmed, optionChecked));
                 AddNotification(vm);
             });
 

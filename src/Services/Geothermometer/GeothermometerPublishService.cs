@@ -39,22 +39,39 @@ namespace GeoChemistryNexus.Services
             }
 
             var localIds = new HashSet<string>();
-            foreach (var local in localOfficial)
+            await Task.Run(() =>
             {
-                localIds.Add(local.PluginId);
-                string localHash = GetEffectiveHash(local);
-
-                if (!remoteMap.TryGetValue(local.PluginId, out var remote))
+                foreach (var local in localOfficial)
                 {
-                    preview.NewItems.Add(CreatePreviewItem(local, localHash, null, PublishAction.New));
-                    continue;
-                }
+                    localIds.Add(local.PluginId);
+                    var full = GeothermometerDatabaseService.Instance.GetEntity(local.Id);
+                    string localHash = full != null
+                        ? GeothermometerDatabaseService.ComputeEntityHash(full)
+                        : local.FileHash ?? string.Empty;
+                    remoteMap.TryGetValue(local.PluginId, out var remote);
+                    PublishAction action = remote == null ? PublishAction.New
+                        : string.Equals(localHash, remote.Hash, StringComparison.OrdinalIgnoreCase)
+                            ? PublishAction.Skip : PublishAction.Update;
+                    var item = new PublishPreviewItem
+                    {
+                        Id = local.Id,
+                        GraphMapPath = local.PluginId,
+                        Name = local.FormulaName ?? local.PluginId,
+                        LocalHash = localHash,
+                        RemoteHash = remote?.Hash ?? string.Empty,
+                        Action = action,
+                        IsTemplateInstalled = full is { IsInstalled: true },
+                        MissingTemplateLanguages = full is { IsInstalled: true } ? GetMissingLanguages(full) : null
+                    };
 
-                if (string.Equals(localHash, remote.Hash, StringComparison.OrdinalIgnoreCase))
-                    preview.UnchangedItems.Add(CreatePreviewItem(local, localHash, remote.Hash, PublishAction.Skip));
-                else
-                    preview.UpdatedItems.Add(CreatePreviewItem(local, localHash, remote.Hash, PublishAction.Update));
-            }
+                    if (action == PublishAction.New)
+                        preview.NewItems.Add(item);
+                    else if (action == PublishAction.Skip)
+                        preview.UnchangedItems.Add(item);
+                    else
+                        preview.UpdatedItems.Add(item);
+                }
+            });
 
             foreach (var remote in remoteMap.Values)
             {
@@ -74,7 +91,14 @@ namespace GeoChemistryNexus.Services
             return preview;
         }
 
-        public static GeothermometerPublishResult ExportToDirectory(string stagingRoot)
+        /// <param name="stagingRoot">Staging root directory.</param>
+        /// <param name="remoteBaselineHashes">
+        /// 已发布到服务器的温压计哈希（按 PluginId）。作为增量判定的权威基线；
+        /// 为 null 时回退到暂存目录里的 GeoT-List.json 快照。
+        /// </param>
+        public static GeothermometerPublishResult ExportToDirectory(
+            string stagingRoot,
+            IReadOnlyDictionary<string, string>? remoteBaselineHashes = null)
         {
             if (string.IsNullOrWhiteSpace(stagingRoot))
                 throw new ArgumentException("Staging root directory is required.", nameof(stagingRoot));
@@ -82,7 +106,9 @@ namespace GeoChemistryNexus.Services
             GeothermometerService.Initialize();
 
             string outputDir = Path.Combine(stagingRoot, OfficialContentEndpoints.GeothermometerFolderName);
-            var baselineHashes = LoadBaselineHashes(outputDir);
+            // 增量基线以服务器清单为准：服务器记录的哈希才是“线上已发布”的事实。
+            // 暂存目录里的清单只是上次导出的快照，用它当基线会把没变的模板误判成 update。
+            var baselineHashes = ResolveBaselineHashes(outputDir, remoteBaselineHashes);
 
             var (exportedZipCount, total) = GeothermometerService.ExportAllOfficialToDirectory(outputDir);
 
@@ -217,27 +243,59 @@ namespace GeoChemistryNexus.Services
             return result;
         }
 
-        private static string GetEffectiveHash(GeothermometerEntity summary)
+        /// <summary>
+        /// 取增量判定的基线：优先用服务器清单（线上已发布的真实哈希），
+        /// 服务器不可达时才回退到暂存目录里的 GeoT-List.json 快照。
+        /// </summary>
+        private static Dictionary<string, string> ResolveBaselineHashes(
+            string outputDir,
+            IReadOnlyDictionary<string, string>? remoteBaselineHashes)
         {
-            var full = GeothermometerDatabaseService.Instance.GetEntity(summary.Id);
-            if (full != null)
-                return GeothermometerDatabaseService.ComputeEntityHash(full);
+            if (remoteBaselineHashes != null)
+                return new Dictionary<string, string>(remoteBaselineHashes, StringComparer.OrdinalIgnoreCase);
 
-            return summary.FileHash ?? string.Empty;
+            return LoadBaselineHashes(outputDir);
         }
 
-        private static PublishPreviewItem CreatePreviewItem(
-            GeothermometerEntity local, string localHash, string? remoteHash, PublishAction action)
+        /// <summary>
+        /// 从服务器拉取已发布的温压计清单，作为增量判定的权威基线。
+        /// 服务器不可达时返回 null，调用方会回退到暂存目录的快照。
+        /// </summary>
+        public static async Task<IReadOnlyDictionary<string, string>?> FetchRemoteBaselineHashesAsync()
         {
-            return new PublishPreviewItem
+            try
             {
-                Id = local.Id,
-                GraphMapPath = local.PluginId,
-                Name = local.FormulaName ?? local.PluginId,
-                LocalHash = localHash,
-                RemoteHash = remoteHash ?? string.Empty,
-                Action = action
-            };
+                string remoteJson = await OfficialContentMirrorClient.GetStringAsync(
+                    $"{OfficialContentEndpoints.GeothermometerFolderName}/{OfficialContentEndpoints.GeoTListFileName}");
+                var remoteList = JsonHelper.Deserialize<PluginIndex>(remoteJson);
+                if (remoteList?.Plugins == null)
+                    return null;
+
+                var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in remoteList.Plugins)
+                    result[entry.Id] = entry.Hash;
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[GeothermometerPublish] Failed to fetch remote baseline: {ex.Message}");
+                return null;
+            }
+        }
+
+        internal static IReadOnlyList<string> GetMissingLanguages(GeothermometerEntity template)
+        {
+            var coverage = new TemplateLanguageCoverage();
+            var languages = template.Languages ?? [];
+            string defaultLanguage = languages.FirstOrDefault() ?? AppCultureRegistry.DefaultContentLanguage;
+            var names = GeoTLocalizationHelper.Compact(template.NameLang, languages);
+            names.TryAdd(defaultLanguage, template.Name ?? string.Empty);
+            coverage.Check(names, required: true);
+            foreach (var group in template.Groups ?? [])
+                coverage.Check(group);
+            coverage.Check(template.HelpDocuments);
+            return coverage.MissingLanguages;
         }
     }
 }

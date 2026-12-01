@@ -25,6 +25,9 @@ namespace GeoChemistryNexus.Helpers
             return false;
         }
 
+        public static bool IsInLogDomain(Coordinates point, bool xIsLog, bool yIsLog) =>
+            (!xIsLog || point.X > 0) && (!yIsLog || point.Y > 0);
+
         /// <summary>
         /// 【渲染】将真实数据坐标转换为绘图坐标（如果是对数轴，则取Log）
         /// </summary>
@@ -111,6 +114,9 @@ namespace GeoChemistryNexus.Helpers
         /// </summary>
         public const double FixedAxisRangePaddingFraction = 0.025;
 
+        public static bool IsValidAxisBound(double value, AxisScaleType scaleType) =>
+            double.IsFinite(value) && (scaleType != AxisScaleType.Logarithmic || value > 0);
+
         /// <summary>
         /// 将用户设定的轴范围转换为绘图使用的范围（含对数转换；可选端点边距）。
         /// </summary>
@@ -125,7 +131,7 @@ namespace GeoChemistryNexus.Helpers
             plotMin = minimum;
             plotMax = maximum;
 
-            if (double.IsNaN(minimum) || double.IsNaN(maximum))
+            if (!IsValidAxisBound(minimum, scaleType) || !IsValidAxisBound(maximum, scaleType))
                 return false;
 
             if (Math.Abs(maximum - minimum) <= 1e-9)
@@ -133,12 +139,12 @@ namespace GeoChemistryNexus.Helpers
 
             if (scaleType == AxisScaleType.Logarithmic)
             {
-                if (minimum <= 0 || maximum <= 0)
-                    return false;
-
                 plotMin = Math.Log10(minimum);
                 plotMax = Math.Log10(maximum);
             }
+
+            if (!double.IsFinite(plotMax - plotMin))
+                return false;
 
             if (applyPadding)
                 ApplyFixedRangePadding(ref plotMin, ref plotMax, scaleType);
@@ -156,7 +162,7 @@ namespace GeoChemistryNexus.Helpers
             AxisScaleType scaleType = AxisScaleType.Linear)
         {
             double rangeSpan = Math.Abs(plotMax - plotMin);
-            if (rangeSpan <= 0)
+            if (!double.IsFinite(rangeSpan) || rangeSpan <= 0)
                 return;
 
             double padding = rangeSpan * FixedAxisRangePaddingFraction;
@@ -166,15 +172,13 @@ namespace GeoChemistryNexus.Helpers
                 padding = Math.Max(padding, 0.05);
             }
 
-            if (plotMin > plotMax)
+            double signedPadding = plotMin > plotMax ? -padding : padding;
+            double paddedMin = plotMin - signedPadding;
+            double paddedMax = plotMax + signedPadding;
+            if (double.IsFinite(paddedMax - paddedMin))
             {
-                plotMin += padding;
-                plotMax -= padding;
-            }
-            else
-            {
-                plotMin -= padding;
-                plotMax += padding;
+                plotMin = paddedMin;
+                plotMax = paddedMax;
             }
         }
     }

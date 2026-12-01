@@ -1483,6 +1483,12 @@
   <data name="deselect" xml:space="preserve">
     <value>Auswahl aufheben</value>
   </data>
+  <data name="template_import_skip" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="template_import_apply_to_remaining_conflicts" xml:space="preserve">
+    <value>Diese Auswahl auf die verbleibenden Konflikte anwenden</value>
+  </data>
   <data name="overwrite" xml:space="preserve">
     <value>Überschreiben</value>
   </data>
@@ -1605,6 +1611,12 @@
   </data>
   <data name="geo_msg_batch_sync_tooltip" xml:space="preserve">
     <value>{0} nicht installierte und {1} veraltete Vorlagen erkannt. Klicken Sie hier, um alle zu synchronisieren.</value>
+  </data>
+  <data name="geo_loading_workspace" xml:space="preserve">
+    <value>Berechnungsbereich wird vorbereitet…</value>
+  </data>
+  <data name="geo_loading_help" xml:space="preserve">
+    <value>Hilfedokument wird geladen…</value>
   </data>
   <data name="geo_help_no_doc_text" xml:space="preserve">
     <value>Kein Hilfedokument verfügbar.</value>
@@ -5253,5 +5265,641 @@ Das vorhandene Paket ersetzen? Verschiedene Methoden benötigen unterschiedliche
   </data>
   <data name="template_save_location_required" xml:space="preserve">
     <value>Bitte wählen Sie, wo die Vorlage gespeichert werden soll.</value>
+  </data>
+  <data name="gchem_col_sample" xml:space="preserve">
+    <value>Probe</value>
+  </data>
+  <data name="cipw_doc_description" xml:space="preserve">
+    <value>Die normative Mineralberechnung nach CIPW (auch CIPW-Norm) wurde 1902 von den Petrologen Cross, Iddings, Pirsson und Washington vorgeschlagen. Oxide aus der Hauptelementanalyse des Gesamtgesteins werden in fester Reihenfolge auf idealisierte Normminerale verteilt und dienen der Klassifikation und dem Vergleich von Gesteinen.</value>
+  </data>
+  <data name="existing" xml:space="preserve">
+    <value>Vorhandene Version</value>
+  </data>
+  <data name="gchem_btn_back_tools" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="gchem_btn_clear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="gchem_btn_export" xml:space="preserve">
+    <value>Ergebnisse exportieren</value>
+  </data>
+  <data name="gchem_btn_help" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
+  <data name="gchem_btn_next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="gchem_btn_open" xml:space="preserve">
+    <value>Berechnung starten</value>
+  </data>
+  <data name="gchem_btn_prev" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="gchem_btn_sample" xml:space="preserve">
+    <value>Beispiel</value>
+  </data>
+  <data name="gchem_chart_alr_scatter" xml:space="preserve">
+    <value>ALR-Koordinatendiagramm</value>
+  </data>
+  <data name="gchem_chart_balance_axis" xml:space="preserve">
+    <value>Balance ({0}-Skala)</value>
+  </data>
+  <data name="gchem_chart_best" xml:space="preserve">
+    <value>Beste</value>
+  </data>
+  <data name="gchem_chart_clr_biplot" xml:space="preserve">
+    <value>CLR-Biplot</value>
+  </data>
+  <data name="gchem_chart_corr_alr" xml:space="preserve">
+    <value>Korrelationsmatrix: roh vs. ALR</value>
+  </data>
+  <data name="gchem_chart_corr_clr" xml:space="preserve">
+    <value>Korrelationsmatrix: roh vs. CLR</value>
+  </data>
+  <data name="gchem_chart_den_axis" xml:space="preserve">
+    <value>Gesamtvarianz der Log-Verhältnisse Σ var ln(xⱼ/xₖ) als Nenner; kleiner ist stabiler</value>
+  </data>
+  <data name="gchem_chart_denominator" xml:space="preserve">
+    <value>Nenner</value>
+  </data>
+  <data name="gchem_chart_ilr_box" xml:space="preserve">
+    <value>Verteilung der Balances nach Gruppe</value>
+  </data>
+  <data name="gchem_chart_ilr_tree" xml:space="preserve">
+    <value>Balance-Baum (SBP)</value>
+  </data>
+  <data name="gchem_chart_no_zeros" xml:space="preserve">
+    <value>Keine Nullen</value>
+  </data>
+  <data name="gchem_chart_sums_axis" xml:space="preserve">
+    <value>Summe ({0})</value>
+  </data>
+  <data name="gchem_chart_sums_title" xml:space="preserve">
+    <value>Verteilung der Komponentensummen je Probe (vor der Nullersetzung)</value>
+  </data>
+  <data name="gchem_chart_tree_hint" xml:space="preserve">
+    <value>μ ist der Probenmittelwert dieser Balance</value>
+  </data>
+  <data name="gchem_chart_zero_title" xml:space="preserve">
+    <value>Anzahl der Nullen (unter der Nachweisgrenze) je Komponente</value>
+  </data>
+  <data name="gchem_closure_kappa" xml:space="preserve">
+    <value>Schließung κ = {0}</value>
+  </data>
+  <data name="gchem_closure_off" xml:space="preserve">
+    <value>Keine erneute Schließung</value>
+  </data>
+  <data name="gchem_col_best" xml:space="preserve">
+    <value>Beste</value>
+  </data>
+  <data name="gchem_col_lithology" xml:space="preserve">
+    <value>Gruppe</value>
+  </data>
+  <data name="gchem_col_part" xml:space="preserve">
+    <value>Komponente</value>
+  </data>
+  <data name="gchem_col_selected" xml:space="preserve">
+    <value>Aktuell gewählt</value>
+  </data>
+  <data name="gchem_col_total_variance" xml:space="preserve">
+    <value>Gesamtvarianz der Log-Verhältnisse</value>
+  </data>
+  <data name="gchem_corr_after" xml:space="preserve">
+    <value>Nach {0}</value>
+  </data>
+  <data name="gchem_corr_mean" xml:space="preserve">
+    <value>mittleres r = {0}</value>
+  </data>
+  <data name="gchem_corr_raw" xml:space="preserve">
+    <value>Roh (geschlossen)</value>
+  </data>
+  <data name="gchem_data_summary" xml:space="preserve">
+    <value>{0} · {1} Proben × {2} Komponenten</value>
+  </data>
+  <data name="gchem_data_summary_nozeros" xml:space="preserve">
+    <value>· keine Nullen</value>
+  </data>
+  <data name="gchem_data_summary_zeros" xml:space="preserve">
+    <value>· {0} Nullen</value>
+  </data>
+  <data name="gchem_delta" xml:space="preserve">
+    <value>δ = {0} {1}</value>
+  </data>
+  <data name="gchem_den_auto" xml:space="preserve">
+    <value>Automatisch (kleinste Gesamtvarianz)</value>
+  </data>
+  <data name="gchem_den_hint" xml:space="preserve">
+    <value>Jeder Balken rechts ist die Gesamtvarianz der Log-Verhältnisse, wenn diese Komponente der Nenner ist. Ein Klick auf einen Balken wechselt den Nenner.</value>
+  </data>
+  <data name="gchem_den_is_best" xml:space="preserve">
+    <value>Der aktuelle Nenner {0} hat die kleinste Gesamtvarianz (am besten).</value>
+  </data>
+  <data name="gchem_den_label" xml:space="preserve">
+    <value>Nenner {0}</value>
+  </data>
+  <data name="gchem_den_not_best" xml:space="preserve">
+    <value>Aktueller Nenner: {0}. Die kleinste Gesamtvarianz hat {1}.</value>
+  </data>
+  <data name="gchem_den_part" xml:space="preserve">
+    <value>Nennerkomponente</value>
+  </data>
+  <data name="gchem_doc_h_inputs" xml:space="preserve">
+    <value>Eingabedaten</value>
+  </data>
+  <data name="gchem_doc_h_notes" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="gchem_doc_h_outputs" xml:space="preserve">
+    <value>Ausgabe</value>
+  </data>
+  <data name="gchem_doc_h_params" xml:space="preserve">
+    <value>Parameter</value>
+  </data>
+  <data name="gchem_doc_h_principle" xml:space="preserve">
+    <value>Prinzip</value>
+  </data>
+  <data name="gchem_doc_h_reference" xml:space="preserve">
+    <value>Literatur</value>
+  </data>
+  <data name="gchem_doc_h_scenes" xml:space="preserve">
+    <value>Anwendungsfälle</value>
+  </data>
+  <data name="gchem_doc_h_summary" xml:space="preserve">
+    <value>Überblick</value>
+  </data>
+  <data name="gchem_doc_placeholder" xml:space="preserve">
+    <value>Dieses Werkzeug ist noch nicht verfügbar. Es kommt in einer späteren Version hinzu.</value>
+  </data>
+  <data name="gchem_err_few_samples" xml:space="preserve">
+    <value>Mindestens {0} Proben sind erforderlich; die Tabelle enthält {1}.</value>
+  </data>
+  <data name="gchem_err_groups" xml:space="preserve">
+    <value>Es gibt {0} Gruppen; höchstens {1} werden unterstützt.</value>
+  </data>
+  <data name="gchem_err_negative" xml:space="preserve">
+    <value>Zeile {0}, {1} ist negativ: „{2}“.</value>
+  </data>
+  <data name="gchem_err_not_number" xml:space="preserve">
+    <value>Zeile {0}, {1} ist keine Zahl: „{2}“.</value>
+  </data>
+  <data name="gchem_exp_alr_chart" xml:space="preserve">
+    <value>Koordinatendiagramm</value>
+  </data>
+  <data name="gchem_exp_alr_coords" xml:space="preserve">
+    <value>ALR-Koordinatentabelle</value>
+  </data>
+  <data name="gchem_exp_alr_den" xml:space="preserve">
+    <value>Bewertung der Nenner</value>
+  </data>
+  <data name="gchem_exp_browse" xml:space="preserve">
+    <value>Durchsuchen…</value>
+  </data>
+  <data name="gchem_exp_busy_btn" xml:space="preserve">
+    <value>Export läuft…</value>
+  </data>
+  <data name="gchem_exp_cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="gchem_exp_clr_chart" xml:space="preserve">
+    <value>CLR-Biplot</value>
+  </data>
+  <data name="gchem_exp_clr_coords" xml:space="preserve">
+    <value>CLR-Koordinatentabelle</value>
+  </data>
+  <data name="gchem_exp_corr" xml:space="preserve">
+    <value>Korrelationsmatrizen (roh / nach der Transformation)</value>
+  </data>
+  <data name="gchem_exp_count" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="gchem_exp_done" xml:space="preserve">
+    <value>{0} Dateien wurden exportiert.</value>
+  </data>
+  <data name="gchem_exp_err_folder" xml:space="preserve">
+    <value>Wählen Sie einen Speicherort.</value>
+  </data>
+  <data name="gchem_exp_err_none" xml:space="preserve">
+    <value>Wählen Sie mindestens einen Exportinhalt.</value>
+  </data>
+  <data name="gchem_exp_err_prefix" xml:space="preserve">
+    <value>Das Dateinamenspräfix ist leer oder enthält ungültige Zeichen.</value>
+  </data>
+  <data name="gchem_exp_files" xml:space="preserve">
+    <value>Zu erzeugende Dateien</value>
+  </data>
+  <data name="gchem_exp_folder" xml:space="preserve">
+    <value>Speicherort</value>
+  </data>
+  <data name="gchem_exp_ilr_chart" xml:space="preserve">
+    <value>Balance-Baum</value>
+  </data>
+  <data name="gchem_exp_ilr_coords" xml:space="preserve">
+    <value>ILR-Balancetabelle</value>
+  </data>
+  <data name="gchem_exp_ilr_sbp" xml:space="preserve">
+    <value>SBP-Matrix und Orthonormalbasis ψ</value>
+  </data>
+  <data name="gchem_exp_items" xml:space="preserve">
+    <value>Exportinhalt</value>
+  </data>
+  <data name="gchem_exp_none_selected" xml:space="preserve">
+    <value>Kein Exportinhalt ausgewählt</value>
+  </data>
+  <data name="gchem_exp_open_folder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="gchem_exp_params" xml:space="preserve">
+    <value>Parameterprotokoll</value>
+  </data>
+  <data name="gchem_exp_prefix" xml:space="preserve">
+    <value>Dateinamenspräfix</value>
+  </data>
+  <data name="gchem_exp_save" xml:space="preserve">
+    <value>Speichereinstellungen</value>
+  </data>
+  <data name="gchem_exp_select_all" xml:space="preserve">
+    <value>Alle auswählen</value>
+  </data>
+  <data name="gchem_exp_select_none" xml:space="preserve">
+    <value>Auswahl aufheben</value>
+  </data>
+  <data name="gchem_exp_status_busy" xml:space="preserve">
+    <value>Dateien werden geschrieben…</value>
+  </data>
+  <data name="gchem_exp_status_done" xml:space="preserve">
+    <value>{0} Dateien exportiert</value>
+  </data>
+  <data name="gchem_exp_status_idle" xml:space="preserve">
+    <value>{0} Dateien werden exportiert</value>
+  </data>
+  <data name="gchem_exp_title" xml:space="preserve">
+    <value>{0}-Ergebnisse exportieren</value>
+  </data>
+  <data name="gchem_fig_closed" xml:space="preserve">
+    <value>Geschlossene Zusammensetzung (Σ = 100)</value>
+  </data>
+  <data name="gchem_fig_clr" xml:space="preserve">
+    <value>CLR (Σ = 0)</value>
+  </data>
+  <data name="gchem_fig_denominator" xml:space="preserve">
+    <value>Nenner x_D</value>
+  </data>
+  <data name="gchem_fig_ilr_1" xml:space="preserve">
+    <value>D Komponenten → D−1 Balances</value>
+  </data>
+  <data name="gchem_fig_ilr_2" xml:space="preserve">
+    <value>Basisvektoren sind paarweise orthogonal</value>
+  </data>
+  <data name="gchem_group_closure" xml:space="preserve">
+    <value>Korrektur des Schließungseffekts</value>
+  </data>
+  <data name="gchem_group_fractal" xml:space="preserve">
+    <value>Fraktal</value>
+  </data>
+  <data name="gchem_grp_hfse" xml:space="preserve">
+    <value>HFSE</value>
+  </data>
+  <data name="gchem_grp_hree" xml:space="preserve">
+    <value>HREE</value>
+  </data>
+  <data name="gchem_grp_lile" xml:space="preserve">
+    <value>LILE</value>
+  </data>
+  <data name="gchem_grp_lree" xml:space="preserve">
+    <value>LREE</value>
+  </data>
+  <data name="gchem_grp_major" xml:space="preserve">
+    <value>Hauptelementoxide</value>
+  </data>
+  <data name="gchem_grp_mree" xml:space="preserve">
+    <value>MREE</value>
+  </data>
+  <data name="gchem_grp_other" xml:space="preserve">
+    <value>Weitere</value>
+  </data>
+  <data name="gchem_grp_tm" xml:space="preserve">
+    <value>Übergangsmetalle</value>
+  </data>
+  <data name="gchem_hint_paste" xml:space="preserve">
+    <value>Daten in die Tabelle einfügen (Strg+V): {0} Spalten — Probe, Gruppe und {1} Komponenten.</value>
+  </data>
+  <data name="gchem_hint_ready" xml:space="preserve">
+    <value>Die Daten sind bereit.</value>
+  </data>
+  <data name="gchem_hint_zeros" xml:space="preserve">
+    <value>Die Daten enthalten {0} Nullen ({1}).</value>
+  </data>
+  <data name="gchem_kappa_fraction" xml:space="preserve">
+    <value>1 (Anteil)</value>
+  </data>
+  <data name="gchem_kind_major" xml:space="preserve">
+    <value>Hauptelemente</value>
+  </data>
+  <data name="gchem_kind_trace" xml:space="preserve">
+    <value>Spurenelemente</value>
+  </data>
+  <data name="gchem_lith_diorite" xml:space="preserve">
+    <value>Diorit</value>
+  </data>
+  <data name="gchem_lith_gabbro" xml:space="preserve">
+    <value>Gabbro</value>
+  </data>
+  <data name="gchem_lith_granite" xml:space="preserve">
+    <value>Granit</value>
+  </data>
+  <data name="gchem_log_e" xml:space="preserve">
+    <value>Natürlicher Logarithmus ln</value>
+  </data>
+  <data name="gchem_module_title" xml:space="preserve">
+    <value>Geochemie</value>
+  </data>
+  <data name="gchem_msg_sample_filled" xml:space="preserve">
+    <value>Beispieldaten eingetragen: {0} Proben × {1} Komponenten.</value>
+  </data>
+  <data name="gchem_calc_running" xml:space="preserve">
+    <value>Transformation wird berechnet…</value>
+  </data>
+  <data name="gchem_calc_rendering" xml:space="preserve">
+    <value>Diagramme und Ergebnistabelle werden erstellt…</value>
+  </data>
+  <data name="gchem_next_calculate" xml:space="preserve">
+    <value>{0} berechnen →</value>
+  </data>
+  <data name="gchem_next_denominator" xml:space="preserve">
+    <value>Weiter: Nenner wählen →</value>
+  </data>
+  <data name="gchem_next_partition" xml:space="preserve">
+    <value>Weiter: Partition →</value>
+  </data>
+  <data name="gchem_next_preprocess" xml:space="preserve">
+    <value>Weiter: Vorverarbeitung →</value>
+  </data>
+  <data name="gchem_no_data" xml:space="preserve">
+    <value>Noch keine Daten</value>
+  </data>
+  <data name="gchem_pick_all" xml:space="preserve">
+    <value>Alle auswählen</value>
+  </data>
+  <data name="gchem_pick_button" xml:space="preserve">
+    <value>Elemente wählen</value>
+  </data>
+  <data name="gchem_pick_clear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="gchem_pick_invert" xml:space="preserve">
+    <value>Auswahl umkehren</value>
+  </data>
+  <data name="gchem_pick_noresult" xml:space="preserve">
+    <value>Keine passenden Elemente</value>
+  </data>
+  <data name="gchem_pick_search" xml:space="preserve">
+    <value>Elemente suchen, z. B. {0} …</value>
+  </data>
+  <data name="gchem_pick_too_few" xml:space="preserve">
+    <value>Wählen Sie mindestens {0} {1} (derzeit {2}).</value>
+  </data>
+  <data name="gchem_plot_center" xml:space="preserve">
+    <value>Zur Bildmitte</value>
+  </data>
+  <data name="gchem_plot_popout" xml:space="preserve">
+    <value>In einem eigenen Fenster öffnen</value>
+  </data>
+  <data name="gchem_plot_popped" xml:space="preserve">
+    <value>Das Diagramm wird in einem eigenen Fenster gezeigt</value>
+  </data>
+  <data name="gchem_plot_window" xml:space="preserve">
+    <value>Diagrammfenster</value>
+  </data>
+  <data name="gchem_pre_base" xml:space="preserve">
+    <value>Basis des Logarithmus</value>
+  </data>
+  <data name="gchem_pre_close" xml:space="preserve">
+    <value>Erneut schließen</value>
+  </data>
+  <data name="gchem_pre_dl" xml:space="preserve">
+    <value>Nachweisgrenze</value>
+  </data>
+  <data name="gchem_pre_fraction" xml:space="preserve">
+    <value>Ersatzanteil</value>
+  </data>
+  <data name="gchem_pre_kappa" xml:space="preserve">
+    <value>Schließungskonstante κ</value>
+  </data>
+  <data name="gchem_pre_log" xml:space="preserve">
+    <value>Logarithmus</value>
+  </data>
+  <data name="gchem_pre_reclose" xml:space="preserve">
+    <value>Auf eine Konstante schließen</value>
+  </data>
+  <data name="gchem_pre_zero" xml:space="preserve">
+    <value>Behandlung der Nullen</value>
+  </data>
+  <data name="gchem_prob_dl" xml:space="preserve">
+    <value>Die Nachweisgrenze muss größer als 0 sein.</value>
+  </data>
+  <data name="gchem_prob_drop" xml:space="preserve">
+    <value>Nach dem Entfernen von Proben mit Nullen blieben nur {0} Proben übrig; das ist zu wenig.</value>
+  </data>
+  <data name="gchem_prob_zeros" xml:space="preserve">
+    <value>Die Daten enthalten {0} Nullen ({1}). Der Logarithmus von null ist nicht definiert; wählen Sie eine Behandlung.</value>
+  </data>
+  <data name="gchem_psi_basis" xml:space="preserve">
+    <value>Orthonormalbasis ψ</value>
+  </data>
+  <data name="gchem_res_arrows" xml:space="preserve">
+    <value>Ladungspfeile</value>
+  </data>
+  <data name="gchem_res_stats" xml:space="preserve">
+    <value>Statistik</value>
+  </data>
+  <data name="gchem_result_table_title" xml:space="preserve">
+    <value>{0}-Koordinaten</value>
+  </data>
+  <data name="gchem_sbp_custom" xml:space="preserve">
+    <value>Benutzerdefiniert</value>
+  </data>
+  <data name="gchem_sbp_custom_basis" xml:space="preserve">
+    <value>Benutzerdefiniertes SBP</value>
+  </data>
+  <data name="gchem_sbp_err_both" xml:space="preserve">
+    <value>B{0} braucht sowohl eine +- als auch eine −-Gruppe.</value>
+  </data>
+  <data name="gchem_sbp_err_count" xml:space="preserve">
+    <value>Die Anzahl der Balances muss {0} sein.</value>
+  </data>
+  <data name="gchem_sbp_err_group" xml:space="preserve">
+    <value>Die Komponenten von B{0} müssen genau eine Gruppe sein, die ein früheres Balance erzeugt hat.</value>
+  </data>
+  <data name="gchem_sbp_err_unsplit" xml:space="preserve">
+    <value>Einige Komponentengruppen sind noch nicht geteilt.</value>
+  </data>
+  <data name="gchem_sbp_help" xml:space="preserve">
+    <value>Ein Klick auf eine Zelle schaltet + / − / · um; Vorgaben werden automatisch zu „Benutzerdefiniert“. Die erste Zeile muss alle Komponenten enthalten; jede weitere Zeile darf nur eine bereits vorhandene Gruppe teilen.</value>
+  </data>
+  <data name="gchem_sbp_invalid" xml:space="preserve">
+    <value>Ungültig: {0}</value>
+  </data>
+  <data name="gchem_sbp_live" xml:space="preserve">
+    <value>Aktualisiert sich mit der Matrix</value>
+  </data>
+  <data name="gchem_sbp_matrix" xml:space="preserve">
+    <value>SBP-Matrix</value>
+  </data>
+  <data name="gchem_sbp_title" xml:space="preserve">
+    <value>Sequenzielle binäre Partition (SBP)</value>
+  </data>
+  <data name="gchem_sbp_tree" xml:space="preserve">
+    <value>Clusterbaum</value>
+  </data>
+  <data name="gchem_sbp_tree_title" xml:space="preserve">
+    <value>Vorschau des Balance-Baums</value>
+  </data>
+  <data name="gchem_sbp_valid" xml:space="preserve">
+    <value>Gültige sequenzielle binäre Partition.</value>
+  </data>
+  <data name="gchem_sbp_valid_short" xml:space="preserve">
+    <value>Gültige sequenzielle binäre Partition</value>
+  </data>
+  <data name="gchem_stat_balances" xml:space="preserve">
+    <value>Anzahl der Balances</value>
+  </data>
+  <data name="gchem_stat_basis" xml:space="preserve">
+    <value>Art der Basis</value>
+  </data>
+  <data name="gchem_stat_den" xml:space="preserve">
+    <value>Nenner</value>
+  </data>
+  <data name="gchem_stat_den_best" xml:space="preserve">
+    <value>Bester Nenner</value>
+  </data>
+  <data name="gchem_stat_den_var" xml:space="preserve">
+    <value>Gesamtvarianz des Nenners</value>
+  </data>
+  <data name="gchem_stat_dropped" xml:space="preserve">
+    <value>, {0} Proben entfernt</value>
+  </data>
+  <data name="gchem_stat_fail" xml:space="preserve">
+    <value>Nicht bestanden</value>
+  </data>
+  <data name="gchem_stat_meanr_after" xml:space="preserve">
+    <value>Mittleres r ({0})</value>
+  </data>
+  <data name="gchem_stat_meanr_raw" xml:space="preserve">
+    <value>Mittleres r (roh)</value>
+  </data>
+  <data name="gchem_stat_neg_after" xml:space="preserve">
+    <value>Anteil negativer Korrelationen ({0})</value>
+  </data>
+  <data name="gchem_stat_neg_raw" xml:space="preserve">
+    <value>Anteil negativer Korrelationen (roh)</value>
+  </data>
+  <data name="gchem_stat_orth" xml:space="preserve">
+    <value>Prüfung der Orthogonalität der Basis</value>
+  </data>
+  <data name="gchem_stat_orth_dev" xml:space="preserve">
+    <value>Größte Abweichung</value>
+  </data>
+  <data name="gchem_stat_output" xml:space="preserve">
+    <value>Ausgabekoordinaten</value>
+  </data>
+  <data name="gchem_stat_pass" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="gchem_stat_pc1" xml:space="preserve">
+    <value>Varianz von PC1</value>
+  </data>
+  <data name="gchem_stat_pc12" xml:space="preserve">
+    <value>Varianz von PC1 + PC2</value>
+  </data>
+  <data name="gchem_stat_replaced" xml:space="preserve">
+    <value>Nullen ersetzt</value>
+  </data>
+  <data name="gchem_stat_samples_parts" xml:space="preserve">
+    <value>Proben × Komponenten</value>
+  </data>
+  <data name="gchem_stat_sumdev" xml:space="preserve">
+    <value>Größte Abweichung von Σ clr</value>
+  </data>
+  <data name="gchem_stat_unit_count" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="gchem_step_data" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="gchem_step_data_title" xml:space="preserve">
+    <value>Eingabedaten</value>
+  </data>
+  <data name="gchem_step_den_title" xml:space="preserve">
+    <value>Nenner wählen</value>
+  </data>
+  <data name="gchem_step_denominator" xml:space="preserve">
+    <value>Nenner</value>
+  </data>
+  <data name="gchem_step_partition" xml:space="preserve">
+    <value>Partition</value>
+  </data>
+  <data name="gchem_step_preprocess" xml:space="preserve">
+    <value>Vorverarbeitung</value>
+  </data>
+  <data name="gchem_step_result" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="gchem_tool_alr" xml:space="preserve">
+    <value>Additives Log-Verhältnis</value>
+  </data>
+  <data name="gchem_tool_ca" xml:space="preserve">
+    <value>Konzentration–Fläche</value>
+  </data>
+  <data name="gchem_tool_clr" xml:space="preserve">
+    <value>Zentriertes Log-Verhältnis</value>
+  </data>
+  <data name="gchem_tool_ilr" xml:space="preserve">
+    <value>Isometrisches Log-Verhältnis</value>
+  </data>
+  <data name="gchem_tool_lsa" xml:space="preserve">
+    <value>Lokale Singularität</value>
+  </data>
+  <data name="gchem_tool_mfs" xml:space="preserve">
+    <value>Multifraktales Spektrum</value>
+  </data>
+  <data name="gchem_tool_sa" xml:space="preserve">
+    <value>Leistungsspektrum–Fläche</value>
+  </data>
+  <data name="gchem_ungrouped" xml:space="preserve">
+    <value>Ohne Gruppe</value>
+  </data>
+  <data name="gchem_zero_drop" xml:space="preserve">
+    <value>Proben mit Nullen entfernen</value>
+  </data>
+  <data name="gchem_zero_drop_short" xml:space="preserve">
+    <value>Proben mit Nullen entfernen</value>
+  </data>
+  <data name="gchem_zero_mr" xml:space="preserve">
+    <value>Multiplikative Ersetzung (empfohlen)</value>
+  </data>
+  <data name="gchem_zero_mr_short" xml:space="preserve">
+    <value>Multiplikative Ersetzung</value>
+  </data>
+  <data name="gchem_zero_none" xml:space="preserve">
+    <value>Nicht behandeln</value>
+  </data>
+  <data name="gchem_zero_none_short" xml:space="preserve">
+    <value>Nullen nicht behandelt</value>
+  </data>
+  <data name="min_norm_btn_enter" xml:space="preserve">
+    <value>Berechnung starten</value>
+  </data>
+  <data name="min_norm_module_title" xml:space="preserve">
+    <value>Normative Mineralberechnung</value>
+  </data>
+  <data name="new_version" xml:space="preserve">
+    <value>Neue Version</value>
+  </data>
+  <data name="niggli_doc_description" xml:space="preserve">
+    <value>Die molekulare Barth–Niggli-Norm (Catanorm) geht auf den Schweizer Petrologen Paul Niggli (1948) und auf Tom F. W. Barth (1948) zurück. Anders als die CIPW-Norm in Gewichtsprozent rechnet das Niggli-System mit Kationenäquivalentprozenten. Dadurch wird die Verzerrung schwerer Elemente wie Fe bei Volumenanteilen kleiner, und das Ergebnis liegt näher an den modalen Volumenprozenten im Dünnschliff.</value>
+  </data>
+  <data name="template_already_latest_version" xml:space="preserve">
+    <value>Bereits die neueste Version. Keine Aktualisierung nötig.</value>
   </data>
 </root>

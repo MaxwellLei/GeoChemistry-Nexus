@@ -576,7 +576,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBox Grid.Column="0"
                                                  IsReadOnly="True"
-                                                 Style="{StaticResource DialogTextBoxStyle}"
+                                                 Style="{StaticResource FolderDialogTextBoxStyle}"
                                                  Text="{Binding SaveLocationDisplay, Mode=OneWay}"
                                                  ToolTip="{Binding SaveLocationDisplay}"
                                                  local:ControlAssist.Placeholder="{Binding [template_save_location_placeholder], Source={x:Static lg:LanguageService.Instance}, FallbackValue='No folder selected'}"/>
@@ -591,7 +591,7 @@
                                                FontSize="12"
                                                Foreground="{StaticResource ModernTextSecondaryBrush}"
                                                Margin="0,14,0,6"/>
-                                    <TextBox Style="{StaticResource DialogTextBoxStyle}"
+                                    <TextBox Style="{StaticResource FolderDialogTextBoxStyle}"
                                              Text="{Binding TemplateName, UpdateSourceTrigger=PropertyChanged, Delay=400}"
                                              local:ControlAssist.Placeholder="{Binding [template_name_placeholder], Source={x:Static lg:LanguageService.Instance}, FallbackValue='e.g. Author (Year) Diagram name'}"/>
                                 </StackPanel>

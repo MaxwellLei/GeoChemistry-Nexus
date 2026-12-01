@@ -1,4 +1,4 @@
-﻿<Page x:Class="GeoChemistryNexus.Views.MainPlotPage"
+<Page x:Class="GeoChemistryNexus.Views.MainPlotPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -7,6 +7,7 @@
       xmlns:local="clr-namespace:GeoChemistryNexus.Views"
       xmlns:tools="clr-namespace:GeoChemistryNexus.Helpers"
       xmlns:uc="clr-namespace:GeoChemistryNexus.Controls"
+      xmlns:ctrl="clr-namespace:GeoChemistryNexus.Controls"
       xmlns:cvs="clr-namespace:GeoChemistryNexus.Converter"
       xmlns:layerModels="clr-namespace:GeoChemistryNexus.ViewModels"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
@@ -16,12 +17,12 @@
       xmlns:s="clr-namespace:System;assembly=mscorlib"
       xmlns:models="clr-namespace:GeoChemistryNexus.Models"
       xmlns:spiderModels="clr-namespace:GeoChemistryNexus.Models.SpiderDiagram"
-      xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       x:Name="MainPlotPageRoot"
       Title="MainPlotPage"
       Focusable="True"
+      PreviewKeyDown="OnLoadingPreviewKeyDown"
       UseLayoutRounding="True"
       TextOptions.TextFormattingMode="{DynamicResource AppTextFormattingMode}">
 
@@ -62,13 +63,6 @@
         <cvs:IndexToBooleanConverter x:Key="IndexToBooleanConverter"/>
         <cvs:StringToBitmapImageConverter x:Key="StringToBitmapImageConverter"/>
         <cvs:StringToCharListConverter x:Key="StringToCharListConverter"/>
-
-        <Style x:Key="SkeletonBlockStyle" TargetType="Border">
-            <Setter Property="Background" Value="#E8ECF2"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Height" Value="14"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-        </Style>
 
         <Style x:Key="TemplateTreeViewItemStyle" TargetType="TreeViewItem">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -718,26 +712,45 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SlidingSegmentedRadioButtonStyle" TargetType="RadioButton">
+        <!-- 图解顶栏模式切换项样式 -->
+        <Style x:Key="DiagramModeSegmentedItemStyle" TargetType="ListBoxItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#555"/>
-            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Foreground" Value="#555555"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="border" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}"
-                                ToolTip="{TemplateBinding ToolTip}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                Padding="10,0"
+                                SnapsToDevicePixels="True"
+                                UseLayoutRounding="True"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              SnapsToDevicePixels="True"
+                                              UseLayoutRounding="True"
+                                              TextOptions.TextFormattingMode="{DynamicResource AppTextFormattingMode}"
+                                              TextOptions.TextRenderingMode="ClearType"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
+                            <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Foreground" Value="Black"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#000"/>
+                                <Setter Property="Foreground" Value="#000000"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -790,8 +803,8 @@
                                         Visibility="{Binding IsBatchActionButtonVisible, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                                   VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                        <TextBlock Text="{Binding BatchActionText}" VerticalAlignment="Center"/>
+                                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding BatchActionText}" FontSize="12" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -880,32 +893,40 @@
 
                         <Rectangle Width="1" Height="24" Fill="#D0D0D0" Margin="12,0"/>
 
-                        <Border Background="#DCDCE2" CornerRadius="6" Padding="3">
+                        <Border Background="#DCDCE2" CornerRadius="6" Padding="3" Height="28">
                             <Grid>
-                                <Border x:Name="SwitchSlider" HorizontalAlignment="Left" VerticalAlignment="Stretch" 
-                                        Background="White" CornerRadius="5" Width="0" Margin="0">
+                                <i:Interaction.Behaviors>
+                                    <tools:HomeSegmentedThumbBehavior Indicator="{Binding ElementName=ModeSwitchThumb}"/>
+                                </i:Interaction.Behaviors>
+                                <Border x:Name="ModeSwitchThumb" HorizontalAlignment="Left" VerticalAlignment="Stretch" 
+                                        Background="White" CornerRadius="5" Width="0" Margin="0"
+                                        IsHitTestVisible="False" Visibility="Collapsed"
+                                        SnapsToDevicePixels="True" UseLayoutRounding="True">
                                     <Border.Effect>
                                         <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" Direction="270"/>
                                     </Border.Effect>
                                 </Border>
-                                <StackPanel x:Name="SwitchContainer" Orientation="Horizontal" IsVisibleChanged="OnSwitchContainerIsVisibleChanged">
-                                    <RadioButton Content="{Binding [diagram], Source={x:Static lg:LanguageService.Instance}}" 
-                                                 IsChecked="{Binding RibbonTabIndex, Converter={StaticResource IndexToBooleanConverter}, ConverterParameter=0}"
-                                                 Style="{StaticResource SlidingSegmentedRadioButtonStyle}"
-                                                 ToolTip="{Binding [plot_toolbar_diagram_mode_tooltip], Source={x:Static lg:LanguageService.Instance}}"
-                                                 Checked="OnSwitchRadioButtonChecked" Loaded="OnSwitchRadioButtonLoaded"/>
-                                    <RadioButton Content="{Binding [Data], Source={x:Static lg:LanguageService.Instance}}" 
-                                                 IsChecked="{Binding RibbonTabIndex, Converter={StaticResource IndexToBooleanConverter}, ConverterParameter=1}"
-                                                 Style="{StaticResource SlidingSegmentedRadioButtonStyle}"
-                                                 ToolTip="{Binding [plot_toolbar_data_mode_tooltip], Source={x:Static lg:LanguageService.Instance}}"
-                                                 Checked="OnSwitchRadioButtonChecked"/>
-                                    <RadioButton Visibility="{Binding IsEditModeAvailable, Converter={StaticResource BoolToVisibilityConverter}}"
-                                                 Content="{Binding [Edit], Source={x:Static lg:LanguageService.Instance}}" 
-                                                 IsChecked="{Binding RibbonTabIndex, Converter={StaticResource IndexToBooleanConverter}, ConverterParameter=2}"
-                                                 Style="{StaticResource SlidingSegmentedRadioButtonStyle}"
+                                <ListBox Background="Transparent" BorderThickness="0" Padding="0"
+                                         ItemContainerStyle="{StaticResource DiagramModeSegmentedItemStyle}"
+                                         SelectedIndex="{Binding RibbonTabIndex, Mode=TwoWay}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBoxItem Style="{StaticResource DiagramModeSegmentedItemStyle}"
+                                                 Content="{Binding [diagram], Source={x:Static lg:LanguageService.Instance}}"
+                                                 ToolTip="{Binding [plot_toolbar_diagram_mode_tooltip], Source={x:Static lg:LanguageService.Instance}}"/>
+                                    <ListBoxItem Style="{StaticResource DiagramModeSegmentedItemStyle}"
+                                                 Content="{Binding [Data], Source={x:Static lg:LanguageService.Instance}}"
+                                                 ToolTip="{Binding [plot_toolbar_data_mode_tooltip], Source={x:Static lg:LanguageService.Instance}}"/>
+                                    <ListBoxItem Style="{StaticResource DiagramModeSegmentedItemStyle}"
+                                                 Content="{Binding [Edit], Source={x:Static lg:LanguageService.Instance}}"
                                                  ToolTip="{Binding [plot_toolbar_edit_mode_tooltip], Source={x:Static lg:LanguageService.Instance}}"
-                                                 Checked="OnSwitchRadioButtonChecked"/>
-                                </StackPanel>
+                                                 Visibility="{Binding DataContext.IsEditModeAvailable, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </ListBox>
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -1545,16 +1566,21 @@
                              VirtualizingPanel.ScrollUnit="Pixel">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <!-- VWP 2.x：Horizontal=横向排列换行+纵向滚动；Vertical=纵向排列换列+横向滚动（勿用） -->
-                            <!-- ItemSize 由 MainPlotPage.xaml.cs 按布局模式/视口宽度运行时计算 -->
-                            <vwp:VirtualizingWrapPanel Orientation="Horizontal"
-                                                       StretchItems="True"
-                                                       SpacingMode="Uniform"
-                                                       ItemSize="{StaticResource TemplateCardCellSize}"/>
+                            <!-- 等尺寸卡片虚拟化换行面板；ItemSize 由 MainPlotPage.xaml.cs 按布局模式/视口宽度运行时计算 -->
+                            <uc:VirtualizingUniformGridPanel ItemSize="{StaticResource TemplateCardCellSize}"/>
                         </ItemsPanelTemplate>
                     </ListBox.ItemsPanel>
+                    <ListBox.Resources>
+                        <!-- 隐式样式在容器创建/初始化时即生效，跳过系统默认 ListBoxItem 样式（其对齐属性绑定 FindAncestor 会在容器尚未挂入可视树时报 Error 4） -->
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="OverridesDefaultStyle" Value="True"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                        </Style>
+                    </ListBox.Resources>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
+                            <Setter Property="OverridesDefaultStyle" Value="True"/>
                             <Setter Property="Padding" Value="0"/>
                             <Setter Property="BorderThickness" Value="0"/>
                             <Setter Property="Background" Value="Transparent"/>
@@ -1740,9 +1766,9 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0"
-                                                Width="{Binding ActualWidth, ElementName=ThumbnailBorder}"
+                                        <Button VerticalAlignment="Top" HorizontalAlignment="Stretch"
                                                 Command="{Binding UpdateCommand}"
+                                                ToolTip="{Binding Text, ElementName=TemplateUpdateLabel}"
                                                 Padding="0,8" Background="{DynamicResource ThemeAccentBrush}" Foreground="White"
                                                 BorderThickness="0" Cursor="Hand">
                                             <Button.Style>
@@ -1769,13 +1795,14 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
-                                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly" IsHitTestVisible="False">
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <TextBlock Text="&#xE118;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,1,6,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding [update_available_click_to_download], Source={x:Static lg:LanguageService.Instance}, TargetNullValue='有新版本可用，点击更新'}" 
-                                                               FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </ScrollViewer>
+                                            <TextBlock Margin="6,0" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       FontWeight="SemiBold" FontSize="11" IsHitTestVisible="False">
+                                                <TextBlock.Inlines>
+                                                    <Run Text="&#xE118;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                                    <Run Text="&#x2002;"/>
+                                                    <Run x:Name="TemplateUpdateLabel" Text="{Binding [update_available_click_to_download], Source={x:Static lg:LanguageService.Instance}, Mode=OneWay, TargetNullValue='有新版本可用，点击更新'}"/>
+                                                </TextBlock.Inlines>
+                                            </TextBlock>
                                         </Button>
 
                                         <!-- 本地已有旧版、服务器新版需要升级软件：仍可点击打开旧版，顶部只显示提示条 -->
@@ -2491,6 +2518,8 @@
                                                 <Style TargetType="ListBoxItem">
                                                     <Setter Property="Padding" Value="0"/>
                                                     <Setter Property="Margin" Value="0"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                    <Setter Property="VerticalContentAlignment" Value="Top"/>
                                                     <Setter Property="Template">
                                                         <Setter.Value>
                                                             <ControlTemplate TargetType="ListBoxItem">
@@ -2817,6 +2846,8 @@
                                                 <ListBox.ItemContainerStyle>
                                                     <Style TargetType="ListBoxItem">
                                                         <Setter Property="IsEnabled" Value="{Binding IsEnabled}"/>
+                                                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                        <Setter Property="VerticalContentAlignment" Value="Top"/>
                                                         <Setter Property="Cursor" Value="Hand"/>
                                                         <Setter Property="Template">
                                                             <Setter.Value>
@@ -3284,145 +3315,12 @@
                                     <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe62c;" FontSize="14" Foreground="Black"/>
                                 </ToggleButton>
 
-                                <!-- 插入行 / 删除行 -->
+                                <!-- 插入行 / 删除行 / 更多（导出、清空数据）：公共数据工具栏 -->
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
-                                    <ToggleButton x:Name="InsertRowMenuButton"
-                                                  Style="{StaticResource DataToolbarMenuToggleButtonStyle}"
-                                                  IsChecked="{Binding IsInsertRowMenuOpen, Mode=TwoWay}"
-                                                  ToolTip="{Binding [data_toolbar_insert_row_tooltip], Source={x:Static lg:LanguageService.Instance}}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe615;" FontSize="10" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding [data_toolbar_insert_row], Source={x:Static lg:LanguageService.Instance}}" Margin="4,0,4,0" VerticalAlignment="Center"/>
-                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="8" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </ToggleButton>
-                                    <Popup IsOpen="{Binding IsInsertRowMenuOpen, Mode=TwoWay}"
-                                           PlacementTarget="{Binding ElementName=InsertRowMenuButton}"
-                                           Placement="Bottom"
-                                           StaysOpen="False"
-                                           AllowsTransparency="True"
-                                           PopupAnimation="Fade">
-                                        <Border Style="{StaticResource DataToolbarPopupPanelStyle}" Width="320">
-                                            <StackPanel>
-                                                <!-- 在上方插入 -->
-                                                <Grid Margin="4,3">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe615;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding [data_toolbar_insert_above], Source={x:Static lg:LanguageService.Instance}}" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                    <uc:NumericUpDown Grid.Column="1" Width="76" Margin="8,0"
-                                                                      Minimum="1" Maximum="500" Increment="1" DecimalPlaces="0"
-                                                                      Value="{Binding InsertRowsAboveCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    <TextBlock Grid.Column="2" Text="{Binding [data_toolbar_row_unit], Source={x:Static lg:LanguageService.Instance}}" Margin="0,0,8,0" Foreground="#6B7392" FontSize="12" VerticalAlignment="Center"/>
-                                                    <Button Grid.Column="3" Height="26" Padding="10,0"
-                                                            Style="{StaticResource DataToolbarPrimaryButtonStyle}"
-                                                            Command="{Binding AddRowUpCommand}"
-                                                            Content="{Binding [data_toolbar_insert_confirm], Source={x:Static lg:LanguageService.Instance}}"/>
-                                                </Grid>
-
-                                                <!-- 在下方插入 -->
-                                                <Grid Margin="4,3">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe613;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding [data_toolbar_insert_below], Source={x:Static lg:LanguageService.Instance}}" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                    <uc:NumericUpDown Grid.Column="1" Width="76" Margin="8,0"
-                                                                      Minimum="1" Maximum="500" Increment="1" DecimalPlaces="0"
-                                                                      Value="{Binding InsertRowsBelowCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    <TextBlock Grid.Column="2" Text="{Binding [data_toolbar_row_unit], Source={x:Static lg:LanguageService.Instance}}" Margin="0,0,8,0" Foreground="#6B7392" FontSize="12" VerticalAlignment="Center"/>
-                                                    <Button Grid.Column="3" Height="26" Padding="10,0"
-                                                            Style="{StaticResource DataToolbarPrimaryButtonStyle}"
-                                                            Command="{Binding AddRowDownCommand}"
-                                                            Content="{Binding [data_toolbar_insert_confirm], Source={x:Static lg:LanguageService.Instance}}"/>
-                                                </Grid>
-
-                                                <!-- 基准行提示 -->
-                                                <Border BorderBrush="#F0F2F8" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="8,5,8,2">
-                                                    <TextBlock Text="{Binding InsertRowHintText}" FontSize="11" Foreground="#9AA1BB"/>
-                                                </Border>
-                                            </StackPanel>
-                                        </Border>
-                                    </Popup>
-
-                                    <Button Margin="4,0,0,0"
-                                            Style="{StaticResource DataToolbarDangerButtonStyle}"
-                                            Command="{Binding DeleteRowCommand}"
-                                            ToolTip="{Binding [data_toolbar_delete_row_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='删除当前选中行'}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe89f;" FontSize="10" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding DeleteRowButtonText}" Margin="4,0,0,0" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
+                                    <ctrl:ReoGridDataToolbar Actions="{Binding DataActions}"/>
                                 </StackPanel>
-
-                                <!-- 更多（三个点） / 投图 -->
+                                <!-- 投图 -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center">
-                                    <ToggleButton x:Name="DataMoreMenuButton"
-                                                  Style="{StaticResource DataToolbarMoreToggleButtonStyle}"
-                                                  IsChecked="{Binding IsDataMoreMenuOpen, Mode=TwoWay}"
-                                                  ToolTip="{Binding [data_toolbar_more_tooltip], Source={x:Static lg:LanguageService.Instance}}">
-                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE712;" FontSize="14"/>
-                                    </ToggleButton>
-                                    <Popup IsOpen="{Binding IsDataMoreMenuOpen, Mode=TwoWay}"
-                                           PlacementTarget="{Binding ElementName=DataMoreMenuButton}"
-                                           Placement="Bottom"
-                                           HorizontalOffset="-148"
-                                           StaysOpen="False"
-                                           AllowsTransparency="True"
-                                           PopupAnimation="Fade">
-                                        <Border Style="{StaticResource DataToolbarPopupPanelStyle}" MinWidth="170">
-                                            <StackPanel>
-                                                <Button Style="{StaticResource DataToolbarMenuItemButtonStyle}"
-                                                        Command="{Binding ExportWorksheetCommand}"
-                                                        CommandParameter="{Binding ElementName=DataGrid}"
-                                                        ToolTip="{Binding [data_toolbar_export_data_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='导出当前数据表格内容'}">
-                                                    <i:Interaction.Triggers>
-                                                        <i:EventTrigger EventName="Click">
-                                                            <i:ChangePropertyAction TargetObject="{Binding}" PropertyName="IsDataMoreMenuOpen" Value="False"/>
-                                                        </i:EventTrigger>
-                                                    </i:Interaction.Triggers>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe656;" FontSize="13" Foreground="#6B7392" VerticalAlignment="Center"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding [data_toolbar_export_data], Source={x:Static lg:LanguageService.Instance}}" Margin="10,0,16,0" VerticalAlignment="Center"/>
-                                                        <TextBlock Grid.Column="2" Text="CSV" FontFamily="Consolas" FontSize="10" Foreground="#9AA1BB" VerticalAlignment="Center"/>
-                                                    </Grid>
-                                                </Button>
-                                                <Rectangle Height="1" Fill="#F0F2F8" Margin="0,4"/>
-                                                <Button Style="{StaticResource DataToolbarMenuItemButtonStyle}"
-                                                        Foreground="#C2364B"
-                                                        Command="{Binding ClearAllDataCommand}"
-                                                        ToolTip="{Binding [data_toolbar_clear_all_data_tooltip], Source={x:Static lg:LanguageService.Instance}, FallbackValue='清空数据表格中的所有数据'}">
-                                                    <i:Interaction.Triggers>
-                                                        <i:EventTrigger EventName="Click">
-                                                            <i:ChangePropertyAction TargetObject="{Binding}" PropertyName="IsDataMoreMenuOpen" Value="False"/>
-                                                        </i:EventTrigger>
-                                                    </i:Interaction.Triggers>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe734;" FontSize="13" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding [data_toolbar_clear_data], Source={x:Static lg:LanguageService.Instance}}" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </StackPanel>
-                                        </Border>
-                                    </Popup>
-
                                     <Button Margin="4,0,0,0"
                                             Style="{StaticResource DataToolbarPrimaryButtonStyle}"
                                             Command="{Binding UpdateDataCommand}"
@@ -3687,6 +3585,9 @@
 
                     <ScottPlot:WpfPlot Grid.Row="0" Name="WpfPlot1" Margin="14,10"/>
 
+                    <ctrl:PlotLoadingOverlay Grid.Row="0" Panel.ZIndex="101" Background="White" Layout="Canvas"
+                                             IsActive="{Binding IsDataPlotLoading}"/>
+
                     <Button Grid.Row="0" Style="{StaticResource ToolbarButtonIconStyle}" Click="OnPopOutPlotClick" 
                             ToolTip="{Binding [popup_diagram_window],Source={x:Static lg:LanguageService.Instance}}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,10,10,10" Panel.ZIndex="1">
                         <TextBlock FontFamily="pack://application:,,,/GeoChemistryNexus;component/Data/Icon/#iconfont" Text="&#xe642;" FontSize="14"/>
@@ -3938,284 +3839,11 @@
             </Grid>
         </Grid>
 
-        <!-- 页面骨架加载遮罩 -->
-        <Border Grid.RowSpan="2" Panel.ZIndex="2000"
-                Background="#F7F8FA"
-                Visibility="{Binding IsLoadingOverlayVisible, Converter={StaticResource BoolToVisibilityConverter}}">
-            <Grid Margin="24">
-                <Grid
-                      Visibility="{Binding IsEnteringPlotTransition, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="52"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
+        <!-- 投图期间保留工作台画面，由透明层拦住可能改变数据或布局的鼠标操作。 -->
+        <Border Grid.RowSpan="2" Panel.ZIndex="1999" Background="Transparent"
+                Visibility="{Binding IsDataPlotLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                    <Border Grid.Row="0" Background="#FFFFFF" CornerRadius="12" Padding="16,10">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="260"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="240"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource SkeletonBlockStyle}" Height="28" Width="220" Margin="0"/>
-                            <Border Grid.Column="2" Style="{StaticResource SkeletonBlockStyle}" Height="28" Width="200" HorizontalAlignment="Right" Margin="0"/>
-                        </Grid>
-                    </Border>
-
-                    <Grid Grid.Row="1" Margin="0,16,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="19*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="56*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="25*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <StackPanel>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="120"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36" Margin="0,4,0,12"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="220" Margin="0,20,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" Background="#F3F6FA" CornerRadius="12"/>
-                                <StackPanel Grid.Row="1" Margin="0,18,0,0">
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="240"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="180"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Column="4" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <StackPanel>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="20" Width="140"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="28" Margin="0,12,0,12"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="120"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="120"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="120"/>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-                </Grid>
-
-                <Grid
-                      Visibility="{Binding IsReturningTemplateLibraryTransition, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="340"/>
-                        <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                        <StackPanel>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="24" Width="180"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="34" Margin="0,20,0,8"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="220"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="34" Margin="0,16,0,8"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="160"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="34" Margin="0,16,0,8"/>
-                            <Border Style="{StaticResource SkeletonBlockStyle}" Height="120"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <Border Grid.Row="0" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="220"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="180"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource SkeletonBlockStyle}" Height="20" Width="180" Margin="0"/>
-                                <Border Grid.Column="2" Style="{StaticResource SkeletonBlockStyle}" Height="32" Width="160" HorizontalAlignment="Right" Margin="0"/>
-                            </Grid>
-                        </Border>
-
-                        <UniformGrid Grid.Row="1" Rows="2" Columns="3" Margin="0,16,0,0">
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0,0,16,16">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="80" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="180"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="140"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0,0,16,16">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="96" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="170"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="120"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0,0,0,16">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="72" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="160"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="110"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0,0,16,0">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="88" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="175"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="128"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0,0,16,0">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="78" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="168"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="138"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#FFFFFF" CornerRadius="14" Padding="16" Margin="0">
-                                <StackPanel>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="130" Margin="0"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="104" Margin="0,16,0,12"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="172"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="126"/>
-                                </StackPanel>
-                            </Border>
-                        </UniformGrid>
-                    </Grid>
-                </Grid>
-
-                <Grid
-                      Visibility="{Binding IsDataPlotLoading, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="52"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <Border Grid.Row="0" Background="#FFFFFF" CornerRadius="12" Padding="16,10">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="240"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="180"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource SkeletonBlockStyle}" Height="28" Width="180" Margin="0"/>
-                            <Border Grid.Column="2" Style="{StaticResource SkeletonBlockStyle}" Height="28" Width="140" HorizontalAlignment="Right" Margin="0"/>
-                        </Grid>
-                    </Border>
-
-                    <Grid Grid.Row="1" Margin="0,16,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="19*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="56*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="25*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <StackPanel>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="18" Width="110"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36" Margin="0,8,0,12"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="36"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="180" Margin="0,20,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" Background="#F3F6FA" CornerRadius="12"/>
-                                <StackPanel Grid.Row="1" Margin="0,18,0,0">
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="260"/>
-                                    <Border Style="{StaticResource SkeletonBlockStyle}" Height="16" Width="200"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Column="4" Background="#FFFFFF" CornerRadius="14" Padding="18">
-                            <StackPanel>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="20" Width="120"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="28" Margin="0,12,0,12"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="90"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="90"/>
-                                <Border Style="{StaticResource SkeletonBlockStyle}" Height="90"/>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-                </Grid>
-
-                <Border Panel.ZIndex="5"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Background="#D9FFFFFF"
-                        CornerRadius="18"
-                        Padding="30,22">
-                    <StackPanel HorizontalAlignment="Center">
-                        <Border Width="52" Height="52" CornerRadius="26" Background="#EAF2FF" HorizontalAlignment="Center">
-                            <TextBlock Text="&#xE7C3;"
-                                       FontFamily="Segoe MDL2 Assets"
-                                       Foreground="{DynamicResource ThemeAccentBrush}"
-                                       FontSize="20"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Margin="0,16,0,0"
-                                   FontSize="22"
-                                   FontWeight="SemiBold"
-                                   Foreground="#243447"
-                                   HorizontalAlignment="Center"
-                                   Text="{Binding [entering_plot_interface_status], Source={x:Static lg:LanguageService.Instance}, FallbackValue='正在进入绘图界面'}"
-                                   Visibility="{Binding IsEnteringPlotTransition, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                        <TextBlock Margin="0,16,0,0"
-                                   FontSize="22"
-                                   FontWeight="SemiBold"
-                                   Foreground="#243447"
-                                   HorizontalAlignment="Center"
-                                   Text="{Binding [returning_template_library_status], Source={x:Static lg:LanguageService.Instance}, FallbackValue='正在返回模板库'}"
-                                   Visibility="{Binding IsReturningTemplateLibraryTransition, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                        <TextBlock Margin="0,16,0,0"
-                                   FontSize="22"
-                                   FontWeight="SemiBold"
-                                   Foreground="#243447"
-                                   HorizontalAlignment="Center"
-                                   Text="{Binding [projecting_data], Source={x:Static lg:LanguageService.Instance}, FallbackValue='正在投绘数据'}"
-                                   Visibility="{Binding IsDataPlotLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                        <TextBlock Margin="0,8,0,0"
-                                   FontSize="13"
-                                   Foreground="#6C7A89"
-                                   Text="{Binding [preparing_interface_content_status], Source={x:Static lg:LanguageService.Instance}, FallbackValue='已切换页面，正在准备界面内容...'}"
-                                   HorizontalAlignment="Center"
-                                   Visibility="{Binding IsTransitionLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                        <TextBlock Margin="0,8,0,0"
-                                   FontSize="13"
-                                   Foreground="#6C7A89"
-                                   Text="{Binding [parsing_table_and_refreshing_layer_please_wait], Source={x:Static lg:LanguageService.Instance}, FallbackValue='正在解析表格并刷新图层，请稍候...'}"
-                                   HorizontalAlignment="Center"
-                                   Visibility="{Binding IsDataPlotLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
+        <ctrl:PlotLoadingOverlay Grid.RowSpan="2" Panel.ZIndex="2000"
+                                 IsActive="{Binding IsTransitionLoading}" Layout="{Binding TransitionLoadingLayout}"/>
     </Grid>
 </Page>

@@ -168,8 +168,8 @@
                                 Visibility="{Binding HasPendingUpdates, Converter={StaticResource Show}}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                           VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBlock Text="{Binding PendingUpdateText}" VerticalAlignment="Center"/>
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding PendingUpdateText}" FontSize="12" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding ImportTemplateCancelCommand}" Style="{StaticResource LibraryToolbarButtonStyle}"

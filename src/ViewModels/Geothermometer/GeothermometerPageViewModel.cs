@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -39,6 +39,7 @@ namespace GeoChemistryNexus.ViewModels
         /// 搜索防抖间隔，避免每个按键都重建侧栏绑定
         /// </summary>
         private static readonly TimeSpan SearchDebounceInterval = TimeSpan.FromMilliseconds(200);
+        private const int MinimumLoadingSkeletonMilliseconds = 180;
 
         private Worksheet? _rowExpansionWorksheet;
         private DispatcherTimer? _searchDebounceTimer;
@@ -68,6 +69,12 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         [ObservableProperty]
         private bool isCalculationWorkspaceVisible;
+
+        [ObservableProperty]
+        private bool isWorkspaceTransitionLoading;
+
+        [ObservableProperty]
+        private bool isWorkspaceTransitionToLibrary;
 
         /// <summary>
         /// 帮助文档是否正在异步加载（控制帮助区遮罩）
@@ -460,6 +467,7 @@ namespace GeoChemistryNexus.ViewModels
         /// 计算详情异步加载取消源（快速切换行时取消上一次）
         /// </summary>
         private CancellationTokenSource? _calculationDetailsLoadCts;
+        private DispatcherOperation? _pendingCalculationDetailsRefresh;
 
         /// <summary>
         /// 当前语言帮助文档 RTF 缓存（key = "{pluginId}|{lang}"）
@@ -505,8 +513,18 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         private bool _isRestoringSidebarState;
 
+        private ReoGridControl? _dataGrid;
+
+        /// <summary>数据表格栏的插入行、删除行、导出和清空。</summary>
+        public ReoGridDataActions DataActions { get; }
+
         public GeothermometerPageViewModel()
         {
+            DataActions = new ReoGridDataActions(
+                () => _dataGrid,
+                exportOverride: ExportCurrentWorksheet,
+                clearOverride: ClearCurrentWorksheet);
+
             // 注册开发者模式消息
             WeakReferenceMessenger.Default.RegisterAll(this);
 
@@ -545,7 +563,8 @@ namespace GeoChemistryNexus.ViewModels
             if (IsHelpDocVisible && SelectedPlugin != null)
                 _ = LoadHelpDocumentAsync(SelectedPlugin.Id, forceReload: false);
 
-            if (_lastCalculationInputValues == null || _selectedFullEntity == null || !HasCalculationData)
+            if (_pendingCalculationDetailsRefresh != null || _lastCalculationInputValues == null
+                || _selectedFullEntity == null || !HasCalculationData)
                 return;
 
             _ = RefreshCalculationDetailsAsync(
@@ -1442,7 +1461,7 @@ namespace GeoChemistryNexus.ViewModels
         [RelayCommand]
         private void SelectPlugin(Geothermometer plugin)
         {
-            if (plugin == null) return;
+            if (plugin == null || IsWorkspaceTransitionLoading) return;
 
             SelectedPlugin = plugin;
             IsPluginApplied = false;
@@ -1478,25 +1497,44 @@ namespace GeoChemistryNexus.ViewModels
         [RelayCommand]
         private async Task BackToTemplateLibrary()
         {
+            if (IsWorkspaceTransitionLoading || !IsCalculationWorkspaceVisible) return;
+
             bool isConfirmed = await MessageHelper.ShowAsyncDialog(
                 LanguageService.GetString("geo_dialog_exit_calculation", "是否退出当前计算界面？"),
                 LanguageService.Instance["Cancel"],
                 LanguageService.Instance["Confirm"]);
 
-            if (!isConfirmed)
-                return;
+            if (!isConfirmed) return;
 
-            IsCalculationWorkspaceVisible = false;
-            IsPluginApplied = false;
-
-            if (SelectedPlugin == null)
+            await RunWorkspaceTransitionAsync(toLibrary: true, () =>
             {
-                IsHelpDocVisible = false;
-                return;
-            }
+                IsCalculationWorkspaceVisible = false;
+                IsPluginApplied = false;
 
-            IsHelpDocVisible = true;
-            _ = LoadHelpDocumentAsync(SelectedPlugin.Id, forceReload: false);
+                IsHelpDocVisible = SelectedPlugin != null;
+                if (SelectedPlugin is { } plugin)
+                    _ = LoadHelpDocumentAsync(plugin.Id, forceReload: false);
+            });
+        }
+
+        private async Task RunWorkspaceTransitionAsync(bool toLibrary, Action transition)
+        {
+            if (IsWorkspaceTransitionLoading) return;
+
+            IsWorkspaceTransitionToLibrary = toLibrary;
+            IsWorkspaceTransitionLoading = true;
+            var showSkeleton = Task.Delay(MinimumLoadingSkeletonMilliseconds);
+            try
+            {
+                await Dispatcher.Yield(DispatcherPriority.Background);
+                transition();
+                await showSkeleton;
+                await Dispatcher.Yield(DispatcherPriority.Background);
+            }
+            finally
+            {
+                IsWorkspaceTransitionLoading = false;
+            }
         }
 
         /// <summary>
@@ -1556,12 +1594,13 @@ namespace GeoChemistryNexus.ViewModels
             string cacheKey = BuildHelpDocCacheKey(pluginId, langCode);
 
             IsHelpDocLoading = true;
+            var showSkeleton = Task.Delay(MinimumLoadingSkeletonMilliseconds, token);
             ClearHelpRichTextBox();
 
             try
             {
                 // 先让出 UI 线程，确保加载遮罩能完成一次渲染
-                await Dispatcher.Yield(DispatcherPriority.Render);
+                await Dispatcher.Yield(DispatcherPriority.Background);
 
                 if (token.IsCancellationRequested)
                     return;
@@ -1629,6 +1668,19 @@ namespace GeoChemistryNexus.ViewModels
             }
             finally
             {
+                if (ReferenceEquals(_helpDocLoadCts, cts) && !token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await showSkeleton;
+                        await Dispatcher.Yield(DispatcherPriority.Background);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // 文档已关闭或有更新的请求接管遮罩。
+                    }
+                }
+
                 if (ReferenceEquals(_helpDocLoadCts, cts))
                 {
                     IsHelpDocLoading = false;
@@ -1937,10 +1989,7 @@ namespace GeoChemistryNexus.ViewModels
 
             var plugin = FindPluginById(imported.PluginId);
             if (plugin != null)
-            {
-                SelectedPlugin = plugin;
-                OnPropertyChanged(nameof(SelectedPluginDisplayName));
-            }
+                SelectPlugin(plugin);
         }
 
         private static IReadOnlyList<string> ExtractImportFilePaths(object? parameter)
@@ -1973,6 +2022,7 @@ namespace GeoChemistryNexus.ViewModels
             if (paths.Count == 0)
                 return;
 
+            var confirmation = new TemplateImportConfirmation(paths.Count);
             int successCount = 0;
             GeothermometerEntity? lastImported = null;
 
@@ -1991,10 +2041,7 @@ namespace GeoChemistryNexus.ViewModels
                             imported.PluginId,
                             existing.Name, existing.Version,
                             imported.Name, imported.Version);
-                        if (!await MessageHelper.ShowAsyncDialog(
-                                message,
-                                LanguageService.Instance["Cancel"],
-                                LanguageService.Instance["epma_package_replace"]))
+                        if (!await confirmation.ConfirmReplacementAsync(message))
                             continue;
                     }
 
@@ -2025,7 +2072,7 @@ namespace GeoChemistryNexus.ViewModels
             if (successCount <= 0)
                 return;
 
-            // ImportFromZip 已增量 UpsertLoadedPlugin，只需刷新侧栏
+            // 覆盖导入后，重新从数据库加载帮助文档。
             InvalidateHelpDocCache();
             ShowImportedPlugin(lastImported);
 
@@ -2046,26 +2093,17 @@ namespace GeoChemistryNexus.ViewModels
         [RelayCommand]
         private async Task ApplyPlugin(ReoGridControl reoGridControl)
         {
-            if (SelectedPlugin == null || reoGridControl == null) return;
+            if (SelectedPlugin is not { } plugin || reoGridControl == null || IsWorkspaceTransitionLoading) return;
 
-            if (SelectedPlugin.IsNotInstalled)
+            if (plugin.IsNotInstalled)
             {
-                await DownloadPluginAsync(SelectedPlugin);
+                await DownloadPluginAsync(plugin);
                 return;
             }
 
-            if (IsUpgradeBlocked(SelectedPlugin))
+            if (IsUpgradeBlocked(plugin))
             {
                 MessageHelper.Warning(LanguageService.GetString("status_requires_app_upgrade_hint", "需升级软件"));
-                return;
-            }
-
-            // 从模板库再次打开同一已应用模板：保留表格，只进入计算界面
-            if (!IsPluginApplied
-                && _appliedPlugin != null
-                && string.Equals(_appliedPlugin.Id, SelectedPlugin.Id, StringComparison.OrdinalIgnoreCase))
-            {
-                EnterCalculationWorkspace(restoreAppliedPlugin: true);
                 return;
             }
 
@@ -2082,106 +2120,121 @@ namespace GeoChemistryNexus.ViewModels
                     if (!isConfirmed) return;
                 }
 
-                // 应用时再按需加载脚本（点选阶段不读 ScriptContent）
-                EnsureSelectedEntityScriptLoaded();
-
-                Worksheet? worksheet = reoGridControl.CurrentWorksheet;
-                if (worksheet == null)
+                await RunWorkspaceTransitionAsync(toLibrary: false, () =>
                 {
-                    if (reoGridControl.Worksheets.Count == 0) return;
-                    worksheet = reoGridControl.Worksheets[0];
-                    reoGridControl.CurrentWorksheet = worksheet;
-                }
+                    if (SelectedPlugin is not { } selected || !string.Equals(selected.Id, plugin.Id, StringComparison.OrdinalIgnoreCase))
+                        return;
 
-                var currentScale = worksheet.ScaleFactor;
-                worksheet.Reset();
-                worksheet.ScaleFactor = currentScale;
-                worksheet.RowCount = WorksheetDefaultsHelper.GetDefaultRowCount(WorksheetDefaultsHelper.GtmConfigKey);
-
-                // 统一表格外观（与 EPMA 计算表格一致）：数据区默认字体、颜色与行高
-                ReoGridTableAppearance.ApplyCellDefaults(worksheet);
-
-                // 设置整个工作表默认居中对齐
-                worksheet.SetRangeStyles(RangePosition.EntireRange, new WorksheetRangeStyle
-                {
-                    Flag = PlainStyleFlag.HorizontalAlign,
-                    HAlign = ReoGridHorAlign.Center
+                    // 再次打开已应用的模板时，保留现有工作表及输入。
+                    if (!IsPluginApplied && string.Equals(_appliedPlugin?.Id, selected.Id, StringComparison.OrdinalIgnoreCase))
+                        EnterCalculationWorkspace(restoreAppliedPlugin: true);
+                    else
+                        ApplyPluginToWorksheet(reoGridControl, selected);
                 });
-
-                var headers = SelectedPlugin.Headers;
-                var exampleRow = CommaSeparatedListHelper.AlignToHeaderCount(headers, SelectedPlugin.ExampleRow);
-
-                // 只保留模板定义的列，表格之外未设定的列不显示
-                if (headers.Count > 0 && worksheet.ColumnCount != headers.Count)
-                {
-                    worksheet.ColumnCount = headers.Count;
-                }
-
-                // 使用 ReoGrid 原生列头作为表头（EPMA 风格）
-                worksheet.SetSettings(WorksheetSettings.View_ShowColumnHeader, true);
-                for (int i = 0; i < headers.Count; i++)
-                {
-                    // 示例行为公式（以 = 开头）的列即输出结果列，使用结果列表头配色
-                    var kind = i < exampleRow.Count && exampleRow[i]?.TrimStart().StartsWith("=") == true
-                        ? ReoGridColumnKind.Output
-                        : ReoGridColumnKind.Input;
-                    ReoGridTableAppearance.SetColumnHeader(reoGridControl, i, headers[i], kind);
-                }
-                ReoGridTableAppearance.StyleColumnHeaders(reoGridControl);
-
-                // 模板（格式 1.3）为某些列声明了单位时，单位显示在列名下方；没有单位的列只显示列名。
-                // 模板（格式 1.3）为某些列声明了分组时，分组带显示在列名上方，标题按当前界面语言解析。
-                SetColumnHeaderExtras(reoGridControl, SelectedPlugin);
-
-                // 应用后输入列留空，示例数据由顶栏“示例”按钮填充（与 CIPW 一致）；
-                // 输出列（示例行里是公式的列）先放好第 1 行的公式，输入为空时结果为空。
-                // 数据从工作表第 1 行开始（表头是原生列头），示例公式因此要改写到所在的行号。
-                for (int i = 0; i < exampleRow.Count && i < headers.Count; i++)
-                {
-                    if (exampleRow[i]?.TrimStart().StartsWith("=") == true)
-                        worksheet[0, i] = GeoTExampleHelper.ShiftFormulaRow(exampleRow[i], 1);
-                }
-
-                // 设置列宽和温度列格式
-                FitColumnWidths(worksheet, headers);
-                for (int i = 0; i < headers.Count; i++)
-                {
-                    if (IsTemperatureHeader(headers[i]))
-                    {
-                        var range = new RangePosition(0, i, worksheet.RowCount, 1);
-                        worksheet.SetRangeDataFormat(range,
-                            unvell.ReoGrid.DataFormat.CellDataFormatFlag.Number,
-                            new unvell.ReoGrid.DataFormat.NumberDataFormatter.NumberFormatArgs
-                            {
-                                DecimalPlaces = 2
-                            });
-                    }
-                }
-
-                // 默认冻结第一列
-                if (headers.Count > 0)
-                {
-                    worksheet.FreezeToCell(0, 1);
-                }
-
-                AttachWorksheetRowExpansionEvents(worksheet);
-
-                // 记录已应用的温压计，用于再次进入时恢复
-                _appliedPlugin = SelectedPlugin;
-                _appliedFullEntity = _selectedFullEntity;
-
-                // 复位 ReoGrid 选区，并通知 View 重置横向/纵向滚动位置
-                worksheet.SelectRange(new RangePosition(0, 0, 1, 1));
-                GridScrollResetToken++;
-
-                // 应用后进入整页计算界面，并清除上一模板的计算详情
-                ClearCalculationData();
-                EnterCalculationWorkspace(restoreAppliedPlugin: false);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("创建表格失败: " + ex.Message);
             }
+        }
+
+        private void ApplyPluginToWorksheet(ReoGridControl reoGridControl, Geothermometer plugin)
+        {
+            // 应用时再按需加载脚本（点选阶段不读 ScriptContent）
+            EnsureSelectedEntityScriptLoaded();
+
+            Worksheet? worksheet = reoGridControl.CurrentWorksheet;
+            if (worksheet == null)
+            {
+                if (reoGridControl.Worksheets.Count == 0) return;
+                worksheet = reoGridControl.Worksheets[0];
+                reoGridControl.CurrentWorksheet = worksheet;
+            }
+
+            var currentScale = worksheet.ScaleFactor;
+            worksheet.Reset();
+            worksheet.ScaleFactor = currentScale;
+            worksheet.RowCount = WorksheetDefaultsHelper.GetDefaultRowCount(WorksheetDefaultsHelper.GtmConfigKey);
+
+            // 统一表格外观（与 EPMA 计算表格一致）：数据区默认字体、颜色与行高
+            ReoGridTableAppearance.ApplyCellDefaults(worksheet);
+
+            // 设置整个工作表默认居中对齐
+            worksheet.SetRangeStyles(RangePosition.EntireRange, new WorksheetRangeStyle
+            {
+                Flag = PlainStyleFlag.HorizontalAlign,
+                HAlign = ReoGridHorAlign.Center
+            });
+
+            var headers = plugin.Headers;
+            var exampleRow = CommaSeparatedListHelper.AlignToHeaderCount(headers, plugin.ExampleRow);
+
+            // 只保留模板定义的列，表格之外未设定的列不显示
+            if (headers.Count > 0 && worksheet.ColumnCount != headers.Count)
+            {
+                worksheet.ColumnCount = headers.Count;
+            }
+
+            // 使用 ReoGrid 原生列头作为表头（EPMA 风格）
+            worksheet.SetSettings(WorksheetSettings.View_ShowColumnHeader, true);
+            for (int i = 0; i < headers.Count; i++)
+            {
+                // 示例行为公式（以 = 开头）的列即输出结果列，使用结果列表头配色
+                var kind = i < exampleRow.Count && exampleRow[i]?.TrimStart().StartsWith("=") == true
+                    ? ReoGridColumnKind.Output
+                    : ReoGridColumnKind.Input;
+                ReoGridTableAppearance.SetColumnHeader(reoGridControl, i, headers[i], kind);
+            }
+            ReoGridTableAppearance.StyleColumnHeaders(reoGridControl);
+
+            // 模板（格式 1.3）为某些列声明了单位时，单位显示在列名下方；没有单位的列只显示列名。
+            // 模板（格式 1.3）为某些列声明了分组时，分组带显示在列名上方，标题按当前界面语言解析。
+            SetColumnHeaderExtras(reoGridControl, plugin);
+
+            // 应用后输入列留空，示例数据由顶栏“示例”按钮填充（与 CIPW 一致）；
+            // 输出列（示例行里是公式的列）先放好第 1 行的公式，输入为空时结果为空。
+            // 数据从工作表第 1 行开始（表头是原生列头），示例公式因此要改写到所在的行号。
+            for (int i = 0; i < exampleRow.Count && i < headers.Count; i++)
+            {
+                if (exampleRow[i]?.TrimStart().StartsWith("=") == true)
+                    worksheet[0, i] = GeoTExampleHelper.ShiftFormulaRow(exampleRow[i], 1);
+            }
+
+            // 设置列宽和温度列格式
+            FitColumnWidths(worksheet, headers);
+            for (int i = 0; i < headers.Count; i++)
+            {
+                if (IsTemperatureHeader(headers[i]))
+                {
+                    var range = new RangePosition(0, i, worksheet.RowCount, 1);
+                    worksheet.SetRangeDataFormat(range,
+                        unvell.ReoGrid.DataFormat.CellDataFormatFlag.Number,
+                        new unvell.ReoGrid.DataFormat.NumberDataFormatter.NumberFormatArgs
+                        {
+                            DecimalPlaces = 2
+                        });
+                }
+            }
+
+            // 默认冻结第一列
+            if (headers.Count > 0)
+            {
+                worksheet.FreezeToCell(0, 1);
+            }
+
+            AttachWorksheetRowExpansionEvents(worksheet);
+
+            // 记录已应用的温压计，用于再次进入时恢复
+            _appliedPlugin = plugin;
+            _appliedFullEntity = _selectedFullEntity;
+
+            // 复位 ReoGrid 选区，并通知 View 重置横向/纵向滚动位置
+            worksheet.SelectRange(new RangePosition(0, 0, 1, 1));
+            GridScrollResetToken++;
+
+            // 应用后进入整页计算界面，并清除上一模板的计算详情
+            ClearCalculationData();
+            EnterCalculationWorkspace(restoreAppliedPlugin: false);
         }
 
         /// <summary>
@@ -2355,10 +2408,14 @@ namespace GeoChemistryNexus.ViewModels
         /// </summary>
         public void AttachWorksheetRowExpansionEvents(Worksheet? worksheet)
         {
+            if (!ReferenceEquals(_rowExpansionWorksheet, worksheet))
+                CancelCalculationDetailsLoad();
+
             if (_rowExpansionWorksheet != null)
             {
                 _rowExpansionWorksheet.BeforePaste -= Worksheet_BeforePaste;
                 _rowExpansionWorksheet.CellDataChanged -= Worksheet_CellDataChanged;
+                _rowExpansionWorksheet.RangeDataChanged -= Worksheet_RangeDataChanged;
             }
 
             _rowExpansionWorksheet = worksheet;
@@ -2368,6 +2425,7 @@ namespace GeoChemistryNexus.ViewModels
 
             worksheet.BeforePaste += Worksheet_BeforePaste;
             worksheet.CellDataChanged += Worksheet_CellDataChanged;
+            worksheet.RangeDataChanged += Worksheet_RangeDataChanged;
         }
 
         private void Worksheet_BeforePaste(object? sender, BeforeRangeOperationEventArgs e)
@@ -2418,6 +2476,31 @@ namespace GeoChemistryNexus.ViewModels
                 worksheet.RowCount++;
                 ReoGridTableAppearance.ApplyBodyRowHeight(worksheet, worksheet.RowCount - 1, 1);
             }
+
+            QueueCalculationDetailsRefresh(worksheet, row, row);
+        }
+
+        private void Worksheet_RangeDataChanged(object? sender, RangeEventArgs e)
+        {
+            if (sender is Worksheet worksheet)
+                QueueCalculationDetailsRefresh(worksheet, e.Range.Row, e.Range.EndRow);
+        }
+
+        private void QueueCalculationDetailsRefresh(Worksheet worksheet, int firstRow, int lastRow)
+        {
+            int selectedRow = worksheet.SelectionRange.Row;
+            if (!IsCalculationWorkspaceVisible || selectedRow < firstRow || selectedRow > lastRow
+                || _pendingCalculationDetailsRefresh != null)
+                return;
+
+            CancelCalculationDetailsLoad();
+            // 等表格写完本次编辑，批量粘贴或填充只读取一次选中行。
+            _pendingCalculationDetailsRefresh = Dispatcher.CurrentDispatcher.BeginInvoke(() =>
+            {
+                _pendingCalculationDetailsRefresh = null;
+                if (IsCalculationWorkspaceVisible && ReferenceEquals(worksheet, _rowExpansionWorksheet))
+                    OnRowSelected(worksheet, worksheet.SelectionRange.Row);
+            }, DispatcherPriority.Background);
         }
 
         /// <summary>
@@ -2573,6 +2656,9 @@ namespace GeoChemistryNexus.ViewModels
 
         private void CancelCalculationDetailsLoad()
         {
+            _pendingCalculationDetailsRefresh?.Abort();
+            _pendingCalculationDetailsRefresh = null;
+
             if (_calculationDetailsLoadCts == null)
                 return;
 
@@ -3189,6 +3275,44 @@ namespace GeoChemistryNexus.ViewModels
             }
         }
 
+        /// <summary>由页面在创建表格后调用，供数据表格栏操作当前工作表。</summary>
+        public void AttachDataGrid(ReoGridControl grid) => _dataGrid = grid;
+
+        private Task ExportCurrentWorksheet()
+            => _dataGrid == null ? Task.CompletedTask : ExportWorksheet(_dataGrid);
+
+        /// <summary>清空当前工作表中的数值，保留已应用模板的列头，并恢复输出列公式。</summary>
+        private async Task ClearCurrentWorksheet()
+        {
+            var grid = _dataGrid;
+            var worksheet = grid?.CurrentWorksheet;
+            if (worksheet == null) return;
+
+            if (!await MessageHelper.ShowAsyncDialog(
+                    LanguageService.Instance["confirm_clear_all_data"],
+                    LanguageService.Instance["Cancel"],
+                    LanguageService.Instance["Confirm"]))
+                return;
+
+            worksheet.ClearRangeContent(RangePosition.EntireRange, CellElementFlag.Data);
+            RestoreOutputFormulas(worksheet);
+            ClearCalculationData();
+            MessageHelper.Success(LanguageService.Instance["all_data_cleared"]);
+        }
+
+        private void RestoreOutputFormulas(Worksheet worksheet)
+        {
+            var plugin = _appliedPlugin;
+            if (plugin == null) return;
+            var headers = plugin.Headers;
+            var exampleRow = CommaSeparatedListHelper.AlignToHeaderCount(headers, plugin.ExampleRow);
+            for (int i = 0; i < exampleRow.Count && i < headers.Count && i < worksheet.ColumnCount; i++)
+            {
+                if (exampleRow[i]?.TrimStart().StartsWith("=") == true)
+                    worksheet[0, i] = GeoTExampleHelper.ShiftFormulaRow(exampleRow[i], 1);
+            }
+        }
+
         /// <summary>
         /// 导出当前工作表
         /// </summary>
@@ -3207,38 +3331,7 @@ namespace GeoChemistryNexus.ViewModels
 
             try
             {
-                var range = worksheet.UsedRange;
-                var csvBuilder = new StringBuilder();
-
-                static string EscapeCsv(string value)
-                    => value.Contains(',') || value.Contains('"') ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
-
-                // 表头是 ReoGrid 的原生列头，不在单元格里；已应用模板时先写出表头行，并从第 0 列/第 0 行开始导出
-                var templateHeaders = _appliedPlugin?.Headers;
-                bool hasHeaders = templateHeaders is { Count: > 0 };
-                int firstRow = hasHeaders ? 0 : range.Row;
-                int firstCol = hasHeaders ? 0 : range.Col;
-                int lastCol = hasHeaders ? Math.Max(range.EndCol, templateHeaders!.Count - 1) : range.EndCol;
-
-                if (hasHeaders)
-                {
-                    var headerValues = new List<string>();
-                    for (int c = firstCol; c <= lastCol; c++)
-                        headerValues.Add(EscapeCsv(c < templateHeaders!.Count ? templateHeaders[c] ?? "" : ""));
-                    csvBuilder.AppendLine(string.Join(",", headerValues));
-                }
-
-                for (int r = firstRow; r <= range.EndRow; r++)
-                {
-                    var rowValues = new List<string>();
-                    for (int c = firstCol; c <= lastCol; c++)
-                    {
-                        rowValues.Add(EscapeCsv(worksheet.GetCellText(r, c) ?? ""));
-                    }
-                    csvBuilder.AppendLine(string.Join(",", rowValues));
-                }
-
-                var csvContent = csvBuilder.ToString();
+                var csvContent = BuildWorksheetCsv(worksheet, _appliedPlugin?.Headers);
                 await Task.Run(() => File.WriteAllText(tempFilePath, csvContent, new UTF8Encoding(true)));
                 MessageHelper.ExportSuccess(LanguageService.Instance["geo_msg_export_success"], tempFilePath);
             }
@@ -3246,6 +3339,36 @@ namespace GeoChemistryNexus.ViewModels
             {
                 MessageHelper.Error(string.Format(LanguageService.Instance["geo_msg_export_failed"], ex.Message));
             }
+        }
+
+        private static string BuildWorksheetCsv(Worksheet worksheet, IReadOnlyList<string>? templateHeaders)
+        {
+            var range = worksheet.UsedRange;
+            var csvBuilder = new StringBuilder();
+
+            // 模板列名存放在 ReoGrid 原生列头中，导出时单独写入表头行。
+            bool hasHeaders = templateHeaders is { Count: > 0 };
+            int firstRow = hasHeaders ? 0 : range.Row;
+            int firstCol = hasHeaders ? 0 : range.Col;
+            int lastCol = hasHeaders ? Math.Max(range.EndCol, templateHeaders!.Count - 1) : range.EndCol;
+
+            if (hasHeaders)
+            {
+                var headerValues = new List<string>();
+                for (int c = firstCol; c <= lastCol; c++)
+                    headerValues.Add(ReoGridFormatHelper.EscapeCsvCell(templateHeaders!.ElementAtOrDefault(c) ?? string.Empty));
+                csvBuilder.AppendLine(string.Join(",", headerValues));
+            }
+
+            for (int r = firstRow; r <= range.EndRow; r++)
+            {
+                var rowValues = new List<string>();
+                for (int c = firstCol; c <= lastCol; c++)
+                    rowValues.Add(ReoGridFormatHelper.EscapeCsvCell(worksheet.GetCellText(r, c) ?? string.Empty));
+                csvBuilder.AppendLine(string.Join(",", rowValues));
+            }
+
+            return csvBuilder.ToString();
         }
 
         /// <summary>

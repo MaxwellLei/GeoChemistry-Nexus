@@ -1492,6 +1492,12 @@
   <data name="deselect" xml:space="preserve">
     <value>取消選取</value>
   </data>
+  <data name="template_import_skip" xml:space="preserve">
+    <value>略過</value>
+  </data>
+  <data name="template_import_apply_to_remaining_conflicts" xml:space="preserve">
+    <value>對本批次後續的重複項目執行相同操作</value>
+  </data>
   <data name="overwrite" xml:space="preserve">
     <value>覆蓋</value>
   </data>
@@ -1614,6 +1620,12 @@
   </data>
   <data name="geo_msg_batch_sync_tooltip" xml:space="preserve">
     <value>偵測到 {0} 個未下載範本與 {1} 個可更新範本，點擊全部更新。</value>
+  </data>
+  <data name="geo_loading_workspace" xml:space="preserve">
+    <value>正在準備計算工作台…</value>
+  </data>
+  <data name="geo_loading_help" xml:space="preserve">
+    <value>正在載入說明文件…</value>
   </data>
   <data name="geo_help_no_doc_text" xml:space="preserve">
     <value>目前沒有說明文件。</value>
@@ -5252,5 +5264,641 @@
   </data>
   <data name="page_transition_animation_hint" xml:space="preserve">
     <value>切換頁面時播放平滑過渡動畫，開啟後可能會影響效能</value>
+  </data>
+  <data name="gchem_col_sample" xml:space="preserve">
+    <value>樣品</value>
+  </data>
+  <data name="cipw_doc_description" xml:space="preserve">
+    <value>CIPW 標準礦物計算（又稱 CIPW Norm）是由 Cross、Iddings、Pirsson 與 Washington 四位岩石學家於 1902 年提出的一種岩石化學計算方法。該方法根據全岩主量元素氧化物的化學分析資料，按照固定的優先順序將氧化物分配到一組理想化的標準礦物中，用於岩石分類與對比研究。</value>
+  </data>
+  <data name="existing" xml:space="preserve">
+    <value>現有版本</value>
+  </data>
+  <data name="gchem_btn_back_tools" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="gchem_btn_clear" xml:space="preserve">
+    <value>清空</value>
+  </data>
+  <data name="gchem_btn_export" xml:space="preserve">
+    <value>匯出結果</value>
+  </data>
+  <data name="gchem_btn_help" xml:space="preserve">
+    <value>說明</value>
+  </data>
+  <data name="gchem_btn_next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="gchem_btn_open" xml:space="preserve">
+    <value>進入計算</value>
+  </data>
+  <data name="gchem_btn_prev" xml:space="preserve">
+    <value>上一步</value>
+  </data>
+  <data name="gchem_btn_sample" xml:space="preserve">
+    <value>範例</value>
+  </data>
+  <data name="gchem_chart_alr_scatter" xml:space="preserve">
+    <value>ALR 座標散佈</value>
+  </data>
+  <data name="gchem_chart_balance_axis" xml:space="preserve">
+    <value>平衡值（{0} 尺度）</value>
+  </data>
+  <data name="gchem_chart_best" xml:space="preserve">
+    <value>最優</value>
+  </data>
+  <data name="gchem_chart_clr_biplot" xml:space="preserve">
+    <value>CLR 雙標圖</value>
+  </data>
+  <data name="gchem_chart_corr_alr" xml:space="preserve">
+    <value>相關矩陣：原始 vs ALR</value>
+  </data>
+  <data name="gchem_chart_corr_clr" xml:space="preserve">
+    <value>相關矩陣：原始 vs CLR</value>
+  </data>
+  <data name="gchem_chart_den_axis" xml:space="preserve">
+    <value>作分母時的對數比總變異數 Σ var ln(xⱼ/xₖ)，越小越穩定</value>
+  </data>
+  <data name="gchem_chart_denominator" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_chart_ilr_box" xml:space="preserve">
+    <value>各平衡按分組的分布</value>
+  </data>
+  <data name="gchem_chart_ilr_tree" xml:space="preserve">
+    <value>平衡樹（SBP）</value>
+  </data>
+  <data name="gchem_chart_no_zeros" xml:space="preserve">
+    <value>沒有零值</value>
+  </data>
+  <data name="gchem_chart_sums_axis" xml:space="preserve">
+    <value>合計（{0}）</value>
+  </data>
+  <data name="gchem_chart_sums_title" xml:space="preserve">
+    <value>各樣品成分合計的分布（零值替換前）</value>
+  </data>
+  <data name="gchem_chart_tree_hint" xml:space="preserve">
+    <value>μ 為該平衡的樣品均值</value>
+  </data>
+  <data name="gchem_chart_zero_title" xml:space="preserve">
+    <value>各成分的零值（低於偵測極限）個數</value>
+  </data>
+  <data name="gchem_closure_kappa" xml:space="preserve">
+    <value>閉合 κ = {0}</value>
+  </data>
+  <data name="gchem_closure_off" xml:space="preserve">
+    <value>不重新閉合</value>
+  </data>
+  <data name="gchem_col_best" xml:space="preserve">
+    <value>最優</value>
+  </data>
+  <data name="gchem_col_lithology" xml:space="preserve">
+    <value>分組</value>
+  </data>
+  <data name="gchem_col_part" xml:space="preserve">
+    <value>成分</value>
+  </data>
+  <data name="gchem_col_selected" xml:space="preserve">
+    <value>目前選用</value>
+  </data>
+  <data name="gchem_col_total_variance" xml:space="preserve">
+    <value>對數比總變異數</value>
+  </data>
+  <data name="gchem_corr_after" xml:space="preserve">
+    <value>{0} 之後</value>
+  </data>
+  <data name="gchem_corr_mean" xml:space="preserve">
+    <value>平均 r = {0}</value>
+  </data>
+  <data name="gchem_corr_raw" xml:space="preserve">
+    <value>原始（閉合）</value>
+  </data>
+  <data name="gchem_data_summary" xml:space="preserve">
+    <value>{0} · {1} 樣品 × {2} 成分</value>
+  </data>
+  <data name="gchem_data_summary_nozeros" xml:space="preserve">
+    <value>· 無零值</value>
+  </data>
+  <data name="gchem_data_summary_zeros" xml:space="preserve">
+    <value>· {0} 個零值</value>
+  </data>
+  <data name="gchem_delta" xml:space="preserve">
+    <value>δ = {0} {1}</value>
+  </data>
+  <data name="gchem_den_auto" xml:space="preserve">
+    <value>自動（總變異數最小）</value>
+  </data>
+  <data name="gchem_den_hint" xml:space="preserve">
+    <value>右圖每根柱是「以該成分作分母時」的對數比總變異數。點選柱可直接更換分母。</value>
+  </data>
+  <data name="gchem_den_is_best" xml:space="preserve">
+    <value>目前分母 {0} 是總變異數最小的成分（最優）。</value>
+  </data>
+  <data name="gchem_den_label" xml:space="preserve">
+    <value>分母 {0}</value>
+  </data>
+  <data name="gchem_den_not_best" xml:space="preserve">
+    <value>目前分母：{0}；總變異數最小的是 {1}。</value>
+  </data>
+  <data name="gchem_den_part" xml:space="preserve">
+    <value>分母成分</value>
+  </data>
+  <data name="gchem_doc_h_inputs" xml:space="preserve">
+    <value>輸入資料</value>
+  </data>
+  <data name="gchem_doc_h_notes" xml:space="preserve">
+    <value>說明</value>
+  </data>
+  <data name="gchem_doc_h_outputs" xml:space="preserve">
+    <value>輸出</value>
+  </data>
+  <data name="gchem_doc_h_params" xml:space="preserve">
+    <value>參數</value>
+  </data>
+  <data name="gchem_doc_h_principle" xml:space="preserve">
+    <value>原理</value>
+  </data>
+  <data name="gchem_doc_h_reference" xml:space="preserve">
+    <value>參考文獻</value>
+  </data>
+  <data name="gchem_doc_h_scenes" xml:space="preserve">
+    <value>適用情況</value>
+  </data>
+  <data name="gchem_doc_h_summary" xml:space="preserve">
+    <value>簡介</value>
+  </data>
+  <data name="gchem_doc_placeholder" xml:space="preserve">
+    <value>該工具尚未提供，將在後續版本中加入。</value>
+  </data>
+  <data name="gchem_err_few_samples" xml:space="preserve">
+    <value>至少需要 {0} 個樣品，目前表中只有 {1} 個。</value>
+  </data>
+  <data name="gchem_err_groups" xml:space="preserve">
+    <value>分組共 {0} 個，最多支援 {1} 個。</value>
+  </data>
+  <data name="gchem_err_negative" xml:space="preserve">
+    <value>第 {0} 列 {1} 為負數：「{2}」。</value>
+  </data>
+  <data name="gchem_err_not_number" xml:space="preserve">
+    <value>第 {0} 列 {1} 不是數字：「{2}」。</value>
+  </data>
+  <data name="gchem_exp_alr_chart" xml:space="preserve">
+    <value>座標散佈圖</value>
+  </data>
+  <data name="gchem_exp_alr_coords" xml:space="preserve">
+    <value>ALR 座標表</value>
+  </data>
+  <data name="gchem_exp_alr_den" xml:space="preserve">
+    <value>分母評估表</value>
+  </data>
+  <data name="gchem_exp_browse" xml:space="preserve">
+    <value>瀏覽…</value>
+  </data>
+  <data name="gchem_exp_busy_btn" xml:space="preserve">
+    <value>匯出中…</value>
+  </data>
+  <data name="gchem_exp_cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="gchem_exp_clr_chart" xml:space="preserve">
+    <value>CLR 雙標圖</value>
+  </data>
+  <data name="gchem_exp_clr_coords" xml:space="preserve">
+    <value>CLR 座標表</value>
+  </data>
+  <data name="gchem_exp_corr" xml:space="preserve">
+    <value>相關矩陣（原始 / 變換後）</value>
+  </data>
+  <data name="gchem_exp_count" xml:space="preserve">
+    <value>{0} 個</value>
+  </data>
+  <data name="gchem_exp_done" xml:space="preserve">
+    <value>已匯出 {0} 個檔案。</value>
+  </data>
+  <data name="gchem_exp_err_folder" xml:space="preserve">
+    <value>請選擇儲存位置。</value>
+  </data>
+  <data name="gchem_exp_err_none" xml:space="preserve">
+    <value>請至少選擇一項匯出內容。</value>
+  </data>
+  <data name="gchem_exp_err_prefix" xml:space="preserve">
+    <value>檔名前綴為空或含有不合法字元。</value>
+  </data>
+  <data name="gchem_exp_files" xml:space="preserve">
+    <value>將產生的檔案</value>
+  </data>
+  <data name="gchem_exp_folder" xml:space="preserve">
+    <value>儲存位置</value>
+  </data>
+  <data name="gchem_exp_ilr_chart" xml:space="preserve">
+    <value>平衡樹</value>
+  </data>
+  <data name="gchem_exp_ilr_coords" xml:space="preserve">
+    <value>ILR 平衡值表</value>
+  </data>
+  <data name="gchem_exp_ilr_sbp" xml:space="preserve">
+    <value>SBP 矩陣與正交基 ψ</value>
+  </data>
+  <data name="gchem_exp_items" xml:space="preserve">
+    <value>匯出內容</value>
+  </data>
+  <data name="gchem_exp_none_selected" xml:space="preserve">
+    <value>尚未選擇任何匯出內容</value>
+  </data>
+  <data name="gchem_exp_open_folder" xml:space="preserve">
+    <value>開啟資料夾</value>
+  </data>
+  <data name="gchem_exp_params" xml:space="preserve">
+    <value>參數記錄</value>
+  </data>
+  <data name="gchem_exp_prefix" xml:space="preserve">
+    <value>檔名前綴</value>
+  </data>
+  <data name="gchem_exp_save" xml:space="preserve">
+    <value>儲存設定</value>
+  </data>
+  <data name="gchem_exp_select_all" xml:space="preserve">
+    <value>全選</value>
+  </data>
+  <data name="gchem_exp_select_none" xml:space="preserve">
+    <value>取消全選</value>
+  </data>
+  <data name="gchem_exp_status_busy" xml:space="preserve">
+    <value>正在寫出檔案…</value>
+  </data>
+  <data name="gchem_exp_status_done" xml:space="preserve">
+    <value>已匯出 {0} 個檔案</value>
+  </data>
+  <data name="gchem_exp_status_idle" xml:space="preserve">
+    <value>將匯出 {0} 個檔案</value>
+  </data>
+  <data name="gchem_exp_title" xml:space="preserve">
+    <value>匯出 {0} 結果</value>
+  </data>
+  <data name="gchem_fig_closed" xml:space="preserve">
+    <value>閉合成份（Σ = 100）</value>
+  </data>
+  <data name="gchem_fig_clr" xml:space="preserve">
+    <value>CLR（Σ = 0）</value>
+  </data>
+  <data name="gchem_fig_denominator" xml:space="preserve">
+    <value>分母 x_D</value>
+  </data>
+  <data name="gchem_fig_ilr_1" xml:space="preserve">
+    <value>D 個成分 → D−1 個平衡</value>
+  </data>
+  <data name="gchem_fig_ilr_2" xml:space="preserve">
+    <value>基向量兩兩正交</value>
+  </data>
+  <data name="gchem_group_closure" xml:space="preserve">
+    <value>閉合效應校正</value>
+  </data>
+  <data name="gchem_group_fractal" xml:space="preserve">
+    <value>分形</value>
+  </data>
+  <data name="gchem_grp_hfse" xml:space="preserve">
+    <value>HFSE</value>
+  </data>
+  <data name="gchem_grp_hree" xml:space="preserve">
+    <value>HREE</value>
+  </data>
+  <data name="gchem_grp_lile" xml:space="preserve">
+    <value>LILE</value>
+  </data>
+  <data name="gchem_grp_lree" xml:space="preserve">
+    <value>LREE</value>
+  </data>
+  <data name="gchem_grp_major" xml:space="preserve">
+    <value>主量氧化物</value>
+  </data>
+  <data name="gchem_grp_mree" xml:space="preserve">
+    <value>MREE</value>
+  </data>
+  <data name="gchem_grp_other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="gchem_grp_tm" xml:space="preserve">
+    <value>過渡金屬</value>
+  </data>
+  <data name="gchem_hint_paste" xml:space="preserve">
+    <value>把資料貼到表中（Ctrl+V）：共 {0} 欄——樣品、分組和 {1} 個成分。</value>
+  </data>
+  <data name="gchem_hint_ready" xml:space="preserve">
+    <value>資料已就緒。</value>
+  </data>
+  <data name="gchem_hint_zeros" xml:space="preserve">
+    <value>資料含 {0} 個零值（{1}）。</value>
+  </data>
+  <data name="gchem_kappa_fraction" xml:space="preserve">
+    <value>1（比例）</value>
+  </data>
+  <data name="gchem_kind_major" xml:space="preserve">
+    <value>主量元素</value>
+  </data>
+  <data name="gchem_kind_trace" xml:space="preserve">
+    <value>微量元素</value>
+  </data>
+  <data name="gchem_lith_diorite" xml:space="preserve">
+    <value>閃長岩</value>
+  </data>
+  <data name="gchem_lith_gabbro" xml:space="preserve">
+    <value>輝長岩</value>
+  </data>
+  <data name="gchem_lith_granite" xml:space="preserve">
+    <value>花崗岩</value>
+  </data>
+  <data name="gchem_log_e" xml:space="preserve">
+    <value>自然對數 ln</value>
+  </data>
+  <data name="gchem_module_title" xml:space="preserve">
+    <value>地球化學</value>
+  </data>
+  <data name="gchem_msg_sample_filled" xml:space="preserve">
+    <value>已填入範例資料：{0} 個樣品 × {1} 個成分。</value>
+  </data>
+  <data name="gchem_calc_running" xml:space="preserve">
+    <value>正在計算轉換…</value>
+  </data>
+  <data name="gchem_calc_rendering" xml:space="preserve">
+    <value>正在產生圖表和結果表…</value>
+  </data>
+  <data name="gchem_next_calculate" xml:space="preserve">
+    <value>計算 {0} →</value>
+  </data>
+  <data name="gchem_next_denominator" xml:space="preserve">
+    <value>下一步：選擇分母 →</value>
+  </data>
+  <data name="gchem_next_partition" xml:space="preserve">
+    <value>下一步：劃分分區 →</value>
+  </data>
+  <data name="gchem_next_preprocess" xml:space="preserve">
+    <value>下一步：預處理 →</value>
+  </data>
+  <data name="gchem_no_data" xml:space="preserve">
+    <value>尚未輸入資料</value>
+  </data>
+  <data name="gchem_pick_all" xml:space="preserve">
+    <value>全選</value>
+  </data>
+  <data name="gchem_pick_button" xml:space="preserve">
+    <value>選擇元素</value>
+  </data>
+  <data name="gchem_pick_clear" xml:space="preserve">
+    <value>清空</value>
+  </data>
+  <data name="gchem_pick_invert" xml:space="preserve">
+    <value>反選</value>
+  </data>
+  <data name="gchem_pick_noresult" xml:space="preserve">
+    <value>沒有符合的元素</value>
+  </data>
+  <data name="gchem_pick_search" xml:space="preserve">
+    <value>搜尋元素，例如 {0} …</value>
+  </data>
+  <data name="gchem_pick_too_few" xml:space="preserve">
+    <value>至少需要選擇 {0} 個{1}（目前 {2}）。</value>
+  </data>
+  <data name="gchem_plot_center" xml:space="preserve">
+    <value>回到視覺中心</value>
+  </data>
+  <data name="gchem_plot_popout" xml:space="preserve">
+    <value>彈出獨立視窗</value>
+  </data>
+  <data name="gchem_plot_popped" xml:space="preserve">
+    <value>圖表已在獨立視窗中顯示</value>
+  </data>
+  <data name="gchem_plot_window" xml:space="preserve">
+    <value>獨立圖表視窗</value>
+  </data>
+  <data name="gchem_pre_base" xml:space="preserve">
+    <value>對數底</value>
+  </data>
+  <data name="gchem_pre_close" xml:space="preserve">
+    <value>重新閉合</value>
+  </data>
+  <data name="gchem_pre_dl" xml:space="preserve">
+    <value>偵測極限</value>
+  </data>
+  <data name="gchem_pre_fraction" xml:space="preserve">
+    <value>替換比例</value>
+  </data>
+  <data name="gchem_pre_kappa" xml:space="preserve">
+    <value>閉合常數 κ</value>
+  </data>
+  <data name="gchem_pre_log" xml:space="preserve">
+    <value>對數</value>
+  </data>
+  <data name="gchem_pre_reclose" xml:space="preserve">
+    <value>重新閉合到常數</value>
+  </data>
+  <data name="gchem_pre_zero" xml:space="preserve">
+    <value>零值處理</value>
+  </data>
+  <data name="gchem_prob_dl" xml:space="preserve">
+    <value>偵測極限必須大於 0。</value>
+  </data>
+  <data name="gchem_prob_drop" xml:space="preserve">
+    <value>刪除含零樣品後只剩 {0} 個樣品，數量太少。</value>
+  </data>
+  <data name="gchem_prob_zeros" xml:space="preserve">
+    <value>資料含 {0} 個零值（{1}），對數不能取零，請選擇處理方式。</value>
+  </data>
+  <data name="gchem_psi_basis" xml:space="preserve">
+    <value>正交基 ψ</value>
+  </data>
+  <data name="gchem_res_arrows" xml:space="preserve">
+    <value>載荷箭頭</value>
+  </data>
+  <data name="gchem_res_stats" xml:space="preserve">
+    <value>統計資訊</value>
+  </data>
+  <data name="gchem_result_table_title" xml:space="preserve">
+    <value>{0} 座標表</value>
+  </data>
+  <data name="gchem_sbp_custom" xml:space="preserve">
+    <value>自訂</value>
+  </data>
+  <data name="gchem_sbp_custom_basis" xml:space="preserve">
+    <value>自訂 SBP</value>
+  </data>
+  <data name="gchem_sbp_err_both" xml:space="preserve">
+    <value>B{0} 需要同時含有 + 組與 − 組。</value>
+  </data>
+  <data name="gchem_sbp_err_count" xml:space="preserve">
+    <value>平衡的個數必須是 {0}。</value>
+  </data>
+  <data name="gchem_sbp_err_group" xml:space="preserve">
+    <value>B{0} 的成分必須恰好是前面某個平衡劃分出的一組。</value>
+  </data>
+  <data name="gchem_sbp_err_unsplit" xml:space="preserve">
+    <value>還有未拆分的成分組。</value>
+  </data>
+  <data name="gchem_sbp_help" xml:space="preserve">
+    <value>點選儲存格可在 + / − / · 之間切換，預設方案會自動轉為「自訂」。第一列必須含全部成分，之後每列只能拆分前面已有的一組。</value>
+  </data>
+  <data name="gchem_sbp_invalid" xml:space="preserve">
+    <value>無效：{0}</value>
+  </data>
+  <data name="gchem_sbp_live" xml:space="preserve">
+    <value>隨矩陣即時更新</value>
+  </data>
+  <data name="gchem_sbp_matrix" xml:space="preserve">
+    <value>SBP 矩陣</value>
+  </data>
+  <data name="gchem_sbp_title" xml:space="preserve">
+    <value>序貫二分劃分（SBP）</value>
+  </data>
+  <data name="gchem_sbp_tree" xml:space="preserve">
+    <value>聚類樹</value>
+  </data>
+  <data name="gchem_sbp_tree_title" xml:space="preserve">
+    <value>平衡樹預覽</value>
+  </data>
+  <data name="gchem_sbp_valid" xml:space="preserve">
+    <value>合法的序貫二分。</value>
+  </data>
+  <data name="gchem_sbp_valid_short" xml:space="preserve">
+    <value>合法的序貫二分</value>
+  </data>
+  <data name="gchem_stat_balances" xml:space="preserve">
+    <value>平衡個數</value>
+  </data>
+  <data name="gchem_stat_basis" xml:space="preserve">
+    <value>基的類型</value>
+  </data>
+  <data name="gchem_stat_den" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_stat_den_best" xml:space="preserve">
+    <value>最優分母</value>
+  </data>
+  <data name="gchem_stat_den_var" xml:space="preserve">
+    <value>分母總變異數</value>
+  </data>
+  <data name="gchem_stat_dropped" xml:space="preserve">
+    <value>，刪除 {0} 個樣品</value>
+  </data>
+  <data name="gchem_stat_fail" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="gchem_stat_meanr_after" xml:space="preserve">
+    <value>平均 r（{0}）</value>
+  </data>
+  <data name="gchem_stat_meanr_raw" xml:space="preserve">
+    <value>平均 r（原始）</value>
+  </data>
+  <data name="gchem_stat_neg_after" xml:space="preserve">
+    <value>負相關占比（{0}）</value>
+  </data>
+  <data name="gchem_stat_neg_raw" xml:space="preserve">
+    <value>負相關占比（原始）</value>
+  </data>
+  <data name="gchem_stat_orth" xml:space="preserve">
+    <value>基正交性檢驗</value>
+  </data>
+  <data name="gchem_stat_orth_dev" xml:space="preserve">
+    <value>最大偏差</value>
+  </data>
+  <data name="gchem_stat_output" xml:space="preserve">
+    <value>輸出座標</value>
+  </data>
+  <data name="gchem_stat_pass" xml:space="preserve">
+    <value>通過</value>
+  </data>
+  <data name="gchem_stat_pc1" xml:space="preserve">
+    <value>PC1 變異數</value>
+  </data>
+  <data name="gchem_stat_pc12" xml:space="preserve">
+    <value>PC1 + PC2 變異數</value>
+  </data>
+  <data name="gchem_stat_replaced" xml:space="preserve">
+    <value>零值替換</value>
+  </data>
+  <data name="gchem_stat_samples_parts" xml:space="preserve">
+    <value>樣品 × 成分</value>
+  </data>
+  <data name="gchem_stat_sumdev" xml:space="preserve">
+    <value>Σ clr 最大偏差</value>
+  </data>
+  <data name="gchem_stat_unit_count" xml:space="preserve">
+    <value> 個</value>
+  </data>
+  <data name="gchem_step_data" xml:space="preserve">
+    <value>資料</value>
+  </data>
+  <data name="gchem_step_data_title" xml:space="preserve">
+    <value>輸入資料</value>
+  </data>
+  <data name="gchem_step_den_title" xml:space="preserve">
+    <value>選擇分母</value>
+  </data>
+  <data name="gchem_step_denominator" xml:space="preserve">
+    <value>分母</value>
+  </data>
+  <data name="gchem_step_partition" xml:space="preserve">
+    <value>分區</value>
+  </data>
+  <data name="gchem_step_preprocess" xml:space="preserve">
+    <value>預處理</value>
+  </data>
+  <data name="gchem_step_result" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="gchem_tool_alr" xml:space="preserve">
+    <value>加性對數比</value>
+  </data>
+  <data name="gchem_tool_ca" xml:space="preserve">
+    <value>濃度–面積</value>
+  </data>
+  <data name="gchem_tool_clr" xml:space="preserve">
+    <value>中心對數比</value>
+  </data>
+  <data name="gchem_tool_ilr" xml:space="preserve">
+    <value>等距對數比</value>
+  </data>
+  <data name="gchem_tool_lsa" xml:space="preserve">
+    <value>局部奇異性</value>
+  </data>
+  <data name="gchem_tool_mfs" xml:space="preserve">
+    <value>多重分形譜</value>
+  </data>
+  <data name="gchem_tool_sa" xml:space="preserve">
+    <value>功率譜–面積</value>
+  </data>
+  <data name="gchem_ungrouped" xml:space="preserve">
+    <value>未分組</value>
+  </data>
+  <data name="gchem_zero_drop" xml:space="preserve">
+    <value>刪除含零樣品</value>
+  </data>
+  <data name="gchem_zero_drop_short" xml:space="preserve">
+    <value>刪除含零樣品</value>
+  </data>
+  <data name="gchem_zero_mr" xml:space="preserve">
+    <value>乘法替換（建議）</value>
+  </data>
+  <data name="gchem_zero_mr_short" xml:space="preserve">
+    <value>乘法替換</value>
+  </data>
+  <data name="gchem_zero_none" xml:space="preserve">
+    <value>不處理</value>
+  </data>
+  <data name="gchem_zero_none_short" xml:space="preserve">
+    <value>不處理零值</value>
+  </data>
+  <data name="min_norm_btn_enter" xml:space="preserve">
+    <value>進入計算</value>
+  </data>
+  <data name="min_norm_module_title" xml:space="preserve">
+    <value>標準礦物計算</value>
+  </data>
+  <data name="new_version" xml:space="preserve">
+    <value>新版本</value>
+  </data>
+  <data name="niggli_doc_description" xml:space="preserve">
+    <value>Barth–Niggli 分子標準礦物（Catanorm）由瑞士岩石學家 Paul Niggli（1948）與 Tom F. W. Barth（1948）提出。與傳統 CIPW 採用質量百分比不同，Niggli 體系以陽離子分子比例（Cation Equivalent Percentage）為計算基數，消除重元素（如 Fe）對體積比例的偏倚，其計算結果與岩石顯微薄片下的實際模態礦物體積百分比更為接近。</value>
+  </data>
+  <data name="template_already_latest_version" xml:space="preserve">
+    <value>已是最新版本，無需更新。</value>
   </data>
 </root>

@@ -70,16 +70,12 @@ namespace GeoChemistryNexus.Views
         }
 
         /// <summary>
-        /// 打开CIPW算法说明窗口
+        /// 返回标准矿物计算列表页
         /// </summary>
-        private void OnHelpClick(object? sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs e)
         {
-            var helpWindow = new CipwHelpWindow
-            {
-                Owner = Window.GetWindow(this)
-            };
-            WindowActivationHelper.AttachOwnerFocusPreservation(helpWindow, helpWindow.Owner);
-            helpWindow.ShowDialog();
+            GeoChemistryNexus.Views.MineralNormalization.MineralNormalizationPageView.ClearActiveCalculation();
+            NavigationService?.Navigate(GeoChemistryNexus.Views.MineralNormalization.MineralNormalizationPageView.GetPage());
         }
 
         /// <summary>
