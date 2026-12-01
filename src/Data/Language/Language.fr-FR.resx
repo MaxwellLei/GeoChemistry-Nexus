@@ -5246,10 +5246,10 @@ Remplacer le paquet existant ? Des méthodes de calcul différentes doivent util
     <value>{0} · {1} échantillons × {2} composantes</value>
   </data>
   <data name="gchem_data_summary_nozeros" xml:space="preserve">
-    <value>· aucun zéro</value>
+    <value> · aucun zéro</value>
   </data>
   <data name="gchem_data_summary_zeros" xml:space="preserve">
-    <value>· {0} zéros</value>
+    <value> · {0} zéros</value>
   </data>
   <data name="gchem_delta" xml:space="preserve">
     <value>δ = {0} {1}</value>
@@ -5690,7 +5690,7 @@ Remplacer le paquet existant ? Des méthodes de calcul différentes doivent util
     <value>Écart maximal de Σ clr</value>
   </data>
   <data name="gchem_stat_unit_count" xml:space="preserve">
-    <value></value>
+    <value> éléments</value>
   </data>
   <data name="gchem_step_data" xml:space="preserve">
     <value>Données</value>

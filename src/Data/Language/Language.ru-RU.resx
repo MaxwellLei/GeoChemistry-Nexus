@@ -5377,10 +5377,10 @@
     <value>{0} · {1} образцов × {2} компонентов</value>
   </data>
   <data name="gchem_data_summary_nozeros" xml:space="preserve">
-    <value>· без нулей</value>
+    <value> · без нулей</value>
   </data>
   <data name="gchem_data_summary_zeros" xml:space="preserve">
-    <value>· нулей: {0}</value>
+    <value> · нулей: {0}</value>
   </data>
   <data name="gchem_delta" xml:space="preserve">
     <value>δ = {0} {1}</value>
@@ -5821,7 +5821,7 @@
     <value>Наибольшее отклонение Σ clr</value>
   </data>
   <data name="gchem_stat_unit_count" xml:space="preserve">
-    <value></value>
+    <value> элементов</value>
   </data>
   <data name="gchem_step_data" xml:space="preserve">
     <value>Данные</value>

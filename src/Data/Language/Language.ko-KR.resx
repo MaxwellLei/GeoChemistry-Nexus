@@ -5377,10 +5377,10 @@
     <value>{0} · 시료 {1} × 성분 {2}</value>
   </data>
   <data name="gchem_data_summary_nozeros" xml:space="preserve">
-    <value>· 영값 없음</value>
+    <value> · 영값 없음</value>
   </data>
   <data name="gchem_data_summary_zeros" xml:space="preserve">
-    <value>· 영값 {0}개</value>
+    <value> · 영값 {0}개</value>
   </data>
   <data name="gchem_delta" xml:space="preserve">
     <value>δ = {0} {1}</value>
@@ -5821,7 +5821,7 @@
     <value>Σ clr 최대 편차</value>
   </data>
   <data name="gchem_stat_unit_count" xml:space="preserve">
-    <value>개</value>
+    <value> 개</value>
   </data>
   <data name="gchem_step_data" xml:space="preserve">
     <value>자료</value>

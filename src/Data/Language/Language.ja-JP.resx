@@ -5377,10 +5377,10 @@
     <value>{0} · 試料 {1} × 成分 {2}</value>
   </data>
   <data name="gchem_data_summary_nozeros" xml:space="preserve">
-    <value>· ゼロ値なし</value>
+    <value> · ゼロ値なし</value>
   </data>
   <data name="gchem_data_summary_zeros" xml:space="preserve">
-    <value>· ゼロ値 {0} 個</value>
+    <value> · ゼロ値 {0} 個</value>
   </data>
   <data name="gchem_delta" xml:space="preserve">
     <value>δ = {0} {1}</value>

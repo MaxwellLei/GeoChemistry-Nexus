@@ -5378,10 +5378,10 @@ Importado: {3} (v{4})
     <value>{0} · {1} muestras × {2} componentes</value>
   </data>
   <data name="gchem_data_summary_nozeros" xml:space="preserve">
-    <value>· sin ceros</value>
+    <value> · sin ceros</value>
   </data>
   <data name="gchem_data_summary_zeros" xml:space="preserve">
-    <value>· {0} ceros</value>
+    <value> · {0} ceros</value>
   </data>
   <data name="gchem_delta" xml:space="preserve">
     <value>δ = {0} {1}</value>
@@ -5822,7 +5822,7 @@ Importado: {3} (v{4})
     <value>Desviación máxima de Σ clr</value>
   </data>
   <data name="gchem_stat_unit_count" xml:space="preserve">
-    <value></value>
+    <value> elementos</value>
   </data>
   <data name="gchem_step_data" xml:space="preserve">
     <value>Datos</value>
