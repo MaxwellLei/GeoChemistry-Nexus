@@ -465,7 +465,7 @@ namespace GeoChemistryNexus.Models.SpiderDiagram
                 Reference = "Sun S.-s. and McDonough W.F. (1989) Chemical and isotopic systematics of oceanic basalts: implications for mantle composition and processes. In: Saunders A.D. and Norry M.J. (eds.) Magmatism in the Ocean Basins. Geological Society, London, Special Publications, 42, 313-345.",
                 Type = "REE",
                 Values = ReeValues(
-                    0.648, 1.675, 0.254, 1.25, 0.406, 0.154, 0.544, 0.099, 0.674, 0.149, 0.438, 0.068, 0.441, 0.0675)
+                    0.687, 1.775, 0.276, 1.354, 0.444, 0.168, 0.596, 0.108, 0.737, 0.164, 0.48, 0.074, 0.493, 0.074)
             };
         }
 
@@ -481,7 +481,7 @@ namespace GeoChemistryNexus.Models.SpiderDiagram
                 Reference = "McDonough W.F. and Sun S.-s. (1995) The composition of the Earth. Chemical Geology, 120, 223-253.",
                 Type = "REE",
                 Values = ReeValues(
-                    0.687, 1.775, 0.276, 1.354, 0.444, 0.168, 0.596, 0.108, 0.737, 0.164, 0.48, 0.074, 0.493, 0.074)
+                    0.648, 1.675, 0.254, 1.25, 0.406, 0.154, 0.544, 0.099, 0.674, 0.149, 0.438, 0.068, 0.441, 0.0675)
             };
         }
 
@@ -576,51 +576,6 @@ namespace GeoChemistryNexus.Models.SpiderDiagram
                 Type = "TraceElement",
                 Values = new Dictionary<string, double>
                 {
-                    { "Cs", 0.0210 },
-                    { "Rb", 0.600 },
-                    { "Ba", 6.600 },
-                    { "Th", 0.0795 },
-                    { "U", 0.0203 },
-                    { "Nb", 0.658 },
-                    { "Ta", 0.037 },
-                    { "K", 240.0 },
-                    { "La", 0.648 },
-                    { "Ce", 1.675 },
-                    { "Pb", 0.150 },
-                    { "Pr", 0.254 },
-                    { "Sr", 19.9 },
-                    { "Nd", 1.250 },
-                    { "Zr", 10.5 },
-                    { "Hf", 0.283 },
-                    { "Sm", 0.406 },
-                    { "Eu", 0.154 },
-                    { "Ti", 1205.0 },
-                    { "Gd", 0.544 },
-                    { "Tb", 0.099 },
-                    { "Dy", 0.674 },
-                    { "Ho", 0.149 },
-                    { "Er", 0.438 },
-                    { "Tm", 0.068 },
-                    { "Yb", 0.441 },
-                    { "Lu", 0.0675 },
-                    { "Y", 4.30 }
-                }
-            };
-        }
-
-        /// <summary>
-        /// McDonough & Sun (1995) 原始地幔
-        /// </summary>
-        public static NormalizationStandard PrimitiveMantleMcDonoughSun1995()
-        {
-            return new NormalizationStandard
-            {
-                Name = "Primitive Mantle (McDonough & Sun, 1995)",
-                ShortName = "PM McDonough & Sun 1995",
-                Reference = "McDonough W.F. and Sun S.-s. (1995) The composition of the Earth. Chemical Geology, 120, 223-253.",
-                Type = "TraceElement",
-                Values = new Dictionary<string, double>
-                {
                     { "Cs", 0.032 },
                     { "Rb", 0.635 },
                     { "Ba", 6.989 },
@@ -649,6 +604,51 @@ namespace GeoChemistryNexus.Models.SpiderDiagram
                     { "Yb", 0.493 },
                     { "Lu", 0.074 },
                     { "Y", 4.55 }
+                }
+            };
+        }
+
+        /// <summary>
+        /// McDonough & Sun (1995) 原始地幔
+        /// </summary>
+        public static NormalizationStandard PrimitiveMantleMcDonoughSun1995()
+        {
+            return new NormalizationStandard
+            {
+                Name = "Primitive Mantle (McDonough & Sun, 1995)",
+                ShortName = "PM McDonough & Sun 1995",
+                Reference = "McDonough W.F. and Sun S.-s. (1995) The composition of the Earth. Chemical Geology, 120, 223-253.",
+                Type = "TraceElement",
+                Values = new Dictionary<string, double>
+                {
+                    { "Cs", 0.0210 },
+                    { "Rb", 0.600 },
+                    { "Ba", 6.600 },
+                    { "Th", 0.0795 },
+                    { "U", 0.0203 },
+                    { "Nb", 0.658 },
+                    { "Ta", 0.037 },
+                    { "K", 240.0 },
+                    { "La", 0.648 },
+                    { "Ce", 1.675 },
+                    { "Pb", 0.150 },
+                    { "Pr", 0.254 },
+                    { "Sr", 19.9 },
+                    { "Nd", 1.250 },
+                    { "Zr", 10.5 },
+                    { "Hf", 0.283 },
+                    { "Sm", 0.406 },
+                    { "Eu", 0.154 },
+                    { "Ti", 1205.0 },
+                    { "Gd", 0.544 },
+                    { "Tb", 0.099 },
+                    { "Dy", 0.674 },
+                    { "Ho", 0.149 },
+                    { "Er", 0.438 },
+                    { "Tm", 0.068 },
+                    { "Yb", 0.441 },
+                    { "Lu", 0.0675 },
+                    { "Y", 4.30 }
                 }
             };
         }
